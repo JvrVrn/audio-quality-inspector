@@ -1,0 +1,18 @@
+# Replace the measurable-band gate with a confidence bound
+
+Type: prototype
+Status: open
+Blocked by: none
+
+## Question
+
+Does a confidence bound on the codec-hole rates beat the fixed gate (coverage ≥ 0.2 and ≥ 40 000 cells)? One option is to treat the hole counts as binomial and put an interval on the hf/ref ratio.
+
+Use the cell counts and hole rates that `run_corpus.py --features` already records in both tuning corpora's `results.csv`. Test:
+
+- whether the genuine short and quiet files (ratio up to 1.34 at ~14 000 cells) stay clear of the FAKE bound;
+- whether Hedges V0 in fast mode (39 517 cells, ratio 3.3), Miles Davis V0 in fast mode and the `short/` V0 files become catchable;
+- which side of the interval each rule should use: the lower bound for the codec-hole FAKE rule, the upper bound for the smooth-lowpass veto;
+- whether pooling cells across the whole track in deep mode is worth its runtime.
+
+Done when the human has seen the before/after table for both tuning corpora and agreed the bound and confidence level. If it passes the acceptance gate, implement it in `core/analyzer.py` with verdict tests in the same ticket.

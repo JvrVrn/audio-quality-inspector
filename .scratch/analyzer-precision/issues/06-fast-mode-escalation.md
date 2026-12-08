@@ -1,0 +1,15 @@
+# Escalate borderline fast-mode verdicts
+
+Type: prototype
+Status: open
+Blocked by: 05
+
+## Question
+
+Which fast-mode results count as borderline, and does decoding 3 more windows for just those files fix the fast/deep disagreements within the runtime budget?
+
+- **Candidate triggers:** a **Cliff** within ±0.15 kHz of a verdict limit, an hf/ref interval from ticket 05 that straddles its limit, or an unmeasurable band on a lossless file with a **Cliff** at 19.8–20.85 kHz.
+- **Known disagreements:** the Albéniz library MP3, Einaudi from256.wav, Django fromV2 24-bit, the Piaf and Winston V0 files.
+- **Measure:** how many files trigger (share of each tuning corpus), how many disagreements resolve toward the deep verdict, and the median and p95 time in fast mode.
+
+Done when the human has agreed the triggers and window count. If it passes the acceptance gate and the runtime budget, implement it (decoder plus `evaluate_track`) with tests in the same ticket.

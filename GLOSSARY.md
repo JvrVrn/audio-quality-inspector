@@ -1,0 +1,67 @@
+# Audio Quality Inspector
+
+Judges whether an audio file is what its container claims to be: real lossless, or a real lossy encode at the stated bitrate, rather than something made from a worse source.
+
+## Verdicts
+
+**Genuine**:
+A file whose audio is consistent with its container and stated bitrate.
+_Avoid_: Real, clean, OK
+
+**Fake**:
+A file whose audio shows positive evidence of a worse source than its container claims, either a **Transcode** or an **Upscale**.
+_Avoid_: Bad, false
+
+**Suspicious**:
+A verdict for a file whose evidence fits both a **Genuine** and a **Fake** explanation. It is preferred over guessing either way.
+_Avoid_: Unknown, maybe
+
+**Inconclusive**:
+The **Suspicious** verdict given when there is too little signal to judge at all, such as digital silence.
+
+## What fakes are made of
+
+**Transcode**:
+Lossy audio decoded and saved in a lossless container (FLAC, WAV).
+_Avoid_: Fake lossless (as a noun), conversion
+
+**Upscale**:
+A lossy file re-encoded at a higher bitrate than its source had, such as a 128 kbps MP3 saved as 320 kbps.
+_Avoid_: Upconvert, re-encode (which is broader)
+
+**Band-Limited Master**:
+A **Genuine** recording whose own mastering or analog-to-digital chain removed the top of the spectrum. It looks like a lossy encoder's **Cliff** but isn't one.
+_Avoid_: Bad master
+
+## Evidence
+
+**Cutoff**:
+The highest frequency where the music still has meaningful energy.
+
+**Cliff**:
+A **Cutoff** where the energy drops steeply over a narrow band, the typical mark of a lossy encoder's low-pass.
+_Avoid_: Brickwall (only in code names), lowpass (that's the filter, not what's seen)
+
+**Codec Hole**:
+A short time-frequency spot far quieter than its neighbours, left where a lossy encoder spent no bits.
+
+**Measurable Band**:
+A frequency band with enough active signal for its **Codec Hole** rate to be trusted.
+
+**Noise-Floor Step**:
+A flat drop in the long-term noise floor above the music, left by a lossy encoder's low-pass when the music itself ends lower.
+
+## Corpora
+
+**Corpus**:
+A folder of labelled audio files, each with the verdict it should get, built from source tracks copied from the music library.
+
+**Baseline Corpus**:
+The first **Corpus**. Every file that scores ok on it must keep scoring ok.
+
+**Tuning Corpus**:
+A **Corpus** that may be looked at while designing and adjusting rules. The **Baseline Corpus** and the held-out corpus are both tuning corpora now.
+
+**Sealed Set**:
+A **Corpus** built before a round of changes and scored only once, after the changes are frozen, so the result measures unseen material.
+_Avoid_: Test set, validation set (both overloaded)

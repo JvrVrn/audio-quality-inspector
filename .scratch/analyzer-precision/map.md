@@ -1,0 +1,42 @@
+# Map: analyzer precision
+
+Label: wayfinder:map
+
+## Destination
+
+The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed, built in `core/` and validated. The **Baseline Corpus** stays at 246/250 with no ok file going not ok. The held-out **Tuning Corpus** doesn't get worse. The new **Sealed Set** is scored once at the end and reported as is.
+
+## Notes
+
+- **Domain:** a lossy-transcode detector for audio files. Use the terms in `GLOSSARY.md`. `HANDOFF-analyzer-next-steps.md` holds the current rules, margins and tools. `CLAUDE.md` holds the architecture.
+- **This map builds as well as decides.** When a ticket's decision is made and the work is small, the same ticket may implement it. Larger implementation becomes its own `task` ticket.
+- **Skills:**
+  - `prototype` for experiments: throwaway scripts under `tests/`, never in `core/`;
+  - `research` for literature and library facts;
+  - `tdd` when a rule moves into `core/analyzer.py`;
+  - `grilling` + `domain-modeling` for any decision the human must make.
+- **Acceptance gate, for every change to `core/`:**
+  - re-run `tests/run_corpus.py --features` on `corpus/` and `corpus_holdout/`;
+  - no ok file on `corpus/` may go not ok, and `corpus_holdout/` must not get worse;
+  - run `tests/test_full_suite.py` and `tests/test_analyzer_verdicts.py`, and add a verdict test per new rule.
+- **Strictness:** new evidence may upgrade **Suspicious** to **Fake** or **Genuine**. Flipping **Fake** to **Genuine** needs proof on both tuning corpora. Prefer **Suspicious** to a guess.
+- **Runtime budget:** fast mode may get at most ~0.3 s slower per track (median now 0.76 s, single worker). Deep mode may get at most ~30 % slower. Measure with `tests/run_worker_headless.py`.
+- **Data:** `corpus_final/` has been seen once. Don't tune on it, but it can still be reported. The **Sealed Set** (`corpus_sealed/`) is built early and not scored until the final ticket. The music share `\\192.168.1.254\home-server\media\music` is **read-only**.
+
+## Decisions so far
+
+<!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
+
+## Not yet specified
+
+- **Wiring the MP3-grid feature into the verdict tree:** which branches use it, as what kind of evidence, and whether it can clear the CBR **Band-Limited Master** false hits (Mertens, Victoria, Iotunn). This depends on what the grid prototype shows.
+- **An AAC grid variant** (1024-sample grid), if the MP3 version works and the format baseline shows AAC **Transcodes** slipping through.
+- **Rules for the new formats** (AAC, Opus, VBR re-encodes, M4A), once their baseline scores are known.
+- **Moving the smooth-lowpass veto below 19.8 kHz** for masters like Victoria, once the extra genuine 19.4–19.8 kHz masters are measured.
+- **Calibration with a fitted model** (item 7, a measuring tool only): checking thresholds and calibrating confidences once the new features are settled.
+- **Final check:** score the **Sealed Set** once, measure runtime against the budget, update the handoff.
+
+## Out of scope
+
+- A fitted model deciding verdicts in the app. Item 7 may only check thresholds and calibrate confidence (decided when charting).
+- Relaxing the Baseline-Corpus rule, as option (a) did for the CBR limits. It was declined on 2026-12-08 and stays declined for this map.
