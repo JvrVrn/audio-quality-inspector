@@ -1,8 +1,9 @@
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Tuple, List
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 
 from core.models import (
     TrackInfo,
@@ -13,6 +14,9 @@ from core.models import (
 from core.decoder import decode_audio
 
 logger = logging.getLogger(__name__)
+
+# Decoded float samples peaking below -100 dBFS are treated as digital silence
+SILENCE_PEAK_THRESHOLD = 1e-5
 
 
 def estimate_bitrate_from_cutoff(cutoff_hz: float, nyquist_hz: float) -> int:
@@ -128,11 +132,214 @@ def _detect_brickwall_in_profile(
     return brickwall_freq, (cliff_slope if brickwall_freq is not None else max_observed_slope)
 
 
+@dataclass
+class HoleStats:
+    """Codec 'spectral hole' measurement for the 16-19.5 kHz band (see _hf_hole_stats)."""
+    hf_holes_pct: float = 0.0   # % of measurable 16-19.5 kHz cells >20 dB below their neighbourhood
+    ref_holes_pct: float = 0.0  # the same for the 12-16 kHz reference band
+    hf_coverage: float = 0.0    # fraction of 16-19.5 kHz cells with enough signal to measure
+    hf_cells: int = 0           # measurable cells behind each percentage
+    ref_cells: int = 0
+
+    @property
+    def measurable(self) -> bool:
+        return (
+            self.hf_coverage >= HOLE_MIN_COVERAGE
+            and self.hf_cells >= HOLE_MIN_CELLS
+            and self.ref_cells >= HOLE_MIN_CELLS
+            and self.ref_holes_pct > 0.0
+        )
+
+    @property
+    def ratio(self) -> float:
+        return self.hf_holes_pct / max(self.ref_holes_pct, 0.25)
+
+
+# A cell counts as a hole when it is this far below the median of its time-frequency neighbourhood.
+HOLE_DEPTH_DB = 20.0
+# Below this share of measurable cells the band is too quiet to judge.
+HOLE_MIN_COVERAGE = 0.2
+# Holes are rare (~0.7 % of cells in genuine audio) and neighbouring cells are correlated, so
+# the percentages are noisy on short inputs: on 6 s of smooth noise the hf/ref ratio spreads up
+# to ~1.5, at 30 s it stays within ~1.05. Below this many measurable cells (about 10-20 s of
+# music) the measurement is not used.
+HOLE_MIN_CELLS = 40000
+
+
+def _band_hole_pct(band_db: np.ndarray) -> Tuple[float, float, int]:
+    """(hole %, coverage, measurable cells) for one band of a dB spectrogram (rows = bins, cols = frames)."""
+    if band_db.shape[0] < 9 or band_db.shape[1] < 20:
+        return 0.0, 0.0, 0
+    # Separable 9-bin x 5-frame median (frequency pass, then time pass): within 0.05 points
+    # of the true 2-D median on the corpus and about 3x faster.
+    ref = ndimage.median_filter(band_db, size=(9, 1), mode="nearest")
+    ref = ndimage.median_filter(ref, size=(1, 5), mode="nearest")
+    floor = float(np.percentile(band_db, 5))
+    measurable = ref > floor + 15.0
+    coverage = float(np.mean(measurable))
+    cells = int(np.sum(measurable))
+    if cells < 200:
+        return 0.0, coverage, cells
+    rel = band_db[measurable] - ref[measurable]
+    return 100.0 * float(np.mean(rel < -HOLE_DEPTH_DB)), coverage, cells
+
+
+def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
+    """
+    Measures codec "spectral holes" in the 16-19.5 kHz band.
+
+    A perceptual codec quantizes each scalefactor band per granule; in the upper bands many
+    time-frequency cells are rounded to zero while their neighbours keep energy. After decoding
+    (and even after re-dithering) those cells sit far below the local level: a "Swiss cheese"
+    texture. A mastering low-pass, analog roll-off or anti-alias filter only scales the band,
+    so cell levels keep the natural spread of music/noise (a hole fraction of about 0.4-1.1 %
+    at -20 dB for genuine masters).
+
+    The 12-16 kHz band is measured the same way as a reference: in genuine material the two
+    bands have about the same hole fraction; in a transcode the upper band has 2-6x more.
+    """
+    nyquist = sample_rate / 2.0
+    if nyquist < 20000.0 or len(samples) < 1024 * 40:
+        return HoleStats()
+
+    frequencies, _, Zxx = signal.stft(
+        samples, fs=sample_rate, window="hann", nperseg=1024, noverlap=512, boundary=None
+    )
+    spec_db = 10.0 * np.log10(np.abs(Zxx) ** 2 + 1e-30)
+
+    # Same "active frame" idea as the main analysis: ignore quiet passages
+    active_mask = (frequencies >= 200.0) & (frequencies <= 10000.0)
+    frame_energy = np.percentile(spec_db[active_mask, :], 90, axis=0)
+    active = frame_energy >= float(np.max(frame_energy)) - 25.0
+    if int(np.sum(active)) < 20:
+        return HoleStats()
+    spec_db = spec_db[:, active]
+
+    hf_mask = (frequencies >= 16000.0) & (frequencies <= 19500.0)
+    ref_mask = (frequencies >= 12000.0) & (frequencies <= 16000.0)
+    hf_pct, hf_cov, hf_cells = _band_hole_pct(spec_db[hf_mask, :])
+    ref_pct, _, ref_cells = _band_hole_pct(spec_db[ref_mask, :])
+    return HoleStats(hf_holes_pct=hf_pct, ref_holes_pct=ref_pct, hf_coverage=hf_cov,
+                     hf_cells=hf_cells, ref_cells=ref_cells)
+
+
+# Thresholds below are set from the labelled real-music corpus (tests/build_corpus.py):
+# genuine masters measure hf holes 0.4-1.1 % with an hf/ref ratio of 0.5-1.25; MP3-derived
+# files with a measurable band measure 1.35-5.2 % with a ratio of 1.45-6.7.
+
+def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> bool:
+    """
+    True when a ~20-20.8 kHz cliff is better explained by a mastering / resampling low-pass
+    than by a 320k MP3: the band below the cliff has no codec holes, and the cliff is gentler
+    than a LAME 320k lowpass usually is (60-140 dB/kHz; the gentler ones in the corpus all show
+    holes). Stationary test noise survives 320k without holes, so the slope gate is what keeps
+    those synthetic transcodes FAKE.
+    """
+    return (
+        holes.measurable
+        and holes.hf_holes_pct < 1.3
+        and holes.ratio < 1.45
+        and slope_db_per_khz < 60.0
+    )
+
+
+def _has_codec_holes(holes: HoleStats) -> bool:
+    """
+    True when the 16-19.5 kHz band is clearly 'Swiss-cheesed' the way MP3 decoding leaves it.
+
+    Across both corpora genuine masters stay at hf holes <= 1.2 % and an hf/ref ratio <= 1.21;
+    V0 transcodes of loud material (metal, jazz) can sit as low as 1.66 % but keep a ratio >= 2.4.
+    The ratio does the separating; the hf floor only keeps tiny percentages from qualifying.
+    """
+    return holes.measurable and holes.hf_holes_pct >= 1.5 and holes.ratio >= 2.0
+
+
+# Every LAME 320k lowpass in the corpora (about 100 transcodes) lands at 19.95-20.2 kHz. Genuine
+# masters with a gentle ~20.5 kHz cliff (early-digital anti-alias filters: George Winston,
+# Vangelis remasters) sit at 20.49-20.7 kHz. When the hole band is too quiet to measure, a gentle
+# cliff up there is not enough to call a file fake.
+EARLY_DIGITAL_LOWPASS_MIN_HZ = 20300.0
+GENTLE_CLIFF_MAX_SLOPE = 45.0
+
+
+NOISE_STEP_MAX_SECONDS = 120.0
+
+
+def _noise_floor_step(samples: np.ndarray, sample_rate: int) -> Optional[Tuple[float, float]]:
+    """
+    Looks for an encoder lowpass hidden in the noise floor of a recording whose music ends
+    well below it (solo piano, historic mono, ...).
+
+    The music cliff detector has nothing to find there, but the transcode still removed the
+    source's own hiss/dither above the encoder's lowpass, and the re-export dithered the whole
+    band again. In the long-term spectrum this shows as a sharp step: a flat floor below the
+    lowpass, then the bare (lowest) dither floor above it. A genuine recording's floor slides
+    smoothly to Nyquist.
+
+    Returns (step_frequency_hz, step_db) for the strongest qualifying step in 15.5-20.25 kHz,
+    or None.
+    """
+    nyquist = sample_rate / 2.0
+    if nyquist < 21000.0 or len(samples) < 4096 * 4:
+        return None
+    # A long-term average needs a couple of minutes at most: a deep scan of an 11-minute track
+    # spent ~3 s here. Longer inputs average 8 evenly spaced chunks instead (same estimator,
+    # fewer segments). Fast-mode windows and the 50 s corpus excerpts stay below the cap.
+    max_n = int(NOISE_STEP_MAX_SECONDS * sample_rate)
+    if len(samples) > max_n:
+        chunk = max_n // 8
+        starts = np.linspace(0, len(samples) - chunk, 8).astype(int)
+        samples = np.stack([samples[s:s + chunk] for s in starts])
+    frequencies, psd = signal.welch(samples, fs=sample_rate, window="hann", nperseg=4096, axis=-1)
+    if psd.ndim == 2:
+        psd = psd.mean(axis=0)
+    floor_db = signal.medfilt(10.0 * np.log10(psd + 1e-30), 15)
+
+    def band_median(lo_hz: float, hi_hz: float) -> float:
+        m = (frequencies >= lo_hz) & (frequencies <= hi_hz)
+        return float(np.median(floor_db[m]))
+
+    best: Optional[Tuple[float, float]] = None
+    best_score = 0.0
+    for fc in np.arange(15500.0, min(20250.0, nyquist - 1600.0) + 1.0, 50.0):
+        below = band_median(fc - 600.0, fc - 150.0)
+        above = band_median(fc + 150.0, fc + 600.0)
+        step = below - above
+        flat_below = abs(band_median(fc - 1500.0, fc - 600.0) - below)
+        flat_above = abs(above - band_median(fc + 600.0, fc + 1500.0))
+        tail = (frequencies >= fc + 150.0) & (frequencies <= nyquist - 200.0)
+        above_is_floor = above - float(np.min(floor_db[tail])) <= 0.5
+        if step >= 3.5 and flat_below <= 0.3 and flat_above <= 0.3 and above_is_floor:
+            score = step - flat_below - flat_above
+            if score > best_score:
+                best_score = score
+                best = (float(fc), float(step))
+    return best
+
+
+# Encoder lowpasses that a noise-floor step at these frequencies matches unambiguously:
+# LAME sfb21 / 128k (~16 kHz), AAC 128k (~17.3 kHz), LAME 192k / 256k (~18.6 / ~19.4 kHz).
+# Above this, a 320k lowpass (~19.8-20.1 kHz) overlaps the passband edge of common
+# sample-rate converters, so a step there only makes the file suspicious.
+NOISE_STEP_FAKE_MAX_HZ = 19600.0
+
+
+# LAME zeroes scalefactor band 21 (everything above 16.0 kHz at 44.1 kHz) whenever it isn't
+# worth the bits. In VBR mode that happens on quiet material even at V0, so a cliff in this
+# window is not evidence of a low-bitrate source there.
+SFB21_CLIFF_HZ = (15900.0, 16200.0)
+
+
+def _is_sfb21_cliff(cutoff_hz: Optional[float]) -> bool:
+    return cutoff_hz is not None and SFB21_CLIFF_HZ[0] <= cutoff_hz <= SFB21_CLIFF_HZ[1]
+
+
 def _analyze_spectrum_details(
     samples: np.ndarray,
     sample_rate: int,
     n_fft: int = 4096,
-    hop_length: int = 1024
+    hop_length: int = 1024,
+    debug: Optional[dict] = None,
 ) -> Tuple[float, float, bool, bool, SpectrogramData, Optional[float], float, bool]:
     """
     Computes STFT and evaluates 97th/99th/50th-percentile active-frame profiles
@@ -240,6 +447,10 @@ def _analyze_spectrum_details(
         else:
             rule2 = False
 
+        if debug is not None:
+            debug.update(rule1=rule1, rule2=rule2, step_drop=step_drop)
+            if np.any(m_pre):
+                debug.update(pre_99=pre_99, post_99=post_99, mid_99=mid_99, top_95=top_95, slope_16_19=slope_16_19, p_peak_99=p_peak_99)
         if rule1 or rule2:
             is_high_bitrate_transcode = True
             if not has_brickwall:
@@ -273,6 +484,9 @@ def _analyze_spectrum_details(
             cutoff_hz = 12000.0
 
     cutoff_hz = min(cutoff_hz, nyquist)
+    if debug is not None:
+        debug.update(bw_p97=bw_p97, slope_p97=slope_p97, bw_p50=bw_p50, slope_p50=slope_p50,
+                     dither_energy=dither_energy, p_peak_97=p_peak_97, has_dither=has_continuous_dither)
 
     if len(times) > 600:
         time_step = len(times) // 600
@@ -324,8 +538,30 @@ def evaluate_track(
         samples, sample_rate, duration = decode_audio(track_info.file_path, mode=mode)
         track_info.duration_seconds = max(track_info.duration_seconds, duration)
         track_info.sample_rate = sample_rate
-        
+
         nyquist = sample_rate / 2.0
+
+        # Digital silence has no spectrum to judge: the cutoff search would otherwise fall
+        # through to its 12 kHz default and report a confident "Genuine (Warm Master)".
+        peak_level = float(np.max(np.abs(samples))) if len(samples) else 0.0
+        if peak_level < SILENCE_PEAK_THRESHOLD:
+            scope = "the sampled windows of this track" if mode == "fast" else "this track"
+            return AnalysisResult(
+                track_info=track_info,
+                detected_cutoff_hz=0.0,
+                nyquist_hz=nyquist,
+                estimated_bitrate_kbps=0,
+                confidence=0.0,
+                verdict_text="Inconclusive (Silent Audio)",
+                verdict_category=VerdictCategory.SUSPICIOUS,
+                explanation=(
+                    f"No audible signal in {scope} (peak below -100 dBFS), so there is no spectrum to analyze."
+                    + (" Try Deep Scan." if mode == "fast" else "")
+                ),
+                scan_mode=mode,
+            )
+
+        lossless_label = track_info.container or "Lossless"
         cutoff_hz, max_slope, has_brickwall, has_dither, spec_data, bw_p50, slope_p50, is_high_bitrate_transcode = _analyze_spectrum_details(
             samples, sample_rate
         )
@@ -335,6 +571,30 @@ def evaluate_track(
         
         is_lossless = track_info.is_lossless
         nominal_kbps = track_info.nominal_bitrate_kbps or (320 if not is_lossless else 1000)
+        bitrate_mode = track_info.bitrate_mode
+        is_cbr = bitrate_mode == "CBR"
+        is_vbr = bitrate_mode in ("VBR", "ABR")
+
+        # The hole measurement costs ~0.3 s, so it only runs on the branches that use it.
+        _holes_cache: List[HoleStats] = []
+
+        def holes() -> HoleStats:
+            if not _holes_cache:
+                _holes_cache.append(_hf_hole_stats(samples, sample_rate))
+            return _holes_cache[0]
+
+        def mastering_lowpass_verdict() -> Tuple[VerdictCategory, str, str, float]:
+            h = holes()
+            return (
+                VerdictCategory.GENUINE,
+                "Genuine Lossless (Band-Limited Master)",
+                (
+                    f"Low-pass at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), but the band below it has none of the "
+                    f"time-frequency holes an MP3 leaves ({h.hf_holes_pct:.1f}% of 16-19.5 kHz cells vs "
+                    f"{h.ref_holes_pct:.1f}% at 12-16 kHz). Consistent with a mastering or resampling filter."
+                ),
+                0.75,
+            )
 
         verdict_category = VerdictCategory.GENUINE
         verdict_text = "Genuine"
@@ -368,20 +628,37 @@ def evaluate_track(
                 if cutoff_hz <= 16800:
                     verdict_category = VerdictCategory.FAKE
                     if cutoff_hz < 14500:
-                        verdict_text = f"Fake FLAC (Transcoded from ~{est_bitrate}k lossy)"
+                        verdict_text = f"Fake {lossless_label} (Transcoded from ~{est_bitrate}k lossy)"
                     else:
-                        verdict_text = "Fake FLAC (Transcoded from ~128k MP3)"
+                        verdict_text = f"Fake {lossless_label} (Transcoded from ~128k MP3)"
                     explanation = f"Steep brickwall cutoff at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz, typical of low-bitrate MP3). Wastes file size."
                     confidence = 0.98
                 elif cutoff_hz <= 19800:
                     verdict_category = VerdictCategory.FAKE
-                    verdict_text = f"Fake FLAC (Transcoded from ~{est_bitrate}k lossy)"
+                    verdict_text = f"Fake {lossless_label} (Transcoded from ~{est_bitrate}k lossy)"
                     explanation = f"Steep brickwall cutoff at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz, characteristic of ~{est_bitrate}k lossy compression)."
                     confidence = 0.94
                 elif cutoff_hz <= 20850:
-                    if (max_slope >= 25.0 or is_high_bitrate_transcode) and not has_dither:
+                    looks_320 = (max_slope >= 25.0 or is_high_bitrate_transcode) and not has_dither
+                    if _is_smooth_mastering_lowpass(holes(), max_slope):
+                        verdict_category, verdict_text, explanation, confidence = mastering_lowpass_verdict()
+                    elif (
+                        looks_320
+                        and not holes().measurable
+                        and cutoff_hz >= EARLY_DIGITAL_LOWPASS_MIN_HZ
+                        and max_slope < GENTLE_CLIFF_MAX_SLOPE
+                    ):
+                        verdict_category = VerdictCategory.SUSPICIOUS
+                        verdict_text = "Suspicious Lossless (Band-Limited Master or ~320k Transcode?)"
+                        explanation = (
+                            f"Gentle low-pass at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz). That is above where "
+                            f"LAME's 320k lowpass usually lands (~20.0-20.2 kHz) and matches early-digital anti-alias "
+                            f"filters, and the 16-19.5 kHz band is too quiet to check for codec holes. Could be either."
+                        )
+                        confidence = 0.6
+                    elif looks_320:
                         verdict_category = VerdictCategory.FAKE
-                        verdict_text = "Fake FLAC (Transcoded from ~320k MP3)"
+                        verdict_text = f"Fake {lossless_label} (Transcoded from ~320k MP3)"
                         explanation = (
                             f"Brickwall / lowpass cutoff at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz) "
                             f"with dead high-frequency floor, characteristic of a 320 kbps MP3 transcode."
@@ -392,9 +669,11 @@ def evaluate_track(
                         verdict_text = "Suspicious Lossless (~320k Transcode?)"
                         explanation = f"Brickwall cliff at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz). Could be a 320 kbps MP3 transcode or a band-limited master."
                         confidence = 0.78
+                elif is_high_bitrate_transcode and _is_smooth_mastering_lowpass(holes(), max_slope):
+                    verdict_category, verdict_text, explanation, confidence = mastering_lowpass_verdict()
                 elif is_high_bitrate_transcode:
                     verdict_category = VerdictCategory.FAKE
-                    verdict_text = "Fake FLAC (Transcoded from ~320k MP3)"
+                    verdict_text = f"Fake {lossless_label} (Transcoded from ~320k MP3)"
                     explanation = (
                         f"MP3 psychoacoustic zeroing and PQMF subband cutoff at {cutoff_khz:.1f} kHz "
                         f"with silent upper band, characteristic of a high-bitrate MP3 transcode."
@@ -422,20 +701,88 @@ def evaluate_track(
                     explanation = f"Natural musical roll-off at {cutoff_khz:.1f} kHz without encoder brickwall cutoff."
                     confidence = 0.88
 
+            # A high-bitrate MP3 (LAME V0, or 320k from encoders without a lowpass) can keep content
+            # up to Nyquist, so there is no cutoff to find. Its 16-19.5 kHz band is still
+            # quantized per granule and shows the codec's holes.
+            if (
+                verdict_category == VerdictCategory.GENUINE
+                and not has_brickwall
+                and cutoff_hz >= 19500
+                and _has_codec_holes(holes())
+            ):
+                h = holes()
+                verdict_category = VerdictCategory.FAKE
+                verdict_text = f"Fake {lossless_label} (Transcoded from high-bitrate MP3)"
+                explanation = (
+                    f"Spectrum reaches {cutoff_khz:.1f} kHz with no lowpass, but {h.hf_holes_pct:.1f}% of 16-19.5 kHz "
+                    f"time-frequency cells are codec holes (vs {h.ref_holes_pct:.1f}% at 12-16 kHz; genuine masters show "
+                    f"about the same in both bands). Typical of a LAME V0 / high-bitrate MP3 decoded to lossless."
+                )
+                confidence = 0.80
+
+            # Music that ends far below any encoder lowpass hides the cutoff from the cliff
+            # detector; look for the lowpass in the noise floor instead. This also covers sparse
+            # material whose loudest frames graze Nyquist (pipe organ through V0) while the
+            # long-term floor still shows the encoder's sfb21 step. No genuine file in either
+            # corpus (quiet, historic, resampled or full-band) has a qualifying step at all.
+            if (
+                verdict_category == VerdictCategory.GENUINE
+                and not has_brickwall
+            ):
+                step = _noise_floor_step(samples, sample_rate)
+                if step is not None:
+                    step_hz, step_db = step
+                    music = (
+                        f"The music rolls off naturally at {cutoff_khz:.1f} kHz"
+                        if cutoff_hz < 15000 else
+                        f"The music shows no encoder cliff (spectrum to {cutoff_khz:.1f} kHz)"
+                    )
+                    if step_hz <= NOISE_STEP_FAKE_MAX_HZ:
+                        verdict_category = VerdictCategory.FAKE
+                        verdict_text = f"Fake {lossless_label} (Transcoded from lossy, lowpass {step_hz/1000.0:.1f} kHz)"
+                        explanation = (
+                            f"{music}, but the noise floor drops "
+                            f"{step_db:.1f} dB in a sharp step at {step_hz/1000.0:.1f} kHz onto the bare dither floor. "
+                            f"That is a lossy encoder's lowpass removing the recording's own hiss, then re-dithered on export."
+                        )
+                        confidence = 0.82
+                    else:
+                        verdict_category = VerdictCategory.SUSPICIOUS
+                        verdict_text = f"Suspicious {lossless_label} (~320k Transcode?)"
+                        explanation = (
+                            f"{music}, but the noise floor drops "
+                            f"{step_db:.1f} dB in a sharp step at {step_hz/1000.0:.1f} kHz. Could be a 320 kbps MP3 "
+                            f"lowpass or a sample-rate converter's filter."
+                        )
+                        confidence = 0.65
+
         else:
             # Container is Lossy (MP3, AAC, OGG, Opus)
+            # LAME VBR zeroes sfb21 on quiet material even at V0, giving a 16.0 kHz cliff that a
+            # genuine encode and an upscale share; it is not upscaling evidence on its own.
+            vbr_sfb21 = is_vbr and has_brickwall and _is_sfb21_cliff(cutoff_hz)
+            vbr_sfb21_p50 = is_vbr and _is_sfb21_cliff(bw_p50)
+            vbr_note = (
+                f" The {cutoff_khz:.1f} kHz cliff is LAME's VBR sfb21 cutoff on quiet material, which a genuine "
+                f"VBR encode also shows, so it is not treated as upscaling evidence."
+                if vbr_sfb21 else ""
+            )
+            # LAME CBR lowpass lands at ~19.3-19.7 kHz for 256k and ~20.0-20.7 kHz for 320k, so a
+            # CBR file cut well below that came from a lower-bitrate source. VBR and unknown-mode
+            # files keep the looser limits because other encoders pick their own lowpass.
+            limit_320 = 19800 if is_cbr else 19400
             if nominal_kbps >= 300:
-                if has_brickwall and cutoff_hz <= 16800:
+                if has_brickwall and cutoff_hz <= 16800 and not vbr_sfb21:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = "Upscaled MP3 (Fake 320k from ~128k)"
                     explanation = f"Nominal 320 kbps file has a ~128 kbps cutoff ({cutoff_khz:.1f} kHz). Wastes file size."
                     confidence = 0.96
-                elif has_brickwall and cutoff_hz <= 19400:
+                elif has_brickwall and cutoff_hz <= limit_320 and not vbr_sfb21:
                     verdict_category = VerdictCategory.FAKE
-                    verdict_text = f"Upscaled MP3 (Fake 320k from ~{est_bitrate}k)"
+                    verdict_text = f"Upscaled MP3 (Fake 320k from ~{min(est_bitrate, 256)}k)"
                     explanation = f"Cutoff at {cutoff_khz:.1f} kHz does not reach standard 320 kbps range (~20 kHz)."
                     confidence = 0.88
-                elif bw_p50 is not None and bw_p50 <= 17500 and slope_p50 >= 35.0:
+                elif bw_p50 is not None and bw_p50 <= 17500 and slope_p50 >= 35.0 and not vbr_sfb21_p50:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = "Upscaled MP3 (Fake 320k from ~170-220k VBR)"
                     explanation = (
@@ -446,19 +793,29 @@ def evaluate_track(
                 else:
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = "Genuine 320 kbps"
-                    explanation = f"Spectrum reaches {cutoff_khz:.1f} kHz, fully consistent with genuine 320 kbps encoding."
-                    confidence = 0.92
+                    explanation = f"Spectrum reaches {cutoff_khz:.1f} kHz, fully consistent with genuine 320 kbps encoding." + vbr_note
+                    confidence = 0.80 if vbr_sfb21 else 0.92
             elif nominal_kbps >= 220:
-                if has_brickwall and cutoff_hz <= 16800:
+                # 224k CBR has a lower LAME lowpass (~19.2 kHz) than 256k, so it gets a looser limit.
+                limit_256 = 19000 if nominal_kbps >= 240 else 18000
+                if has_brickwall and cutoff_hz <= 16800 and not vbr_sfb21:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = "Upscaled MP3 (Fake 256k from ~128k)"
                     explanation = f"Cutoff at {cutoff_khz:.1f} kHz indicates upscaling from low-bitrate source."
                     confidence = 0.90
+                elif is_cbr and has_brickwall and cutoff_hz <= limit_256:
+                    verdict_category = VerdictCategory.FAKE
+                    verdict_text = f"Upscaled MP3 (Fake {int(nominal_kbps)}k from ~{est_bitrate}k)"
+                    explanation = (
+                        f"Constant-bitrate {int(nominal_kbps)} kbps file with a brickwall at {cutoff_khz:.1f} kHz; an encoder at this "
+                        f"bitrate keeps content to ~{limit_256/1000.0 + 0.4:.1f} kHz or more, so the audio came from a lower-bitrate source."
+                    )
+                    confidence = 0.86
                 else:
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = f"Genuine ~{int(nominal_kbps)} kbps"
-                    explanation = f"Cutoff at {cutoff_khz:.1f} kHz matches ~{int(nominal_kbps)} kbps profile."
-                    confidence = 0.88
+                    explanation = f"Cutoff at {cutoff_khz:.1f} kHz matches ~{int(nominal_kbps)} kbps profile." + vbr_note
+                    confidence = 0.80 if vbr_sfb21 else 0.88
             else:
                 expected_cutoff = 16000 if nominal_kbps <= 140 else 18500
                 if has_brickwall and cutoff_hz <= 15500 and nominal_kbps >= 170:
@@ -466,6 +823,36 @@ def evaluate_track(
                     verdict_text = f"Upscaled Lossy (Fake {int(nominal_kbps)}k from ~{est_bitrate}k)"
                     explanation = f"Cutoff at {cutoff_khz:.1f} kHz is below expected ~18.5 kHz for {int(nominal_kbps)} kbps."
                     confidence = 0.86
+                elif (
+                    is_cbr
+                    and nominal_kbps >= 170
+                    and bw_p50 is not None
+                    and bw_p50 <= 15600
+                    and slope_p50 >= 30.0
+                    and holes().ref_cells >= HOLE_MIN_CELLS
+                    and holes().ref_holes_pct >= 3.5
+                ):
+                    # The loudest frames reach the 16 kHz sfb21 edge, but the median frame stops at a
+                    # <=128k lowpass and the 12-16 kHz band is riddled with the source's holes.
+                    verdict_category = VerdictCategory.FAKE
+                    verdict_text = f"Upscaled Lossy (Fake {int(nominal_kbps)}k from ~96-128k)"
+                    explanation = (
+                        f"Median active spectrum stops at {bw_p50/1000.0:.1f} kHz (slope {slope_p50:.0f} dB/kHz) and "
+                        f"{holes().ref_holes_pct:.1f}% of 12-16 kHz cells are codec holes, far more than a genuine "
+                        f"{int(nominal_kbps)} kbps encode leaves. The audio came from a ~96-128 kbps source."
+                    )
+                    confidence = 0.82
+                elif has_brickwall and cutoff_hz <= 12000 and nominal_kbps > 96 and is_vbr:
+                    # A VBR encoder drops a near-empty band above narrow-band music (a 78 rpm
+                    # transfer whose hiss ends at ~10 kHz), so the cliff alone doesn't prove a
+                    # low-bitrate source here.
+                    verdict_category = VerdictCategory.SUSPICIOUS
+                    verdict_text = f"Suspicious Lossy (~{int(nominal_kbps)}k VBR, cutoff {cutoff_khz:.1f} kHz)"
+                    explanation = (
+                        f"Brickwall at {cutoff_khz:.1f} kHz in a VBR file. Could be a ~64k source re-encoded, or a VBR "
+                        f"encoder dropping the empty band above narrow-band (historic / band-limited) music."
+                    )
+                    confidence = 0.6
                 elif has_brickwall and cutoff_hz <= 12000 and nominal_kbps > 96:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = f"Upscaled Lossy (Fake {int(nominal_kbps)}k from ~64k)"
@@ -535,6 +922,7 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
                 if (
                     t.track_info.is_lossless
                     and t.verdict_category == VerdictCategory.SUSPICIOUS
+                    and t.detected_cutoff_hz > 0  # silent/inconclusive tracks have nothing to confirm
                     and not t.has_brickwall
                     and t.cliff_slope_db_per_khz < 20.0
                 ):

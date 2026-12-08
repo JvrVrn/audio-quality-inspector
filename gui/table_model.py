@@ -98,6 +98,9 @@ class AudioTreeModel(QAbstractItemModel):
         "Explanation"
     ]
 
+    # Role used by the proxy for sorting, so numeric columns don't sort as text ("13 MB" < "4 MB")
+    SORT_ROLE = Qt.ItemDataRole.UserRole + 1
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.results: List[AnalysisResult] = []
@@ -105,8 +108,11 @@ class AudioTreeModel(QAbstractItemModel):
         self.root_node = RootNode()
         self.folder_nodes: Dict[Path, FolderNode] = {}
         self.folders_seen: set = set()
+        # Auto-grouping on multi-folder scans stops once the user picks a view themselves
+        self.auto_group_enabled: bool = True
 
     def set_grouped_by_folder(self, grouped: bool):
+        self.auto_group_enabled = False
         if self.grouped_by_folder == grouped:
             return
         self.beginResetModel()
@@ -141,7 +147,7 @@ class AudioTreeModel(QAbstractItemModel):
         self.folders_seen.add(folder)
 
         # If several folders are detected and grouping was off, auto-enable grouping
-        if len(self.folders_seen) > 1 and not self.grouped_by_folder:
+        if len(self.folders_seen) > 1 and not self.grouped_by_folder and self.auto_group_enabled:
             self.beginResetModel()
             self.grouped_by_folder = True
             self._rebuild_tree()
@@ -198,6 +204,24 @@ class AudioTreeModel(QAbstractItemModel):
             return node.result.track_info.file_path.parent
         return None
 
+    def refresh_all_rows(self):
+        """Signals that every row (folders and their tracks) may have changed, e.g. after
+        apply_album_consistency() mutated verdicts in place. Re-runs proxy filtering too."""
+        last_col = len(self.COLUMNS) - 1
+
+        def emit_children(parent_index: QModelIndex, parent_node: TreeNode):
+            count = parent_node.child_count()
+            if count == 0:
+                return
+            self.dataChanged.emit(
+                self.index(0, 0, parent_index), self.index(count - 1, last_col, parent_index)
+            )
+            for row, child in enumerate(parent_node.children):
+                if child.child_count():
+                    emit_children(self.index(row, 0, parent_index), child)
+
+        emit_children(QModelIndex(), self.root_node)
+
     def clear(self):
         self.beginResetModel()
         self.results.clear()
@@ -205,6 +229,7 @@ class AudioTreeModel(QAbstractItemModel):
         self.folder_nodes.clear()
         self.root_node = RootNode()
         self.grouped_by_folder = False
+        self.auto_group_enabled = True
         self.endResetModel()
 
     # --- QAbstractItemModel overrides ---
@@ -258,6 +283,9 @@ class AudioTreeModel(QAbstractItemModel):
             return None
 
         col = index.column()
+
+        if role == self.SORT_ROLE:
+            return self._sort_key(node, col)
 
         # 1. Folder Header Node
         if isinstance(node, FolderNode):
@@ -370,6 +398,31 @@ class AudioTreeModel(QAbstractItemModel):
 
         return None
 
+    def _sort_key(self, node: TreeNode, col: int) -> Any:
+        """Sort key per column. Siblings are always the same node type, so keys never mix types."""
+        if isinstance(node, FolderNode):
+            return node.folder_name.lower()
+        if not isinstance(node, TrackNode):
+            return None
+
+        result = node.result
+        info = result.track_info
+        if col == 3:
+            return float(result.detected_cutoff_hz)
+        if col == 4:
+            # Lossless (as displayed in the column) ranks above any lossy estimate
+            if result.verdict_category == VerdictCategory.GENUINE and info.is_lossless:
+                return 1e9
+            return float(result.estimated_bitrate_kbps)
+        if col == 6:
+            return float(info.nominal_bitrate_kbps or 0.0)
+        if col == 7:
+            return float(info.duration_seconds)
+        if col == 8:
+            return float(info.file_size_bytes)
+        display = self.data(self.createIndex(node.row(), col, node), Qt.ItemDataRole.DisplayRole)
+        return str(display or "").lower()
+
     def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
             if 0 <= section < len(self.COLUMNS):
@@ -392,6 +445,7 @@ class AudioFilterProxyModel(QSortFilterProxyModel):
         self.category_filter: Optional[str] = None
         self.search_text: str = ""
         self.setRecursiveFilteringEnabled(True)
+        self.setSortRole(AudioTreeModel.SORT_ROLE)
 
     def set_category_filter(self, category: Optional[str]):
         self.category_filter = category

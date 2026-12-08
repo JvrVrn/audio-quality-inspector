@@ -25,6 +25,11 @@ def _bootstrap_venv():
             if venv_py.is_file() and os.access(venv_py, os.X_OK):
                 if str(venv_py) != sys.executable:
                     print(f"Launching within virtual environment: {venv_py}")
+                    if sys.platform == "win32":
+                        # os.execv on Windows does not quote arguments, so paths with
+                        # spaces ("D:\My Music") would be split; spawn and forward the exit code.
+                        import subprocess
+                        sys.exit(subprocess.call([str(venv_py)] + sys.argv))
                     os.execv(str(venv_py), [str(venv_py)] + sys.argv)
 
 

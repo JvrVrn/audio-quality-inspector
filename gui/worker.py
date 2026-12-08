@@ -5,7 +5,7 @@ from PySide6.QtCore import QThread, Signal
 
 from core.metadata import get_track_info, SUPPORTED_EXTENSIONS
 from core.analyzer import evaluate_track, apply_album_consistency
-from core.models import AnalysisResult, VerdictCategory
+from core.models import AnalysisResult, TrackInfo, VerdictCategory
 
 
 class BatchScanWorker(QThread):
@@ -88,10 +88,12 @@ class BatchScanWorker(QThread):
             try:
                 track_info = get_track_info(file_path)
                 result = evaluate_track(track_info, mode=self.scan_mode)
-                results.append(result)
-                self.sig_track_result.emit(result)
             except Exception as e:
-                pass
+                # evaluate_track handles its own errors; this catches metadata/file-system
+                # failures (file removed mid-scan, permission denied) so the track still shows up.
+                result = _error_result(file_path, self.scan_mode, e)
+            results.append(result)
+            self.sig_track_result.emit(result)
 
             # Yield briefly to ensure GUI thread responsiveness
             self.msleep(2)
@@ -103,4 +105,32 @@ class BatchScanWorker(QThread):
             self.sig_batch_updated.emit()
 
         final_fakes = sum(1 for r in results if r.verdict_category == VerdictCategory.FAKE)
-        self.sig_finished.emit(total_count, final_fakes)
+        self.sig_finished.emit(len(results), final_fakes)
+
+
+def _error_result(file_path: Path, scan_mode: str, exc: Exception) -> AnalysisResult:
+    try:
+        size = file_path.stat().st_size
+    except OSError:
+        size = 0
+    info = TrackInfo(
+        file_path=file_path,
+        file_name=file_path.name,
+        container=file_path.suffix.lstrip(".").upper(),
+        file_size_bytes=size,
+        duration_seconds=0.0,
+        sample_rate=44100,
+        channels=0,
+    )
+    return AnalysisResult(
+        track_info=info,
+        detected_cutoff_hz=0.0,
+        nyquist_hz=info.sample_rate / 2.0,
+        estimated_bitrate_kbps=0,
+        confidence=0.0,
+        verdict_text="Error Reading File",
+        verdict_category=VerdictCategory.ERROR,
+        explanation=str(exc),
+        scan_mode=scan_mode,
+        error_message=str(exc),
+    )

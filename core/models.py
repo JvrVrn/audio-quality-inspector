@@ -24,6 +24,8 @@ class TrackInfo:
     bit_depth: Optional[int] = None
     nominal_bitrate_kbps: Optional[float] = None
     is_lossless: bool = False
+    # MP3 only: "CBR", "VBR" or "ABR" from the Xing/LAME header; None when unknown or not MP3
+    bitrate_mode: Optional[str] = None
 
     @property
     def file_size_mb(self) -> float:

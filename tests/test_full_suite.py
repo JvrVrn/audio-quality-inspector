@@ -433,6 +433,54 @@ class TestReportExporters(unittest.TestCase):
         self.assertIn("song.flac", content)
         self.assertIn("badge-fake", content)
 
+    def test_html_export_escapes_file_names(self):
+        self.sample_result.track_info.file_name = "<b>Tom & Jerry</b>.flac"
+        html_file = self.dir_path / "report.html"
+        export_to_html([self.sample_result], html_file)
+        content = html_file.read_text(encoding="utf-8")
+        self.assertNotIn("<b>Tom", content)
+        self.assertIn("&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;.flac", content)
+
+
+def _write_wav(path: Path, samples: np.ndarray, sr: int = 44100):
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes((np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes())
+
+
+class TestEdgeCaseAudio(unittest.TestCase):
+    """Inputs with nothing to analyze must not get a confident verdict."""
+
+    def test_silent_track_is_inconclusive_and_not_rescued_by_album(self):
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            rng = np.random.default_rng(7)
+            _write_wav(td_path / "silent.wav", np.zeros(44100 * 3))
+            for i in range(3):
+                _write_wav(td_path / f"noise_{i}.wav", rng.standard_normal(44100 * 3) * 0.3)
+
+            results = [evaluate_track(get_track_info(p), mode="deep") for p in sorted(td_path.glob("*.wav"))]
+            silent = next(r for r in results if r.track_info.file_name == "silent.wav")
+            self.assertEqual(silent.verdict_category, VerdictCategory.SUSPICIOUS)
+            self.assertEqual(silent.detected_cutoff_hz, 0.0)
+
+            apply_album_consistency(results)
+            self.assertEqual(silent.verdict_category, VerdictCategory.SUSPICIOUS)
+
+    def test_fake_lossless_verdict_names_real_container(self):
+        from scipy import signal
+        with tempfile.TemporaryDirectory() as td:
+            rng = np.random.default_rng(11)
+            sos = signal.butter(16, 15500, btype="low", fs=44100, output="sos")
+            band_limited = signal.sosfilt(sos, rng.standard_normal(44100 * 5)) * 0.3
+            wav_path = Path(td) / "brickwall.wav"
+            _write_wav(wav_path, band_limited)
+            res = evaluate_track(get_track_info(wav_path), mode="deep")
+            self.assertEqual(res.verdict_category, VerdictCategory.FAKE)
+            self.assertTrue(res.verdict_text.startswith("Fake WAV"), res.verdict_text)
+
 
 class TestGUIComponents(unittest.TestCase):
     """Tests Tree Model, Filtering, and GUI widgets in headless mode."""
@@ -516,6 +564,85 @@ class TestGUIComponents(unittest.TestCase):
         self.assertIsNotNone(window.summary_bar)
         self.assertIsNotNone(window.filter_bar)
         window.close()
+
+    @staticmethod
+    def _make_result(path: str, size_bytes: int, cutoff_hz: float) -> AnalysisResult:
+        p = Path(path)
+        info = TrackInfo(
+            file_path=p, file_name=p.name, container="FLAC", file_size_bytes=size_bytes,
+            duration_seconds=60.0, sample_rate=44100, channels=2, is_lossless=True
+        )
+        return AnalysisResult(
+            track_info=info, detected_cutoff_hz=cutoff_hz, nyquist_hz=22050.0,
+            estimated_bitrate_kbps=320, confidence=0.9, verdict_text="Genuine Lossless",
+            verdict_category=VerdictCategory.GENUINE, explanation="", scan_mode="fast"
+        )
+
+    def test_numeric_columns_sort_numerically(self):
+        from PySide6.QtCore import Qt
+        model = AudioTreeModel()
+        proxy = AudioFilterProxyModel()
+        proxy.setSourceModel(model)
+        mb = 1024 * 1024
+        model.add_result(self._make_result("/m/a/big.flac", 13 * mb, 22050.0))
+        model.add_result(self._make_result("/m/a/mid.flac", 4 * mb, 9000.0))
+        model.add_result(self._make_result("/m/a/small.flac", mb // 2, 15500.0))
+
+        proxy.sort(8, Qt.SortOrder.AscendingOrder)  # Size
+        self.assertEqual([proxy.index(r, 1).data() for r in range(3)], ["small.flac", "mid.flac", "big.flac"])
+        proxy.sort(3, Qt.SortOrder.AscendingOrder)  # Cutoff: "9.0 kHz" must come before "15.5 kHz"
+        self.assertEqual([proxy.index(r, 1).data() for r in range(3)], ["mid.flac", "small.flac", "big.flac"])
+
+    def test_user_flat_view_is_not_overridden_by_auto_grouping(self):
+        model = AudioTreeModel()
+        model.add_result(self._make_result("/m/a/1.flac", 1, 22050.0))
+        model.add_result(self._make_result("/m/b/2.flac", 1, 22050.0))
+        self.assertTrue(model.grouped_by_folder)  # auto-grouped on second folder
+        model.set_grouped_by_folder(False)
+        model.add_result(self._make_result("/m/c/3.flac", 1, 22050.0))
+        self.assertFalse(model.grouped_by_folder)
+        self.assertEqual(model.rowCount(), 3)
+        model.clear()
+        self.assertTrue(model.auto_group_enabled)
+
+    def test_clear_and_restart_during_scan_ignore_stale_worker_signals(self):
+        import time
+
+        def pump_until(cond, timeout=60.0):
+            end = time.time() + timeout
+            while not cond() and time.time() < end:
+                self.app.processEvents()
+                time.sleep(0.01)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            rng = np.random.default_rng(3)
+            for i in range(8):
+                _write_wav(td_path / f"t{i}.wav", rng.standard_normal(44100 * 2) * 0.3)
+
+            window = MainWindow()
+            try:
+                # Clear mid-scan: no results from the cancelled worker may reappear
+                window._start_scan([td_path])
+                pump_until(lambda: len(window.table_model.results) >= 1)
+                window._clear_all()
+                pump_until(lambda: False, timeout=1.0)
+                self.assertEqual(len(window.table_model.results), 0)
+                self.assertFalse(window.btn_cancel.isEnabled())
+
+                # Restart mid-scan: the old worker's finish signal must not disable the new scan's controls
+                window._start_scan([td_path])
+                pump_until(lambda: len(window.table_model.results) >= 1)
+                window._start_scan([td_path / "t0.wav"])
+                pump_until(lambda: False, timeout=0.3)
+                if window.worker is not None and window.worker.isRunning():
+                    self.assertTrue(window.btn_cancel.isEnabled())
+                pump_until(lambda: window.worker is None or window.worker.isFinished())
+                pump_until(lambda: False, timeout=0.3)
+                self.assertTrue(window.combo_mode.isEnabled())
+            finally:
+                window.close()
+            self.assertIsNone(window.worker)
 
 
 if __name__ == "__main__":

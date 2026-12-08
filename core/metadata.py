@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Optional
 import mutagen
 from mutagen.flac import FLAC
-from mutagen.mp3 import MP3
+from mutagen.mp3 import MP3, BitrateMode
 from mutagen.mp4 import MP4
 from mutagen.wave import WAVE
 from mutagen.oggvorbis import OggVorbis
@@ -31,6 +31,7 @@ def get_track_info(file_path: Path) -> TrackInfo:
     channels = 2
     bit_depth: Optional[int] = None
     nominal_bitrate: Optional[float] = None
+    bitrate_mode: Optional[str] = None
 
     try:
         audio = mutagen.File(str(file_path))
@@ -61,6 +62,11 @@ def get_track_info(file_path: Path) -> TrackInfo:
             elif isinstance(audio, MP3):
                 container = "MP3"
                 is_lossless = False
+                bitrate_mode = {
+                    BitrateMode.CBR: "CBR",
+                    BitrateMode.VBR: "VBR",
+                    BitrateMode.ABR: "ABR",
+                }.get(getattr(info, "bitrate_mode", None))
             elif isinstance(audio, WAVE):
                 container = "WAV"
                 is_lossless = True
@@ -97,5 +103,6 @@ def get_track_info(file_path: Path) -> TrackInfo:
         channels=channels,
         bit_depth=bit_depth,
         nominal_bitrate_kbps=nominal_bitrate,
-        is_lossless=is_lossless
+        is_lossless=is_lossless,
+        bitrate_mode=bitrate_mode,
     )

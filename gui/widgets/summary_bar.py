@@ -124,6 +124,13 @@ class SummaryBar(QWidget):
     def set_status(self, text: str):
         self.status_label.setText(text)
 
-    def finish_scan(self, total: int, fakes: int):
+    def reset_progress(self):
+        self.progress_bar.setValue(0)
+        self.progress_bar.setVisible(False)
+
+    def finish_scan(self, total: int, fakes: int, cancelled: bool = False):
+        if cancelled:
+            self.status_label.setText(f"Scan cancelled. Audited {total} tracks, found {fakes} fake / transcoded files.")
+            return
         self.progress_bar.setValue(100)
         self.status_label.setText(f"Scan complete. Audited {total} tracks, found {fakes} fake / transcoded files.")

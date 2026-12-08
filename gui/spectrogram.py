@@ -84,14 +84,15 @@ class SpectrogramWidget(QWidget):
             ax.axhline(22.05, color="#2ed573", linestyle="--", linewidth=1.2, alpha=0.8, label="22.05 kHz (CD Nyquist)")
 
         # Detected Cutoff marker
-        ax.axhline(
-            cutoff_khz,
-            color="#00d2d3",
-            linestyle="-",
-            linewidth=2.0,
-            alpha=0.9,
-            label=f"Detected Cutoff ({cutoff_khz:.1f} kHz)"
-        )
+        if cutoff_khz > 0:
+            ax.axhline(
+                cutoff_khz,
+                color="#00d2d3",
+                linestyle="-",
+                linewidth=2.0,
+                alpha=0.9,
+                label=f"Detected Cutoff ({cutoff_khz:.1f} kHz)"
+            )
 
         ax.set_ylim(0, min(24.0, nyquist_khz * 1.02))
         ax.set_xlabel("Time (seconds)", color="#c8ccd4", fontsize=10)

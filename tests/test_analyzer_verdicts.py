@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""
+Verdict-tree tests for the corpus-driven analyzer rules (see HANDOFF-analyzer-next-steps.md).
+
+The spectrum analysis and hole measurement are stubbed, so each test pins one rule of
+evaluate_track() to the feature values measured on the real-music corpus. The corpus itself
+(tests/test_samples/corpus, built by build_corpus.py and scored by run_corpus.py) stays the
+end-to-end check.
+
+Run: .venv\\Scripts\\python.exe tests\\test_analyzer_verdicts.py
+"""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+import numpy as np  # noqa: E402
+
+from core import analyzer  # noqa: E402
+from core.analyzer import HoleStats, evaluate_track  # noqa: E402
+from core.models import TrackInfo, VerdictCategory  # noqa: E402
+
+SR = 44100
+SMOOTH = HoleStats(hf_holes_pct=0.74, ref_holes_pct=0.80, hf_coverage=0.35, hf_cells=72225, ref_cells=127754)   # genuine Zappa
+HOLED = HoleStats(hf_holes_pct=3.9, ref_holes_pct=0.70, hf_coverage=0.89, hf_cells=180420, ref_cells=142379)     # Swift V0 -> FLAC
+SOURCE_HOLES = HoleStats(hf_holes_pct=0.85, ref_holes_pct=6.4, hf_coverage=0.52, hf_cells=105634, ref_cells=189686)  # 96k -> 192k CBR
+
+
+def _details(cutoff, slope, brickwall, dither=False, bw_p50=None, slope_p50=0.0, hbt=False):
+    """A stand-in for _analyze_spectrum_details' return tuple."""
+    return (cutoff, slope, brickwall, dither, None, bw_p50, slope_p50, hbt)
+
+
+class _VerdictBase(unittest.TestCase):
+    """evaluate_track with decoding and the spectrum features stubbed."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self._tmp.name) / "x.bin"
+        self.path.write_bytes(b"")
+        rng = np.random.default_rng(0)
+        audio = (rng.standard_normal(SR * 2) * 0.1).astype(np.float32)
+        patcher = patch.object(analyzer, "decode_audio", return_value=(audio, SR, 2.0))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(self._tmp.cleanup)
+
+    def _track(self, lossless, kbps=None, mode=None, container=None):
+        return TrackInfo(
+            file_path=self.path, file_name="x", container=container or ("FLAC" if lossless else "MP3"),
+            file_size_bytes=1, duration_seconds=2.0, sample_rate=SR, channels=2,
+            nominal_bitrate_kbps=kbps, is_lossless=lossless, bitrate_mode=mode,
+        )
+
+    def _run(self, track, details, holes=SMOOTH, floor_step=None):
+        with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
+             patch.object(analyzer, "_hf_hole_stats", return_value=holes), \
+             patch.object(analyzer, "_noise_floor_step", return_value=floor_step):
+            return evaluate_track(track)
+
+
+class VerdictRuleTests(_VerdictBase):
+    # A1: LAME VBR sfb21 cutoff on quiet material is not upscaling evidence
+    def test_vbr_v0_with_sfb21_cliff_is_genuine(self):
+        r = self._run(self._track(False, 234, "VBR"), _details(16040, 89.6, True, bw_p50=16040, slope_p50=80))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_cbr_256_with_16k_cliff_stays_fake(self):
+        r = self._run(self._track(False, 256, "CBR"), _details(16030, 78.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_vbr_with_128k_lowpass_cliff_stays_fake(self):
+        # 16.7 kHz is LAME's 128k lowpass, not the 16.0 kHz sfb21 edge
+        r = self._run(self._track(False, 234, "VBR"), _details(16720, 78.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    # B2: tighter limits for CBR only
+    def test_cbr_256_cut_at_18_8k_is_fake(self):
+        r = self._run(self._track(False, 256, "CBR"), _details(18830, 107.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_vbr_and_unknown_256_cut_at_18_8k_keep_old_limit(self):
+        for mode in ("VBR", None):
+            r = self._run(self._track(False, 256, mode), _details(18830, 107.0, True))
+            self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, mode)
+
+    def test_genuine_cbr_256_lowpass_passes(self):
+        r = self._run(self._track(False, 256, "CBR"), _details(19340, 71.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    def test_cbr_224_uses_looser_limit(self):
+        r = self._run(self._track(False, 224, "CBR"), _details(18830, 107.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    def test_cbr_320_cut_at_19_5k_is_fake(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(19510, 111.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertNotIn("from ~320k", r.verdict_text)
+
+    def test_genuine_cbr_320_lowpass_passes(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(20040, 82.0, True))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    # B3: 96k source re-encoded at 192k CBR
+    def test_cbr_192_from_96k_source_is_fake(self):
+        r = self._run(self._track(False, 192, "CBR"), _details(16040, 96.7, True, bw_p50=15420, slope_p50=91.7),
+                      holes=SOURCE_HOLES)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_genuine_cbr_192_quiet_material_passes(self):
+        r = self._run(self._track(False, 192, "CBR"), _details(16040, 86.2, True, bw_p50=16030, slope_p50=87.0),
+                      holes=HoleStats(0.92, 1.21, 0.61, 90000, 150000))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    # A2/A3: a smooth mastering low-pass near 20.6 kHz is not a 320k MP3
+    def test_mastering_lowpass_without_holes_is_genuine(self):
+        r = self._run(self._track(True), _details(20620, 46.6, True, hbt=True), holes=SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_gentle_320_cliff_with_holes_stays_fake(self):
+        r = self._run(self._track(True), _details(20040, 52.0, True, hbt=True),
+                      holes=HoleStats(1.95, 0.70, 0.67, 120000, 140000))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_steep_320_cliff_without_holes_stays_fake(self):
+        # stationary synthetic noise survives 320k with no holes; the steep LAME lowpass gives it away
+        r = self._run(self._track(True), _details(20134, 71.9, True, hbt=True), holes=SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_unmeasurable_band_does_not_veto(self):
+        r = self._run(self._track(True), _details(20069, 36.0, True), holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    # B4: full-band lossless with codec holes
+    def test_full_band_lossless_with_codec_holes_is_fake(self):
+        r = self._run(self._track(True), _details(22050, 5.9, False, dither=True), holes=HOLED)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_full_band_genuine_lossless_passes(self):
+        r = self._run(self._track(True), _details(22050, 5.7, False, dither=True),
+                      holes=HoleStats(1.07, 0.88, 0.79, 160000, 150000))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    # B1: encoder lowpass hidden in the noise floor below quiet music
+    def test_low_cutoff_music_with_noise_floor_step_is_fake(self):
+        r = self._run(self._track(True), _details(6660, 15.6, False), floor_step=(16100.0, 6.4))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_noise_floor_step_in_src_range_is_only_suspicious(self):
+        r = self._run(self._track(True), _details(6680, 13.3, False), floor_step=(19800.0, 5.8))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS)
+
+    def test_low_cutoff_music_without_step_is_genuine(self):
+        r = self._run(self._track(True), _details(6675, 2.3, False), floor_step=None)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+
+QUIET_HF = HoleStats(hf_holes_pct=0.70, ref_holes_pct=0.72, hf_coverage=0.13, hf_cells=38594, ref_cells=61217)  # genuine Winston, deep
+
+
+class HeldOutRuleTests(_VerdictBase):
+    """Rules added after the held-out corpus (tests/test_samples/corpus_holdout); values measured there."""
+
+    # A gentle ~20.5 kHz cliff over a band too quiet to measure: early-digital master or 320k MP3
+    def test_early_digital_lowpass_with_unmeasurable_band_is_suspicious(self):
+        r = self._run(self._track(True), _details(20500, 36.2, True, hbt=True), holes=QUIET_HF)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_lame_320_lowpass_with_unmeasurable_band_stays_fake(self):
+        # baseline historic_ferrier_from320: same slope, but at LAME's 20.0-20.2 kHz lowpass
+        r = self._run(self._track(True), _details(20070, 36.2, True), holes=HoleStats(1.03, 1.13, 0.10, 20000, 60000))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_steep_cliff_at_20_6k_with_unmeasurable_band_stays_fake(self):
+        r = self._run(self._track(True), _details(20600, 70.0, True, hbt=True), holes=QUIET_HF)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    # The smooth-lowpass veto also clears gentle cliffs that lack the 320k signature
+    def test_gentle_smooth_cliff_is_genuine(self):
+        r = self._run(self._track(True), _details(20080, 22.3, True),
+                      holes=HoleStats(0.67, 0.76, 0.79, 266314, 322881))  # Dua Lipa, deep
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_gentle_cliff_with_holes_stays_suspicious(self):
+        r = self._run(self._track(True), _details(20080, 22.3, True), holes=HoleStats(1.9, 0.7, 0.6, 120000, 140000))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS)
+
+    # Codec-hole rule: the ratio separates, the hf percentage floor is 1.5 %
+    def test_v0_transcode_of_dense_material_is_fake(self):
+        r = self._run(self._track(True), _details(22050, 10.2, False),
+                      holes=HoleStats(1.77, 0.68, 0.86, 179098, 149518))  # Rammstein V0 -> FLAC
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_genuine_with_highest_measured_hole_rate_passes(self):
+        r = self._run(self._track(True), _details(22050, 6.0, False),
+                      holes=HoleStats(1.2, 1.01, 0.8, 150000, 150000))  # Krall library FLAC
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    def test_hole_ratio_below_2_stays_genuine(self):
+        # BADBADNOTGOOD V0 -> FLAC (1.34 %, ratio 1.94): a known miss, kept so on purpose
+        r = self._run(self._track(True), _details(22050, 6.5, False), holes=HoleStats(1.34, 0.69, 0.6, 126269, 96502))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
+
+    # Noise-floor step now also checked when the loudest frames reach Nyquist
+    def test_noise_floor_step_under_full_band_spectrum_is_fake(self):
+        r = self._run(self._track(True), _details(22050, 40.1, False), floor_step=(15900.0, 9.7))  # organ V0
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertIn("no encoder cliff", r.explanation)
+
+    # Lossy: a sub-12 kHz cliff in a VBR file is not proof of a 64k source
+    def test_vbr_with_cliff_below_12k_is_suspicious(self):
+        r = self._run(self._track(False, 138.8, "VBR"), _details(10440, 30.0, True))  # Django V2
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS)
+
+    def test_cbr_with_cliff_below_12k_stays_fake(self):
+        r = self._run(self._track(False, 192, "CBR"), _details(11060, 62.3, True))  # Horowitz 96 -> 192
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+
+def _music_like_noise(rng, seconds):
+    """White noise with a 30 dB, 2 Hz loudness envelope: music has quiet frames, stationary noise doesn't."""
+    n = SR * seconds
+    t = np.arange(n) / SR
+    env = 10 ** (-1.5 * (0.5 + 0.5 * np.sin(2 * np.pi * 2.0 * t)))
+    return rng.standard_normal(n) * 0.2 * env
+
+
+class FeatureTests(unittest.TestCase):
+    def test_smooth_lowpassed_noise_has_no_holes(self):
+        from scipy import signal
+        rng = np.random.default_rng(1)
+        x = signal.sosfilt(signal.butter(2, 9000, fs=SR, output="sos"), _music_like_noise(rng, 30))
+        h = analyzer._hf_hole_stats(x.astype(np.float32), SR)
+        self.assertTrue(h.measurable)
+        self.assertLess(h.hf_holes_pct, 1.3)
+        self.assertLess(h.ratio, 1.45)
+
+    def test_scattered_zeroed_cells_register_as_holes(self):
+        # MP3 holes are scattered MDCT lines quantized to zero, not big blocks, so the measurement
+        # core is tested on a spectrogram directly: Rayleigh-distributed cells (noise-like music)
+        # with a 25 dB loudness swing over time, then 3 % of cells pushed 60 dB down.
+        rng = np.random.default_rng(2)
+        bins, frames = 80, 2500
+        loud_db = -25.0 * (0.5 + 0.5 * np.sin(np.linspace(0, 60 * np.pi, frames)))
+        cells_db = 10 * np.log10(rng.exponential(size=(bins, frames))) + loud_db[None, :] - 40
+        clean_pct, _, clean_cells = analyzer._band_hole_pct(cells_db)
+        holed = cells_db.copy()
+        holed[rng.random(holed.shape) < 0.03] -= 60.0
+        holed_pct, _, _ = analyzer._band_hole_pct(holed)
+        self.assertGreater(clean_cells, analyzer.HOLE_MIN_CELLS)
+        self.assertLess(clean_pct, 1.0)
+        self.assertGreater(holed_pct, 2.5)
+
+    def test_short_input_is_not_measurable(self):
+        rng = np.random.default_rng(4)
+        h = analyzer._hf_hole_stats(_music_like_noise(rng, 4).astype(np.float32), SR)
+        self.assertFalse(h.measurable)
+
+    def test_noise_floor_step_found_and_smooth_floor_ignored(self):
+        from scipy import signal
+        rng = np.random.default_rng(3)
+        n = SR * 8
+        hiss = rng.standard_normal(n) * 1e-4
+        spectrum = np.fft.rfft(hiss)
+        spectrum[np.fft.rfftfreq(n, 1 / SR) > 16000] = 0  # an encoder's lowpass / sfb21 zeroing
+        lowpassed = np.fft.irfft(spectrum, n)
+        dither = rng.standard_normal(n) * 2e-5
+        step = analyzer._noise_floor_step((lowpassed + dither).astype(np.float32), SR)
+        self.assertIsNotNone(step)
+        self.assertAlmostEqual(step[0], 16000, delta=400)
+        self.assertIsNone(analyzer._noise_floor_step((hiss + dither).astype(np.float32), SR))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

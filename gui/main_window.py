@@ -361,13 +361,32 @@ class MainWindow(QMainWindow):
 
     # --- Scanning & Worker Control ---
 
+    def _stop_worker(self):
+        """
+        Cancels and joins the active worker. Worker signals are queued to the GUI
+        thread, so some may still arrive after this returns; every worker slot
+        drops them via _is_stale_signal() because self.worker no longer matches.
+        """
+        worker = self.worker
+        if worker is None:
+            return
+        self.worker = None
+        worker.cancel()
+        worker.wait()
+        worker.deleteLater()
+
+    def _is_stale_signal(self) -> bool:
+        """True when the slot was triggered by a worker that is no longer the active one."""
+        sender = self.sender()
+        if sender is None or not isinstance(sender, BatchScanWorker):
+            return False  # Called directly (e.g. from tests), not via a worker signal
+        return sender is not self.worker
+
     def _start_scan(self, paths: List[Path]):
         if not paths:
             return
 
-        if self.worker and self.worker.isRunning():
-            self.worker.cancel()
-            self.worker.wait()
+        self._stop_worker()
 
         scan_mode = self.combo_mode.currentData()
         self.btn_pause.setEnabled(True)
@@ -377,16 +396,26 @@ class MainWindow(QMainWindow):
 
         self.worker = BatchScanWorker(paths, scan_mode=scan_mode, parent=self)
         self.worker.sig_track_result.connect(self._on_track_result)
-        self.worker.sig_progress.connect(self.summary_bar.set_progress)
-        self.worker.sig_status.connect(self.summary_bar.set_status)
+        self.worker.sig_progress.connect(self._on_progress)
+        self.worker.sig_status.connect(self._on_status)
         self.worker.sig_batch_updated.connect(self._on_batch_updated)
         self.worker.sig_finished.connect(self._on_scan_finished)
         self.worker.start()
 
+    def _on_progress(self, current: int, total: int, current_file: str):
+        if self._is_stale_signal():
+            return
+        self.summary_bar.set_progress(current, total, current_file)
+
+    def _on_status(self, text: str):
+        if self._is_stale_signal():
+            return
+        self.summary_bar.set_status(text)
+
     def _on_batch_updated(self):
-        top_left = self.table_model.index(0, 0)
-        bottom_right = self.table_model.index(self.table_model.rowCount() - 1, len(self.table_model.COLUMNS) - 1)
-        self.table_model.dataChanged.emit(top_left, bottom_right)
+        if self._is_stale_signal():
+            return
+        self.table_model.refresh_all_rows()
         self.summary_bar.reset_counts()
         for r in self.table_model.results:
             self.summary_bar.increment(r.verdict_category.value)
@@ -411,6 +440,8 @@ class MainWindow(QMainWindow):
             self.summary_bar.set_status("Cancelling scan...")
 
     def _on_track_result(self, result: AnalysisResult):
+        if self._is_stale_signal():
+            return
         was_grouped = self.table_model.grouped_by_folder
         self.table_model.add_result(result)
         self.summary_bar.increment(result.verdict_category.value)
@@ -427,10 +458,13 @@ class MainWindow(QMainWindow):
                 self.tree_view.setCurrentIndex(first_index)
 
     def _on_scan_finished(self, total: int, fakes: int):
+        if self._is_stale_signal():
+            return
+        cancelled = bool(self.worker and self.worker.is_cancelled())
         self.btn_pause.setEnabled(False)
         self.btn_cancel.setEnabled(False)
         self.combo_mode.setEnabled(True)
-        self.summary_bar.finish_scan(total, fakes)
+        self.summary_bar.finish_scan(total, fakes, cancelled=cancelled)
         if self.table_model.grouped_by_folder:
             self.tree_view.expandAll()
 
@@ -565,18 +599,28 @@ class MainWindow(QMainWindow):
             self._start_scan([Path(f) for f in files])
 
     def _clear_all(self):
-        if self.worker and self.worker.isRunning():
-            self.worker.cancel()
-            self.worker.wait()
+        self._stop_worker()
+        self.btn_pause.setEnabled(False)
+        self.btn_pause.setText("⏸️ Pause")
+        self.btn_cancel.setEnabled(False)
+        self.combo_mode.setEnabled(True)
+        self.summary_bar.reset_progress()
+        # Reset filters first: unchecking "Group by Folder" goes through set_grouped_by_folder(),
+        # which counts as a user choice; table_model.clear() then re-enables auto-grouping.
+        self.filter_bar.reset_filters()
         self.table_model.clear()
         self.summary_bar.reset_counts()
         self.summary_bar.set_status("Ready. Select audio files or a folder to analyze.")
         self.spectrogram_widget.show_placeholder()
-        self.filter_bar.reset_filters()
         self.lbl_selected_title.setText("Select an audio track to inspect its frequency spectrum")
         self.lbl_selected_folder.setText("")
         self.btn_go_to_folder.setEnabled(False)
         self.btn_inspector_go_to_folder.setEnabled(False)
+
+    def closeEvent(self, event):
+        # Destroying a QThread that is still running aborts the whole process
+        self._stop_worker()
+        super().closeEvent(event)
 
     # --- Drag & Drop ---
 

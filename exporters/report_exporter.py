@@ -1,4 +1,5 @@
 import csv
+import html
 import json
 from pathlib import Path
 from typing import List
@@ -112,7 +113,16 @@ def export_to_html(results: List[AnalysisResult], destination_path: Path):
     rows_html = []
     for r in results:
         info = r.track_info
-        est_quality = "Lossless" if (r.verdict_category == VerdictCategory.GENUINE and info.is_lossless) else f"~{r.estimated_bitrate_kbps} kbps"
+        if r.verdict_category == VerdictCategory.GENUINE and info.is_lossless:
+            est_quality = "Lossless"
+        elif r.estimated_bitrate_kbps:
+            est_quality = f"~{r.estimated_bitrate_kbps} kbps"
+        else:
+            est_quality = "N/A"
+        cutoff_str = f"{r.detected_cutoff_hz / 1000.0:.1f} kHz" if r.detected_cutoff_hz > 0 else "N/A"
+        bitrate_str = f"{info.nominal_bitrate_kbps:.0f}k" if info.nominal_bitrate_kbps else "lossless"
+        # File names, folders and error messages are user/file-system controlled: escape them
+        esc = html.escape
         badge_class = {
             VerdictCategory.GENUINE: "badge-genuine",
             VerdictCategory.FAKE: "badge-fake",
@@ -122,14 +132,14 @@ def export_to_html(results: List[AnalysisResult], destination_path: Path):
         
         rows_html.append(f"""
         <tr>
-            <td><strong>{info.file_name}</strong><br><small style="color: #888;">{info.file_path.parent}</small></td>
-            <td><span class="badge {badge_class}">{r.verdict_text}</span></td>
-            <td>{r.detected_cutoff_hz/1000.0:.1f} kHz</td>
+            <td><strong>{esc(info.file_name)}</strong><br><small style="color: #888;">{esc(str(info.file_path.parent))}</small></td>
+            <td><span class="badge {badge_class}">{esc(r.verdict_text)}</span></td>
+            <td>{cutoff_str}</td>
             <td>{est_quality}</td>
-            <td>{info.container} ({f'{info.nominal_bitrate_kbps:.0f}k' if info.nominal_bitrate_kbps else 'lossless'})</td>
+            <td>{esc(info.container)} ({bitrate_str})</td>
             <td>{info.sample_rate / 1000.0:.1f} kHz</td>
             <td>{info.duration_formatted}</td>
-            <td><small>{r.explanation}</small></td>
+            <td><small>{esc(r.explanation)}</small></td>
         </tr>
         """)
 
