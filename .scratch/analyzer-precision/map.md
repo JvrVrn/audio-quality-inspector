@@ -21,11 +21,13 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
   - run `tests/test_full_suite.py` and `tests/test_analyzer_verdicts.py`, and add a verdict test per new rule.
 - **Strictness:** new evidence may upgrade **Suspicious** to **Fake** or **Genuine**. Flipping **Fake** to **Genuine** needs proof on both tuning corpora. Prefer **Suspicious** to a guess.
 - **Runtime budget:** fast mode may get at most ~0.3 s slower per track (median now 0.76 s, single worker). Deep mode may get at most ~30 % slower. Measure with `tests/run_worker_headless.py`.
-- **Data:** `corpus_final/` has been seen once. Don't tune on it, but it can still be reported. The **Sealed Set** (`corpus_sealed/`) is built early and not scored until the final ticket. The music share `\\192.168.1.254\home-server\media\music` is **read-only**.
+- **Data:** `corpus_final/` has been seen once. Don't tune on it, but it can still be reported. The **Sealed Set** (`corpus_sealed/`) is built early and not scored until the final ticket. The music share `\\192.168.1.254\home-server\media\music` is **read-only**. From the laptop it is `\\100.118.202.2\home-server\media\music`, or reach the server with `ssh home-server`. **Laptop clone (2026-12-09):** `.venv` is set up, but the corpora aren't in `tests/test_samples/` yet. Copy `corpus/`, `corpus_holdout/` and `corpus_final/` from the old machine, with their `_sources/` lists and results, before any ticket that needs them. Then check that `corpus/` still scores 246/250.
 
 ## Decisions so far
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
+
+- [How published methods detect an earlier MP3 encode](issues/03-mp3-double-compression-research.md): prototype a grid contrast (active-coefficient count above 16-bit noise, exact MP3 filterbank, stereo L/R + M/S, offsets 0–575); the "second grid" for Upscales may coincide with the first, so keep that part exploratory.
 
 ## Not yet specified
 
