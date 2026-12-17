@@ -2,6 +2,7 @@
 
 Type: task
 Status: open
+Assignee: Javier Verón
 Blocked by: none
 
 ## Question
