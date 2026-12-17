@@ -18,7 +18,7 @@ This replaces `HANDOFF-analyzer-corpus-findings.md`. Everything listed there as 
 - `tests/run_corpus.py --root DIR --workers 6 [--features] [--fast-only]` scores the corpus. It writes `results.csv` and `results.md` to `DIR`. `--features` also records the hole stats, p50 cliff, rule1/rule2 and the noise-floor step for every file, whether or not the verdict used them.
 - `tests/run_worker_headless.py FOLDER [--mode fast|deep]` runs the GUI worker offscreen and reports errors, verdict counts, album-consistency changes and per-track time.
 - Sources come from `\\192.168.1.254\home-server\media\music`. **That share is read-only: copy from it, never write.** Tracks already used are listed in `tests/test_samples/corpus*/_sources/*.source.txt`. Exclude them when picking new ones.
-- `.gitignore` excludes all of `tests/test_samples/` (generated audio and the three corpora of copyrighted music) and `tests/output_reports/`. The corpora exist only on this machine; rebuild them from the share with `build_corpus.py` if they're lost.
+- `.gitignore` excludes all of `tests/test_samples/` (generated audio and the three corpora of copyrighted music) and `tests/output_reports/`. A fresh clone has no corpora. A backup of the whole `tests/` folder, taken on 2026-12-17, is at `\\192.168.1.254\home-server\backup\audio-quality-inspector-tests\tests\` (over `ssh home-server`: `backup\audio-quality-inspector-tests\tests\`). Copy `test_samples/` and `output_reports/` from it into `tests/`, and take the scripts from git. Rebuild with `build_corpus.py` only if the backup is lost too. Back up any new corpus (the Sealed Set, for example) to the same place.
 
 ### Rules in the analyzer, with the margins that matter
 
