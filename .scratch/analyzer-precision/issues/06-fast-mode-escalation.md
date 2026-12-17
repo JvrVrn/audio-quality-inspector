@@ -2,7 +2,7 @@
 
 Type: prototype
 Status: open
-Blocked by: 05
+Blocked by: 05, 12
 
 ## Question
 
@@ -11,5 +11,7 @@ Which fast-mode results count as borderline, and does decoding 3 more windows fo
 - **Candidate triggers:** a **Cliff** within ±0.15 kHz of a verdict limit, an hf/ref interval from ticket 05 that straddles its limit, or an unmeasurable band on a lossless file with a **Cliff** at 19.8–20.85 kHz.
 - **Known disagreements:** the Albéniz library MP3, Einaudi from256.wav, Django fromV2 24-bit, the Piaf and Winston V0 files.
 - **Measure:** how many files trigger (share of each tuning corpus), how many disagreements resolve toward the deep verdict, and the median and p95 time in fast mode.
+
+Re-list the disagreements after [Build the MP3-grid rule into core/](12-build-mp3-grid-rule.md). The grid scan, which uses the fast-mode windows, also scores Django fromV2 24-bit, Einaudi from256, and the Piaf and Winston V0 files at z 12–39.
 
 Done when the human has agreed the triggers and window count. If it passes the acceptance gate and the runtime budget, implement it (decoder plus `evaluate_track`) with tests in the same ticket.

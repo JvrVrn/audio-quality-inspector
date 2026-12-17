@@ -48,6 +48,13 @@ A short time-frequency spot far quieter than its neighbours, left where a lossy 
 **Measurable Band**:
 A frequency band with enough active signal for its **Codec Hole** rate to be trusted.
 
+**Grid**:
+The framing of an earlier MP3 encode, still visible in decoded audio. It repeats every 576 samples. Analysed with the MP3 filterbank at the right offset, the coefficients the encoder zeroed come back as near-zeros. A **Codec Hole** is the same zeroing seen through the app's own STFT, blurred because that STFT isn't aligned to the codec's transform.
+_Avoid_: Frame offset (that's where the **Grid** sits, not the **Grid** itself)
+
+**Grid Contrast**:
+How far the **Grid**'s offset stands out from its neighbouring offsets, as a robust z. A file without an MP3 past stays near 0.
+
 **Noise-Floor Step**:
 A flat drop in the long-term noise floor above the music, left by a lossy encoder's low-pass when the music itself ends lower.
 

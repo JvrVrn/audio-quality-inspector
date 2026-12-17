@@ -2,7 +2,7 @@
 
 Type: prototype
 Status: open
-Blocked by: none
+Blocked by: 12
 
 ## Question
 
@@ -14,5 +14,7 @@ Use the cell counts and hole rates that `run_corpus.py --features` already recor
 - whether Hedges V0 in fast mode (39 517 cells, ratio 3.3), Miles Davis V0 in fast mode and the `short/` V0 files become catchable;
 - which side of the interval each rule should use: the lower bound for the codec-hole FAKE rule, the upper bound for the smooth-lowpass veto;
 - whether pooling cells across the whole track in deep mode is worth its runtime.
+
+Re-measure after [Build the MP3-grid rule into core/](12-build-mp3-grid-rule.md). The grid already catches Hedges V0 in fast mode, the short V0 files and BADBADNOTGOOD V0 (z 54–85). This ticket's remaining value is in non-MP3 cases and in the hole rules the grid doesn't replace.
 
 Done when the human has seen the before/after table for both tuning corpora and agreed the bound and confidence level. If it passes the acceptance gate, implement it in `core/analyzer.py` with verdict tests in the same ticket.
