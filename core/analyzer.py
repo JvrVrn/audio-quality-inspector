@@ -155,6 +155,97 @@ class HoleStats:
         return self.hf_holes_pct / max(self.ref_holes_pct, 0.25)
 
 
+@dataclass
+class CodecEdge:
+    """The steepest level drop near 20 kHz on a fine spectrum (see _codec_edge)."""
+    edge_hz: float          # centre of the steepest drop in 19.5-21.0 kHz
+    drop_db: float          # level of [edge-200, edge-50] Hz minus [edge+50, edge+200] Hz
+    blocks: int             # ~3 s blocks that show their own edge with a drop >= 10 dB
+    block_iqr_hz: float     # spread of those blocks' edges
+
+    @property
+    def steady(self) -> bool:
+        return self.drop_db >= CODEC_EDGE_MIN_DROP_DB and self.blocks >= 3 and self.block_iqr_hz <= 60.0
+
+
+# Opus fullband codes MDCT bands only up to 20.0 kHz and LAME 320 lowpasses at the same place, so a
+# coded-band edge lands at 20.03-20.11 kHz (all 68 Opus fakes, 48 and 44.1 kHz). Genuine masters near
+# 20 kHz fall <= 6.1 dB per +-200 Hz there; the steep ones (Thank You Scientist) sit at >= 20.2 kHz.
+# 19.98-20.02 kHz holds a library album of unknown provenance with the same signature: Suspicious.
+CODEC_EDGE_FAKE_HZ = (20020.0, 20120.0)
+CODEC_EDGE_SUSPICIOUS_HZ = (19980.0, 20020.0)
+CODEC_EDGE_MIN_DROP_DB = 9.0
+
+
+CODEC_EDGE_NFFT = 8192
+CODEC_EDGE_BLOCK_S = 3.0
+
+
+def _steepest_drop(spec_db: np.ndarray, df: float) -> Tuple[float, float]:
+    """(edge_hz, drop_db): the bin in 19.5-21.0 kHz with the largest mean-level drop from
+    [f-200, f-50) Hz to (f+50, f+200] Hz, on a 5-bin median-smoothed dB spectrum."""
+    s = ndimage.median_filter(spec_db, size=5, mode="nearest")
+    c = np.concatenate(([0.0], np.cumsum(s)))
+    near, far = int(np.ceil(50.0 / df)), int(np.floor(200.0 / df))
+    lo = int(np.ceil(19500.0 / df))
+    hi = min(int(np.floor(21000.0 / df)), len(s) - 1 - far)
+    if hi < lo:
+        return float("nan"), float("nan")
+    i = np.arange(lo, hi + 1)
+    below = (c[i - near] - c[i - far]) / (far - near)          # bins [i-far, i-near)
+    above = (c[i + far + 1] - c[i + near + 1]) / (far - near)  # bins (i+near, i+far]
+    drop = below - above
+    k = int(np.argmax(drop))
+    return float(i[k] * df), float(drop[k])
+
+
+def _codec_edge(samples: np.ndarray, sample_rate: int) -> Optional[CodecEdge]:
+    """
+    Measures the edge a lossy codec leaves at 20 kHz on a fine (8192-point Blackman-Harris) Welch
+    spectrum of the active frames: where the level drops most within +-200 Hz, by how much, and
+    whether ~3 s blocks of the track put their own edge at the same place. A codec's coded-band
+    edge is fixed; a mastering filter's measured edge moves with the music's level near it.
+    Returns None when the signal is too short or the sample rate leaves no room above 21 kHz.
+    """
+    nfft = CODEC_EDGE_NFFT
+    hop = nfft // 2
+    df = sample_rate / nfft
+    if sample_rate / 2.0 < 21000.0 + 250.0 + 2 * df or len(samples) < nfft * 4:
+        return None
+    x = np.asarray(samples, dtype=np.float32)
+    window = signal.get_window("blackmanharris", nfft).astype(np.float32)
+    n_frames = 1 + (len(x) - nfft) // hop
+    power = np.empty((n_frames, nfft // 2 + 1), dtype=np.float32)
+    for start in range(0, n_frames, 256):
+        idx = np.arange(start, min(start + 256, n_frames))
+        frames = np.lib.stride_tricks.as_strided(
+            x[idx[0] * hop:], shape=(len(idx), nfft), strides=(hop * x.strides[0], x.strides[0])
+        )
+        power[idx] = np.abs(np.fft.rfft(frames * window, axis=1)) ** 2
+    energy = power.sum(axis=1)
+    active = energy > energy.max() * 1e-4  # frames within 40 dB of the loudest
+    if not active.any():
+        return None
+
+    def db(p: np.ndarray) -> np.ndarray:
+        return 10.0 * np.log10(p.astype(np.float64) + 1e-30)
+
+    edge_hz, drop_db = _steepest_drop(db(power[active].mean(axis=0)), df)
+    if np.isnan(edge_hz):
+        return None
+    per_block = max(1, int(round(CODEC_EDGE_BLOCK_S * sample_rate / hop)))
+    block_edges = []
+    for b in range(0, n_frames, per_block):
+        blk = power[b:b + per_block]
+        if len(blk) < per_block // 2:
+            continue
+        e, d = _steepest_drop(db(blk.mean(axis=0)), df)
+        if d >= 10.0:
+            block_edges.append(e)
+    iqr = float(np.subtract(*np.percentile(block_edges, [75, 25]))) if block_edges else 0.0
+    return CodecEdge(edge_hz=edge_hz, drop_db=drop_db, blocks=len(block_edges), block_iqr_hz=iqr)
+
+
 # A cell counts as a hole when it is this far below the median of its time-frequency neighbourhood.
 HOLE_DEPTH_DB = 20.0
 # Below this share of measurable cells the band is too quiet to judge.
@@ -763,6 +854,32 @@ def evaluate_track(
                             f"lowpass or a sample-rate converter's filter."
                         )
                         confidence = 0.65
+
+            # A coded-band edge at 20 kHz (Opus fullband, LAME 320) is narrower and steadier than any
+            # mastering low-pass; it overrides the smooth-lowpass veto and the early-digital benefit of
+            # the doubt.
+            if verdict_category != VerdictCategory.FAKE:
+                edge = _codec_edge(samples, sample_rate)
+                if edge is not None and edge.steady:
+                    edge_khz = edge.edge_hz / 1000.0
+                    if CODEC_EDGE_FAKE_HZ[0] <= edge.edge_hz <= CODEC_EDGE_FAKE_HZ[1]:
+                        verdict_category = VerdictCategory.FAKE
+                        verdict_text = f"Fake {lossless_label} (Transcoded from lossy, 20 kHz codec edge)"
+                        explanation = (
+                            f"The spectrum falls {edge.drop_db:.0f} dB within 200 Hz at {edge_khz:.2f} kHz, at the same "
+                            f"frequency in every part of the track. That is a lossy codec's coded-band edge (Opus "
+                            f"fullband stops at 20.0 kHz, LAME 320 cuts there too), not a mastering filter."
+                        )
+                        confidence = 0.85
+                    elif CODEC_EDGE_SUSPICIOUS_HZ[0] <= edge.edge_hz < CODEC_EDGE_SUSPICIOUS_HZ[1]:
+                        verdict_category = VerdictCategory.SUSPICIOUS
+                        verdict_text = f"Suspicious {lossless_label} (Opus / 320k Transcode or 20 kHz Master?)"
+                        explanation = (
+                            f"The spectrum falls {edge.drop_db:.0f} dB within 200 Hz at {edge_khz:.2f} kHz, steady across "
+                            f"the track. Lossy codecs leave such an edge at 20.0-20.1 kHz; a hard 20 kHz mastering "
+                            f"low-pass could too."
+                        )
+                        confidence = 0.6
 
         else:
             # Container is Lossy (MP3, AAC, OGG, Opus)

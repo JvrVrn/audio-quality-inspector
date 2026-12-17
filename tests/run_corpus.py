@@ -38,17 +38,21 @@ def features(path: Path, mode: str) -> dict:
     out = analyzer._analyze_spectrum_details(samples, sr, debug=dbg)
     h = analyzer._hf_hole_stats(samples, sr)
     step = analyzer._noise_floor_step(samples, sr)
+    edge = analyzer._codec_edge(samples, sr)
     return dict(
         hf_holes=round(h.hf_holes_pct, 2), ref_holes=round(h.ref_holes_pct, 2), ratio=round(h.ratio, 2),
         coverage=round(h.hf_coverage, 2), hf_cells=h.hf_cells, ref_cells=h.ref_cells, measurable=h.measurable,
         bw_p50_khz=round(out[5] / 1000, 2) if out[5] else None, slope_p50=round(out[6], 1),
         rule1=bool(dbg.get("rule1", False)), rule2=bool(dbg.get("rule2", False)),
         floor_step_khz=round(step[0] / 1000, 2) if step else None, floor_step_db=round(step[1], 1) if step else None,
+        edge_khz=round(edge.edge_hz / 1000, 3) if edge else None, edge_drop_db=round(edge.drop_db, 1) if edge else None,
+        edge_blocks=edge.blocks if edge else None, edge_iqr_hz=round(edge.block_iqr_hz, 1) if edge else None,
     )
 
 
 FEATURE_KEYS = ["hf_holes", "ref_holes", "ratio", "coverage", "hf_cells", "ref_cells", "measurable",
-                "bw_p50_khz", "slope_p50", "rule1", "rule2", "floor_step_khz", "floor_step_db"]
+                "bw_p50_khz", "slope_p50", "rule1", "rule2", "floor_step_khz", "floor_step_db",
+                "edge_khz", "edge_drop_db", "edge_blocks", "edge_iqr_hz"]
 
 
 def analyze(job: tuple[Path, str, str, bool]):

@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import numpy as np  # noqa: E402
 
 from core import analyzer  # noqa: E402
-from core.analyzer import HoleStats, evaluate_track  # noqa: E402
+from core.analyzer import CodecEdge, HoleStats, evaluate_track  # noqa: E402
 from core.models import TrackInfo, VerdictCategory  # noqa: E402
 
 SR = 44100
@@ -56,10 +56,11 @@ class _VerdictBase(unittest.TestCase):
             nominal_bitrate_kbps=kbps, is_lossless=lossless, bitrate_mode=mode,
         )
 
-    def _run(self, track, details, holes=SMOOTH, floor_step=None):
+    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None):
         with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
              patch.object(analyzer, "_hf_hole_stats", return_value=holes), \
-             patch.object(analyzer, "_noise_floor_step", return_value=floor_step):
+             patch.object(analyzer, "_noise_floor_step", return_value=floor_step), \
+             patch.object(analyzer, "_codec_edge", return_value=codec_edge):
             return evaluate_track(track)
 
 
@@ -250,6 +251,41 @@ class VbrUpscaleTests(_VerdictBase):
         self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
 
 
+class CodecEdgeTests(_VerdictBase):
+    """A coded-band edge at 20 kHz (Opus fullband, LAME 320): wayfinder ticket "Tell Opus transcodes
+    from band-limited masters"; values from .scratch/analyzer-precision/assets/11-opus-edge-findings.md."""
+
+    def test_opus_edge_under_a_smooth_lowpass_is_fake(self):
+        # electronic_skrillex_fromopus96: the smooth-lowpass veto calls it a band-limited master today
+        r = self._run(self._track(True), _details(20040, 48.6, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=20056.6, drop_db=18.3, blocks=17, block_iqr_hz=11.7))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_same_edge_just_below_20k_is_only_suspicious(self):
+        # Robe, Se nos lleva el aire 06: unknown provenance, a hard 20 kHz master or a lossy rip
+        r = self._run(self._track(True), _details(20015, 45.0, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=19999.0, drop_db=19.7, blocks=105, block_iqr_hz=32.3))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_steep_master_lowpass_above_the_codec_edge_stays_genuine(self):
+        # Thank You Scientist (holdout): steep, but at 20.26 kHz
+        r = self._run(self._track(True), _details(20110, 26.0, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=20262.7, drop_db=11.1, blocks=7, block_iqr_hz=40.4))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_gentle_master_lowpass_at_the_codec_edge_stays_genuine(self):
+        # Dua Lipa (holdout): its strongest drop sits at 20.12 kHz but is only 5.8 dB
+        r = self._run(self._track(True), _details(20080, 22.3, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=20117.4, drop_db=5.8, blocks=0, block_iqr_hz=0.0))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_edge_that_wanders_between_blocks_stays_genuine(self):
+        # Garbarek/Hilliard, Officium (library): 10 dB at 20.02 kHz overall, block edges spread 780 Hz
+        r = self._run(self._track(True), _details(20390, 30.0, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=20020.5, drop_db=10.1, blocks=4, block_iqr_hz=780.6))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+
 def _music_like_noise(rng, seconds):
     """White noise with a 30 dB, 2 Hz loudness envelope: music has quiet frames, stationary noise doesn't."""
     n = SR * seconds
@@ -283,6 +319,41 @@ class FeatureTests(unittest.TestCase):
         self.assertGreater(clean_cells, analyzer.HOLE_MIN_CELLS)
         self.assertLess(clean_pct, 1.0)
         self.assertGreater(holed_pct, 2.5)
+
+    def test_opus_roundtrip_gives_a_steady_codec_edge(self):
+        # Opus fullband codes nothing above 20.0 kHz; a real libopus 160k round trip at 48 kHz
+        import av
+        sr = 48000
+        rng = np.random.default_rng(5)
+        t = np.arange(sr * 20) / sr
+        x = (rng.standard_normal(len(t)) * 0.2 * 10 ** (-1.5 * (0.5 + 0.5 * np.sin(2 * np.pi * 2.0 * t))))
+        x = x.astype(np.float32)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.opus"
+            with av.open(str(path), "w") as c:
+                st = c.add_stream("libopus", rate=sr, layout="mono")
+                st.codec_context.bit_rate = 160000
+                for i in range(0, len(x) - 959, 960):
+                    fr = av.AudioFrame.from_ndarray(x[None, i:i + 960], format="flt", layout="mono")
+                    fr.sample_rate = sr
+                    for pkt in st.encode(fr):
+                        c.mux(pkt)
+                for pkt in st.encode(None):
+                    c.mux(pkt)
+            with av.open(str(path)) as c:
+                y = np.concatenate([f.to_ndarray().reshape(-1) for f in c.decode(audio=0)])
+        y = y + (rng.random(len(y)) - rng.random(len(y))) / 32767.0  # 16-bit TPDF dither on export
+        e = analyzer._codec_edge(y.astype(np.float32), sr)
+        self.assertIsNotNone(e)
+        self.assertTrue(analyzer.CODEC_EDGE_FAKE_HZ[0] <= e.edge_hz <= analyzer.CODEC_EDGE_FAKE_HZ[1], e)
+        self.assertTrue(e.steady, e)
+
+    def test_gentle_lowpass_near_20k_is_not_a_codec_edge(self):
+        from scipy import signal
+        rng = np.random.default_rng(6)
+        x = signal.sosfilt(signal.butter(4, 19500, fs=SR, output="sos"), _music_like_noise(rng, 30))
+        e = analyzer._codec_edge(x.astype(np.float32), SR)
+        self.assertTrue(e is None or not e.steady, e)
 
     def test_short_input_is_not_measurable(self):
         rng = np.random.default_rng(4)
