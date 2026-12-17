@@ -2,6 +2,7 @@
 
 Type: prototype
 Status: open
+Assignee: Javier Verón
 Blocked by: 03
 
 ## Question
