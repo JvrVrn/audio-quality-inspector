@@ -34,10 +34,12 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 - [New format chains in the corpus builder](issues/01-new-format-chains.md): `build_corpus.py --formats` adds AAC/Opus/V0/M4A chains to `corpus_holdout/`. Genuine M4A all ok. AAC 256 → FLAC 0/22 (FFmpeg AAC is full band), Opus 44/65 (smooth-lowpass veto), 128/V2 → V0 Upscales 1–2/22, real AAC → FLAC 3/5; ALAC is misread as lossy.
 - [Build the Sealed Set](issues/02-build-sealed-set.md): `corpus_sealed/` is built and unscored: 36 unused sources (20 lossless incl. 48/24, 44.1/24 and 96/24; 12 MP3 from GOGO, Lavc/Lavf, non-LAME VBR, LAME 3.97/3.99, 22.05 and 48 kHz; 4 iTunes AAC), every chain plus `--short` and `--formats`, 840 manifest entries. The builder needed a PyAV 18 fix for 24-bit output.
 - [Prototype the MP3-grid quantisation feature](issues/04-mp3-grid-prototype.md): the **Grid Contrast** works for **Transcodes**. On both tuning corpora (3 × 0.25 s, k = 2) genuine files reach at most z 1.86 and AAC/Opus at most 1.74, while 343 of 348 MP3 fakes score z ≥ 6, including every MP3 fake that fails today. Decided: z ≥ 6 is its own Fake rule on lossless containers, 4–6 gives Suspicious, and a missing grid never clears. Upscale grids coincide (offset 48), so a lattice test follows. The scan needs a speed-up to fit 0.3 s.
+- [What the LAME tag's lowpass tells us about library MP3s](issues/07-lame-tag-lowpass.md): no verdict rule. 79 % of library MP3s have no tag and FFmpeg writes lowpass 0. A Cutoff far below the tag is either already Fake (123/135 at ≥ 250 kbps) or normal sfb21/bit starvation, and a match proves only that the encoder was told to cut there. Item 6 closes.
 
 ## Not yet specified
 
 - **Moving the smooth-lowpass veto below 19.8 kHz** for masters like Victoria, once the extra genuine 19.4–19.8 kHz masters are measured.
+- **The 320k p50 branch on library LAME 320 files:** 16 albums are Fake only through `bw_p50 ≤ 17.5` while their p97 Cutoff (20.00–20.19) and LAME tag (20.5) both look genuine; mostly live intros. Look at spectrograms before deciding whether that branch over-fires on quiet material ([findings](assets/07-lame-tag-findings.md)).
 - **Calibration with a fitted model** (item 7, a measuring tool only): checking thresholds and calibrating confidences once the new features are settled.
 - **Final check:** score the **Sealed Set** once, measure runtime against the budget, update the handoff.
 
