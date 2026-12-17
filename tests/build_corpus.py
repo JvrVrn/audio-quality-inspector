@@ -122,7 +122,9 @@ def write_pcm(path: Path, x: np.ndarray, sr: int, codec: str, bits: int = 16) ->
     with av.open(str(path), "w") as c:
         st = c.add_stream(codec, rate=sr, layout=_layout(x))
         st.codec_context.format = fmt
-        if bits == 24:
+        if bits == 24 and hasattr(st.codec_context, "bits_per_raw_sample"):
+            # PyAV >= 18 dropped this attribute; FFmpeg's FLAC encoder then defaults s32 input to
+            # 24 bits, and pcm_s24le is 24-bit by definition, so the output is the same.
             st.codec_context.bits_per_raw_sample = 24  # type: ignore[attr-defined]
         step = 4096
         for i in range(0, q.shape[1], step):
