@@ -11,7 +11,8 @@ from core.models import (
     SpectrogramData,
     VerdictCategory
 )
-from core.decoder import decode_audio
+from core.decoder import StereoWindow, decode_audio
+from core.mp3_grid import GridResult, grid_contrast
 
 logger = logging.getLogger(__name__)
 
@@ -606,6 +607,20 @@ def _analyze_spectrum_details(
     return cutoff_hz, reported_slope, has_brickwall, has_continuous_dither, spec_data, bw_p50, slope_p50, is_high_bitrate_transcode
 
 
+# MP3 Grid Contrast (wayfinder ticket "Prototype the MP3-grid quantisation feature"): genuine
+# lossless files reach z 1.86 at most, AAC/Opus transcodes 1.74, while 343 of 348 MP3-derived
+# fakes score z >= 6. Quiet historic MP3 transcodes sit at 1-5.
+GRID_FAKE_Z = 6.0
+GRID_SUSPICIOUS_Z = 4.0
+
+
+def _mp3_grid(stereo_windows: List[StereoWindow], sample_rate: int) -> Optional[GridResult]:
+    """The MP3 Grid Contrast over the decoder's stereo windows; None when inconclusive."""
+    if not stereo_windows:
+        return None
+    return grid_contrast(stereo_windows, sample_rate)
+
+
 def analyze_audio_cutoff(
     samples: np.ndarray,
     sample_rate: int,
@@ -634,7 +649,9 @@ def evaluate_track(
     and returns a structured AnalysisResult with verdicts and explanation.
     """
     try:
-        samples, sample_rate, duration = decode_audio(track_info.file_path, mode=mode)
+        # Stereo windows feed the MP3-grid scan, which only judges lossless containers.
+        stereo: Optional[List[StereoWindow]] = [] if track_info.is_lossless else None
+        samples, sample_rate, duration = decode_audio(track_info.file_path, mode=mode, stereo_out=stereo)
         track_info.duration_seconds = max(track_info.duration_seconds, duration)
         track_info.sample_rate = sample_rate
 
@@ -699,6 +716,7 @@ def evaluate_track(
         verdict_text = "Genuine"
         explanation = ""
         confidence = 0.90
+        grid: Optional[GridResult] = None
 
         if is_lossless:
             # Container is Lossless (FLAC, WAV, ALAC, AIFF)
@@ -881,6 +899,30 @@ def evaluate_track(
                         )
                         confidence = 0.6
 
+            # Decoded MP3 audio keeps the encoder's granule grid whatever its cutoff. A strong grid is
+            # a rule of its own; a weak one only casts doubt. No grid clears nothing: AAC, Opus and
+            # resampled transcodes have none either.
+            grid = _mp3_grid(stereo or [], sample_rate)
+            if grid is not None and grid.z >= GRID_FAKE_Z and verdict_category != VerdictCategory.FAKE:
+                verdict_category = VerdictCategory.FAKE
+                verdict_text = f"Fake {lossless_label} (Transcoded from MP3)"
+                explanation = (
+                    f"The audio carries an MP3 encoder's frame grid: re-analysed with the MP3 filterbank at granule "
+                    f"offset {grid.offset}, {grid.drop:.0%} fewer coefficients rise above the 16-bit noise floor than at "
+                    f"the neighbouring offsets (z {grid.z:.1f}). Genuine lossless audio has no such grid "
+                    f"(z below 2), whatever its cutoff ({cutoff_khz:.1f} kHz here)."
+                )
+                confidence = 0.95
+            elif grid is not None and grid.z >= GRID_SUSPICIOUS_Z and verdict_category == VerdictCategory.GENUINE:
+                verdict_category = VerdictCategory.SUSPICIOUS
+                verdict_text = f"Suspicious {lossless_label} (Faint MP3 Grid)"
+                explanation = (
+                    f"A faint MP3 frame grid at granule offset {grid.offset} (z {grid.z:.1f}; genuine lossless stays "
+                    f"below 2, most MP3 transcodes score above 6). Quiet material decoded from a high-bitrate MP3 can "
+                    f"look like this. Spectrum: {explanation}"
+                )
+                confidence = 0.6
+
         else:
             # Container is Lossy (MP3, AAC, OGG, Opus)
             # LAME VBR zeroes sfb21 on quiet material even at V0, giving a 16.0 kHz cliff that a
@@ -1018,6 +1060,8 @@ def evaluate_track(
             spectrogram=spec_data,
             has_brickwall=has_brickwall,
             cliff_slope_db_per_khz=max_slope,
+            mp3_grid_z=grid.z if grid is not None else None,
+            mp3_grid_offset=grid.offset if grid is not None else None,
         )
 
     except Exception as e:
@@ -1066,6 +1110,8 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
                     and t.detected_cutoff_hz > 0  # silent/inconclusive tracks have nothing to confirm
                     and not t.has_brickwall
                     and t.cliff_slope_db_per_khz < 20.0
+                    # a faint MP3 grid is evidence about this track, which companions can't outvote
+                    and (t.mp3_grid_z is None or t.mp3_grid_z < GRID_SUSPICIOUS_Z)
                 ):
                     t.verdict_category = VerdictCategory.GENUINE
                     t.verdict_text = "Genuine Lossless (Acoustic / Warm Master)"

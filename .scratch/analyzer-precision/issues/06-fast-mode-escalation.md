@@ -15,3 +15,11 @@ Which fast-mode results count as borderline, and does decoding 3 more windows fo
 Re-list the disagreements after [Build the MP3-grid rule into core/](12-build-mp3-grid-rule.md). The grid scan, which uses the fast-mode windows, also scores Django fromV2 24-bit, Einaudi from256, and the Piaf and Winston V0 files at z 12–39.
 
 Done when the human has agreed the triggers and window count. If it passes the acceptance gate and the runtime budget, implement it (decoder plus `evaluate_track`) with tests in the same ticket.
+
+**After the grid build (2026-12-17):** the holdout's fast/deep disagreements fell from 10 to 4:
+- Vangelis fromaac256 (FAIL fast / ok deep);
+- Django V2 MP3 (FAIL / ok);
+- Django V2 → 320 (FAIL / ok);
+- Django V2 → V0 (ok / FAIL).
+
+`corpus/` has none. No MP3 → lossless file disagrees any more, so the remaining triggers concern AAC and MP3 containers.

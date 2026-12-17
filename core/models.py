@@ -62,3 +62,7 @@ class AnalysisResult:
     error_message: Optional[str] = None
     has_brickwall: bool = False
     cliff_slope_db_per_khz: float = 0.0
+    # MP3 Grid Contrast (lossless containers only): robust z of the best granule offset, and that
+    # offset (0..575). None when not measured or inconclusive.
+    mp3_grid_z: Optional[float] = None
+    mp3_grid_offset: Optional[int] = None

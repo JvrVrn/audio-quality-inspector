@@ -18,3 +18,5 @@ Use the cell counts and hole rates that `run_corpus.py --features` already recor
 Re-measure after [Build the MP3-grid rule into core/](12-build-mp3-grid-rule.md). The grid already catches Hedges V0 in fast mode, the short V0 files and BADBADNOTGOOD V0 (z 54–85). This ticket's remaining value is in non-MP3 cases and in the hole rules the grid doesn't replace.
 
 Done when the human has seen the before/after table for both tuning corpora and agreed the bound and confidence level. If it passes the acceptance gate, implement it in `core/analyzer.py` with verdict tests in the same ticket.
+
+**After the grid build (2026-12-17):** the grid now catches Hedges V0 in fast mode (z 27), the short V0 files and BADBADNOTGOOD V0. The hole rules still matter for AAC/Opus (no grid) and for the quiet historic MP3 fakes, where the grid is weak: Ferrier from320 has z ≤ 1.3 and from256 has 5.5 fast but 0.7 deep. Per-file grid z: [12-grid-build-corpora.csv](../assets/12-grid-build-corpora.csv).

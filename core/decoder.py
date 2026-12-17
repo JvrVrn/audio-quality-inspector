@@ -1,10 +1,84 @@
 import logging
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import List, Optional, Sequence, Tuple
 import numpy as np
 import av
 
 logger = logging.getLogger(__name__)
+
+# Tracks shorter than this give the MP3-grid scan one stereo window over the whole decoded span.
+STEREO_SHORT_TRACK_SECONDS = 45.0
+STEREO_WINDOW_SECONDS = 10.0
+DEEP_STEREO_WINDOWS = 8
+
+
+@dataclass
+class StereoWindow:
+    """Unfaded stereo samples for the MP3-grid scan. `start` is the absolute index of
+    samples[:, 0] in the track, so windows can be lined up on the codec's granule grid."""
+    start: int
+    samples: np.ndarray  # (2, n) float32; a mono source has L = R
+
+
+class _StereoCollector:
+    """Keeps the stereo version of the decoded frames that overlap the wanted spans
+    ([start, end) in absolute samples), alongside the decoder's mono path."""
+
+    def __init__(self, stream, sample_rate: int, spans: Sequence[Tuple[int, int]]):
+        channels = getattr(stream, "channels", None) or getattr(stream.codec_context, "channels", 2) or 2
+        self.mono = channels == 1
+        self.sample_rate = sample_rate
+        self.resampler = av.AudioResampler(format="fltp", layout="mono" if self.mono else "stereo", rate=sample_rate)
+        self.spans = [(int(a), int(b)) for a, b in spans if b > a]
+        self.parts: List[List[Tuple[int, np.ndarray]]] = [[] for _ in self.spans]
+
+    def wants(self, pos: int, n: int) -> bool:
+        return any(pos < b and pos + n > a for a, b in self.spans)
+
+    def add(self, frame, pos: int) -> None:
+        for rf in self.resampler.resample(frame):
+            arr = rf.to_ndarray().astype(np.float32, copy=False)
+            if self.mono:
+                arr = np.vstack([arr[:1], arr[:1]])
+            n = arr.shape[1]
+            for i, (a, b) in enumerate(self.spans):
+                lo, hi = max(a, pos), min(b, pos + n)
+                if hi > lo:
+                    self.parts[i].append((lo, arr[:, lo - pos:hi - pos]))
+            pos += n
+
+    def windows(self) -> List[StereoWindow]:
+        out = []
+        for parts in self.parts:
+            if not parts:
+                continue
+            start = parts[0][0]
+            data = np.concatenate([p for _, p in parts], axis=1)
+            out.append(StereoWindow(start=start, samples=np.ascontiguousarray(data)))
+        return out
+
+
+def _frame_position(frame, stream, sample_rate: int) -> Optional[int]:
+    if frame.pts is None or stream.time_base is None:
+        return None
+    return int(round(float(frame.pts * stream.time_base) * sample_rate))
+
+
+def _stereo_spans(mode: str, total_duration: float, sample_rate: int,
+                  first: int = 0, count: Optional[int] = None) -> List[Tuple[int, int]]:
+    """Where the grid scan looks in a sequentially decoded track: the decoded span itself for
+    fast mode and short tracks, otherwise DEEP_STEREO_WINDOWS 10 s windows spread across it."""
+    if mode == "fast" or total_duration < STEREO_SHORT_TRACK_SECONDS:
+        end = first + count if count is not None else first + int(STEREO_SHORT_TRACK_SECONDS * sample_rate)
+        return [(first, end)]
+    win = int(STEREO_WINDOW_SECONDS * sample_rate)
+    n = int(total_duration * sample_rate)
+    spans = []
+    for f in np.linspace(0.05, 0.95, DEEP_STEREO_WINDOWS):
+        a = int(max(0, min(n - win, f * n - win / 2)))
+        spans.append((a, a + win))
+    return spans
 
 
 def _decode_sequential(
@@ -13,7 +87,8 @@ def _decode_sequential(
     sample_rate: int,
     mode: str,
     sample_window_seconds: float,
-    total_duration: float
+    total_duration: float,
+    stereo_out: Optional[list] = None,
 ) -> np.ndarray:
     """Sequential single-pass decode fallback (used for short tracks or unseekable streams)."""
     resampler = av.AudioResampler(format="flt", layout="mono", rate=sample_rate)
@@ -31,7 +106,21 @@ def _decode_sequential(
     skipped_samples = 0
     collected_samples = 0
 
+    stereo = None
+    if stereo_out is not None:
+        stereo = _StereoCollector(
+            stream, sample_rate,
+            _stereo_spans(mode, total_duration, sample_rate, first=skip_samples, count=target_samples),
+        )
+    position: Optional[int] = None  # absolute sample index of the next decoded frame
+
     for frame in container.decode(stream):
+        if stereo is not None:
+            if position is None:
+                position = _frame_position(frame, stream, sample_rate) or 0
+            if stereo.wants(position, frame.samples):
+                stereo.add(frame, position)
+            position += frame.samples
         resampled_frames = resampler.resample(frame)
         if not resampled_frames:
             continue
@@ -63,6 +152,9 @@ def _decode_sequential(
             chunk = arr[0] if arr.ndim == 2 else arr.ravel()
             collected_chunks.append(chunk)
 
+    if stereo is not None:
+        stereo_out.extend(stereo.windows())
+
     if not collected_chunks:
         return np.array([], dtype=np.float32)
 
@@ -77,7 +169,8 @@ def _decode_multi_window(
     stream,
     sample_rate: int,
     sample_window_seconds: float,
-    total_duration: float
+    total_duration: float,
+    stereo_out: Optional[list] = None,
 ) -> Optional[np.ndarray]:
     """
     Samples 3 windows across the track (20%, 50%, 75%) in fast mode so long quiet intros
@@ -89,6 +182,7 @@ def _decode_multi_window(
     fade_len = min(int(0.02 * sample_rate), target_per_window // 10)
 
     window_arrays = []
+    stereo_windows: List[StereoWindow] = []
     try:
         for frac in fractions:
             target_sec = max(0.0, min(total_duration - window_sec, total_duration * frac))
@@ -101,12 +195,23 @@ def _decode_multi_window(
             resampler = av.AudioResampler(format="flt", layout="mono", rate=sample_rate)
             chunks = []
             got = 0
+            stereo = None
+            if stereo_out is not None:
+                stereo = _StereoCollector(stream, sample_rate, [(0, 1 << 62)])
+            position: Optional[int] = None
 
             for frame in container.decode(stream):
                 if frame.pts is not None and stream.time_base is not None:
                     frame_sec = float(frame.pts * stream.time_base)
                     if frame_sec < target_sec - 0.5:
                         continue
+                if stereo is not None:
+                    if position is None:
+                        position = _frame_position(frame, stream, sample_rate)
+                        if position is None:  # no timestamps: the windows can't be lined up
+                            position = int(target_sec * sample_rate)
+                    stereo.add(frame, position)
+                    position += frame.samples
                 resampled_frames = resampler.resample(frame)
                 if not resampled_frames:
                     continue
@@ -130,6 +235,10 @@ def _decode_multi_window(
             if not chunks:
                 return None
 
+            if stereo is not None:
+                for w in stereo.windows():
+                    stereo_windows.append(StereoWindow(w.start, w.samples[:, :target_per_window]))
+
             win = np.concatenate(chunks, axis=0)[:target_per_window].astype(np.float32)
             if fade_len > 1 and len(win) > 2 * fade_len:
                 fade = np.linspace(0.0, 1.0, fade_len, dtype=np.float32)
@@ -137,6 +246,8 @@ def _decode_multi_window(
                 win[-fade_len:] *= fade[::-1]
             window_arrays.append(win)
 
+        if stereo_out is not None:
+            stereo_out.extend(stereo_windows)
         return np.concatenate(window_arrays, axis=0)
     except Exception as exc:
         logger.debug(f"Multi-window seek failed, falling back to sequential decode: {exc}")
@@ -146,13 +257,18 @@ def _decode_multi_window(
 def decode_audio(
     file_path: Path,
     mode: str = "fast",
-    sample_window_seconds: float = 30.0
+    sample_window_seconds: float = 30.0,
+    stereo_out: Optional[list] = None,
 ) -> Tuple[np.ndarray, int, float]:
     """
     Decodes audio into a 1D float32 numpy array (mono) using PyAV.
 
     In fast mode on longer tracks (>45s), samples 3 distributed windows (20%, 50%, 75%)
     to avoid missing cutoffs after quiet intros, with automatic sequential fallback.
+
+    If `stereo_out` is a list, it is filled with StereoWindow objects for the MP3-grid scan:
+    the fast-mode windows unfaded (or the decoded span of a short track), or in deep mode
+    DEEP_STEREO_WINDOWS windows of 10 s spread across the track. The mono result is unchanged.
     """
     file_path = Path(file_path)
     container = av.open(str(file_path))
@@ -173,15 +289,20 @@ def decode_audio(
     samples: Optional[np.ndarray] = None
     try:
         if mode == "fast" and total_duration > (sample_window_seconds + 15.0):
-            samples = _decode_multi_window(container, stream, sample_rate, sample_window_seconds, total_duration)
+            stereo: Optional[list] = [] if stereo_out is not None else None
+            samples = _decode_multi_window(container, stream, sample_rate, sample_window_seconds, total_duration, stereo)
+            if samples is not None and len(samples) >= int(sample_rate * 2.0) and stereo is not None:
+                stereo_out.extend(stereo)
             if samples is None or len(samples) < int(sample_rate * 2.0):
                 # Reopen cleanly if seek left the stream in an indeterminate state
                 container.close()
                 container = av.open(str(file_path))
                 stream = container.streams.audio[0]
-                samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds, total_duration)
+                samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds,
+                                             total_duration, stereo_out)
         else:
-            samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds, total_duration)
+            samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds,
+                                         total_duration, stereo_out)
     finally:
         container.close()
 

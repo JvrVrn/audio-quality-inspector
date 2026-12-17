@@ -21,7 +21,8 @@ sys.path.insert(0, str(REPO_ROOT))
 import numpy as np  # noqa: E402
 
 from core import analyzer  # noqa: E402
-from core.analyzer import CodecEdge, HoleStats, evaluate_track  # noqa: E402
+from core.analyzer import CodecEdge, HoleStats, apply_album_consistency, evaluate_track  # noqa: E402
+from core.mp3_grid import GridResult  # noqa: E402
 from core.models import TrackInfo, VerdictCategory  # noqa: E402
 
 SR = 44100
@@ -56,11 +57,12 @@ class _VerdictBase(unittest.TestCase):
             nominal_bitrate_kbps=kbps, is_lossless=lossless, bitrate_mode=mode,
         )
 
-    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None):
+    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None, grid=None):
         with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
              patch.object(analyzer, "_hf_hole_stats", return_value=holes), \
              patch.object(analyzer, "_noise_floor_step", return_value=floor_step), \
-             patch.object(analyzer, "_codec_edge", return_value=codec_edge):
+             patch.object(analyzer, "_codec_edge", return_value=codec_edge), \
+             patch.object(analyzer, "_mp3_grid", return_value=grid):
             return evaluate_track(track)
 
 
@@ -286,6 +288,65 @@ class CodecEdgeTests(_VerdictBase):
         self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
 
 
+class Mp3GridVerdictTests(_VerdictBase):
+    """The MP3 Grid Contrast on lossless containers: wayfinder ticket "Build the MP3-grid rule into
+    core/", decided in "Prototype the MP3-grid quantisation feature" (z >= 6 Fake, 4-6 Suspicious,
+    a missing grid never clears anything)."""
+
+    FULL_BAND = _details(22050, 5.7, False, dither=True)
+
+    def test_grid_on_a_full_band_file_is_fake(self):
+        # BADBADNOTGOOD V0 -> FLAC: no cliff, no holes, but the MP3 grid stands out at z 65
+        r = self._run(self._track(True), self.FULL_BAND, grid=GridResult(z=65.0, offset=48, drop=0.31, windows=3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("Transcoded from MP3", r.verdict_text)
+        self.assertEqual((r.mp3_grid_z, r.mp3_grid_offset), (65.0, 48))
+
+    def test_grid_upgrades_a_suspicious_verdict_to_fake(self):
+        # Garbarek 10 s 320 type: early-digital benefit of the doubt, but the grid is there
+        r = self._run(self._track(True), _details(20400, 30.0, True, hbt=True),
+                      holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000), grid=GridResult(6.4, 48, 0.12, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_weak_grid_turns_genuine_into_suspicious(self):
+        # Ferrier 320 -> FLAC (quiet historic, -22 dB): z 5.1
+        r = self._run(self._track(True), self.FULL_BAND, grid=GridResult(5.1, 48, 0.05, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_genuine_with_no_grid_stays_genuine(self):
+        for grid in (GridResult(1.9, 211, 0.01, 3), None):
+            r = self._run(self._track(True), self.FULL_BAND, grid=grid)
+            self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, grid)
+
+    def test_missing_grid_never_clears_a_suspicious_verdict(self):
+        # AAC, Opus and resampled transcodes have no MP3 grid either
+        for grid in (GridResult(0.4, 3, 0.0, 3), None):
+            r = self._run(self._track(True), _details(20400, 30.0, True, hbt=True),
+                          holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000), grid=grid)
+            self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, grid)
+
+    def test_missing_grid_never_clears_a_fake_verdict(self):
+        r = self._run(self._track(True), _details(16000, 90.0, True), grid=GridResult(0.7, 100, 0.0, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+
+    def test_mp3_containers_are_untouched(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(20040, 82.0, True), grid=GridResult(40.0, 48, 0.2, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+        self.assertIsNone(r.mp3_grid_z)
+
+    def test_album_consistency_does_not_clear_a_weak_grid(self):
+        weak = self._run(self._track(True), self.FULL_BAND, grid=GridResult(5.1, 48, 0.05, 3))
+        weak.track_info.file_path = Path(self._tmp.name) / "album" / "weak.flac"
+        others = []
+        for i in range(4):
+            g = self._run(self._track(True), self.FULL_BAND, grid=None)
+            g.track_info = TrackInfo(**{**g.track_info.__dict__, "file_path": Path(self._tmp.name) / "album" / f"{i}.flac"})
+            others.append(g)
+        weak.detected_cutoff_hz = 19000.0
+        apply_album_consistency(others + [weak])
+        self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS, weak.verdict_text)
+
+
 def _music_like_noise(rng, seconds):
     """White noise with a 30 dB, 2 Hz loudness envelope: music has quiet frames, stationary noise doesn't."""
     n = SR * seconds
@@ -373,6 +434,118 @@ class FeatureTests(unittest.TestCase):
         self.assertIsNotNone(step)
         self.assertAlmostEqual(step[0], 16000, delta=400)
         self.assertIsNone(analyzer._noise_floor_step((hiss + dither).astype(np.float32), SR))
+
+
+def _stereo_music(rng, seconds, gain=1.0):
+    """Two decorrelated music-like channels (shared loudness envelope)."""
+    return np.stack([_music_like_noise(rng, seconds), _music_like_noise(rng, seconds)]) * gain
+
+
+def _encode(x, path, codec, bitrate, sr=SR):
+    import av
+    size = {"libmp3lame": 1152, "aac": 1024}.get(codec, 4096)
+    with av.open(str(path), "w") as c:
+        st = c.add_stream(codec, rate=sr, layout="stereo")
+        if bitrate:
+            st.codec_context.bit_rate = bitrate
+        for i in range(0, x.shape[1] - size + 1, size):
+            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(x[:, i:i + size], dtype=np.float32),
+                                            format="fltp", layout="stereo")
+            fr.sample_rate = sr
+            for pkt in st.encode(fr):
+                c.mux(pkt)
+        for pkt in st.encode(None):
+            c.mux(pkt)
+
+
+def _lossy_to_flac(x, d, codec, bitrate):
+    """x (2, n) -> lossy codec -> decoded -> 16-bit FLAC (clipping at full scale, as an export does)."""
+    import av
+    lossy = Path(d) / ("x.mp3" if codec == "libmp3lame" else "x.m4a")
+    _encode(x, lossy, codec, bitrate)
+    with av.open(str(lossy)) as c:
+        rs = av.AudioResampler(format="fltp", layout="stereo", rate=SR)
+        y = np.concatenate([r.to_ndarray() for f in c.decode(audio=0) for r in rs.resample(f)], axis=1)
+    out = Path(d) / "x.flac"
+    _write_flac(y, out)
+    return out
+
+
+def _write_flac(y, path):
+    import av
+    pcm = np.clip(np.round(y * 32768.0), -32768, 32767).astype(np.int16)
+    with av.open(str(path), "w") as c:
+        st = c.add_stream("flac", rate=SR, layout="stereo")
+        st.codec_context.format = "s16"
+        for i in range(0, pcm.shape[1], 4096):
+            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(pcm[:, i:i + 4096].T.reshape(1, -1)),
+                                            format="s16", layout="stereo")
+            fr.sample_rate = SR
+            for pkt in st.encode(fr):
+                c.mux(pkt)
+        for pkt in st.encode(None):
+            c.mux(pkt)
+
+
+def _grid_of(path, mode="fast"):
+    from core.decoder import decode_audio
+    from core.mp3_grid import grid_contrast
+    stereo = []
+    _, sr, _ = decode_audio(path, mode=mode, stereo_out=stereo)
+    return grid_contrast(stereo, sr)
+
+
+class Mp3GridFeatureTests(unittest.TestCase):
+    """The Grid Contrast on real codec round trips (PyAV's LAME and FFmpeg AAC)."""
+
+    def test_quiet_mp3_320_to_flac_shows_the_grid(self):
+        rng = np.random.default_rng(11)
+        with tempfile.TemporaryDirectory() as d:
+            g = _grid_of(_lossy_to_flac(_stereo_music(rng, 20, gain=0.1), d, "libmp3lame", 320000))
+        self.assertIsNotNone(g)
+        self.assertGreaterEqual(g.z, 6.0, g)
+
+    def test_clipped_loud_mp3_to_flac_shows_the_grid(self):
+        # a limited master whose MP3 decode overshoots full scale and clips on the 16-bit export
+        rng = np.random.default_rng(12)
+        x = np.clip(_stereo_music(rng, 20, gain=8.0), -0.999, 0.999)
+        with tempfile.TemporaryDirectory() as d:
+            path = _lossy_to_flac(x, d, "libmp3lame", 320000)
+            from core.decoder import decode_audio
+            stereo = []
+            decode_audio(path, mode="fast", stereo_out=stereo)
+            clipped = sum(int((np.abs(w.samples) >= 32767 / 32768).sum()) for w in stereo)
+            g = _grid_of(path)
+        self.assertGreater(clipped, 100)
+        self.assertGreaterEqual(g.z, 6.0, g)
+
+    def test_long_track_combines_the_fast_mode_windows(self):
+        rng = np.random.default_rng(13)
+        with tempfile.TemporaryDirectory() as d:
+            g = _grid_of(_lossy_to_flac(_stereo_music(rng, 70, gain=0.3), d, "libmp3lame", 256000))
+        self.assertEqual(g.windows, 3, g)
+        self.assertGreaterEqual(g.z, 6.0, g)
+
+    def test_genuine_full_band_file_has_no_grid(self):
+        rng = np.random.default_rng(14)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.flac"
+            _write_flac(_stereo_music(rng, 20), path)
+            g = _grid_of(path)
+        self.assertLess(g.z, 4.0, g)
+
+    def test_aac_to_flac_is_ungraded(self):
+        rng = np.random.default_rng(15)
+        with tempfile.TemporaryDirectory() as d:
+            g = _grid_of(_lossy_to_flac(_stereo_music(rng, 20), d, "aac", 256000))
+        self.assertTrue(g is None or g.z < 4.0, g)
+
+    def test_digital_silence_is_inconclusive(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.flac"
+            _write_flac(np.zeros((2, SR * 5)), path)
+            g = _grid_of(path)
+        self.assertTrue(g is None or g.z < 4.0, g)
 
 
 if __name__ == "__main__":

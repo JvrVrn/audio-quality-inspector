@@ -14,3 +14,5 @@ Should a lossless file with a brickwall **Cutoff** at 19.4–19.8 kHz be **Suspi
 - whether Cutoff stability across windows (a master's low-pass wanders ~0.7 kHz with content; LAME's doesn't) is worth measuring first.
 
 Data: [08-band-limited-findings.md](../assets/08-band-limited-findings.md). Done when the human has seen the before/after for every file in the findings' Transcode and master tables and either agreed a rule or ruled it out. If a rule passes the acceptance gate, implement it with verdict tests in the same ticket.
+
+**After the grid build (2026-12-17):** Ferrier 256 → WAV now measures grid z 5.5 in fast mode but 0.7 in deep. The grid alone keeps it Fake in neither mode (z < 6). If this ticket's rule made such cliffs Suspicious, the grid couldn't hold Ferrier at Fake, so re-check it with this in mind.

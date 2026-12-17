@@ -14,3 +14,5 @@ Blocked by: 12
 - **Runtime:** run the scan on an MP3 only when the first three conditions already hold, so other files pay nothing.
 
 Done when the rule is in `core/analyzer.py` with verdict tests, the acceptance gate passes, and the answer gives the before/after for the 128 → V0 chain and the closest genuine files (Torrent V1, Django V1, Palestrina and Vangelis V2).
+
+**After the grid build (2026-12-17):** `results.csv` in both corpora now carries `fast_grid_drop` / `deep_grid_drop` for MP3 containers, from the built scan (0.25 s stretches, confirm-only windows). Drop is relative to the median over the ±48 confirmed offsets instead of all 576. The 0.33 limit must be re-picked on these values. The MP3 scan isn't wired for MP3 containers in `evaluate_track` yet: call `analyzer._mp3_grid` with a `stereo_out` decode only when the other conditions hold.
