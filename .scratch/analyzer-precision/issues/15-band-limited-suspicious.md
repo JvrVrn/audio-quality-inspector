@@ -1,0 +1,16 @@
+# Decide the verdict for hole-free 19.4–19.8 kHz cliffs
+
+Type: grilling
+Status: open
+Blocked by: 05, 12
+
+## Question
+
+Should a lossless file with a brickwall **Cutoff** at 19.4–19.8 kHz be **Suspicious** instead of Fake when it shows no codec holes (measurable band, hf holes < 1.3 %, ratio < 1.45), a slope under 60 dB/kHz and no MP3 **Grid** (z < 4)? Today every such file is Fake, because the smooth-lowpass veto starts at 19.8 kHz.
+
+[Collect genuine masters with a 19.4–19.8 kHz low-pass](08-band-limited-masters.md) found only two genuine albums in the share (Victoria, Thank You Scientist). Neither tuning corpus holds such a master, so **Genuine** is ruled out by the map's strictness rule. What's left to decide with the human:
+- whether Fake → **Suspicious** on this evidence is acceptable;
+- how to protect against quiet historic 256k **Transcodes** that look identical. Ferrier 256 → WAV has holes 0.75, ratio 0.97, slope 38 and grid z 2.4, and only its unmeasurable band keeps it Fake. Re-check it against whatever gate [Replace the measurable-band gate with a confidence bound](05-hole-confidence-gate.md) settles on;
+- whether Cutoff stability across windows (a master's low-pass wanders ~0.7 kHz with content; LAME's doesn't) is worth measuring first.
+
+Data: [08-band-limited-findings.md](../assets/08-band-limited-findings.md). Done when the human has seen the before/after for every file in the findings' Transcode and master tables and either agreed a rule or ruled it out. If a rule passes the acceptance gate, implement it with verdict tests in the same ticket.

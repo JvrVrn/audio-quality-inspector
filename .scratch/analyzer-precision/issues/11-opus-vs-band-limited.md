@@ -14,6 +14,8 @@ What evidence separates the Opus signature from the genuine masters the veto exi
 - the floor above the cliff;
 - band-energy (PVQ) texture below 20 kHz.
 
+[Collect genuine masters with a 19.4–19.8 kHz low-pass](08-band-limited-masters.md) added Thank You Scientist to `corpus_holdout/` (20.11–20.14 kHz, slope 26, Genuine through the veto). Its findings also list eight hole-free, grid-free library CDs at 20.27–20.74 kHz that the slope ≥ 60 gate already calls Fake, plus the many Suspicious early-digital albums at 20.3–20.7 kHz. Any Opus rule must leave these no worse. See [08-band-limited-findings.md](../assets/08-band-limited-findings.md) and the per-track [scan](../assets/08-band-limited-scan.csv).
+
 The answer may also be that none does. Then Opus transcodes stay a known miss, or become **Suspicious**, never a guess.
 
 Done when the human has seen the before/after for every Opus fake and every genuine master with a 19.4–20.85 kHz **Cutoff**, and agreed a rule or ruled it out. If it passes the acceptance gate, implement it with verdict tests in the same ticket.
