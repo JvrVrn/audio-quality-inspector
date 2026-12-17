@@ -334,6 +334,14 @@ def _is_sfb21_cliff(cutoff_hz: Optional[float]) -> bool:
     return cutoff_hz is not None and SFB21_CLIFF_HZ[0] <= cutoff_hz <= SFB21_CLIFF_HZ[1]
 
 
+# A 128k MP3 re-encoded at V0 keeps the 128k lowpass (16.5-16.8 kHz) and the 128k encode's
+# 12-16 kHz holes. Genuine LAME V5 has the same cliff but stays at or below ~150 kbps, and V0-V4
+# cut at 17.2 kHz or above, so the cliff plus the holes at a V0-level bitrate is an Upscale.
+VBR_128K_LOWPASS_HZ = (SFB21_CLIFF_HZ[1], 16850.0)
+VBR_128K_MIN_KBPS = 170.0
+VBR_128K_MIN_REF_HOLES = 2.0
+
+
 def _analyze_spectrum_details(
     samples: np.ndarray,
     sample_rate: int,
@@ -823,6 +831,22 @@ def evaluate_track(
                     verdict_text = f"Upscaled Lossy (Fake {int(nominal_kbps)}k from ~{est_bitrate}k)"
                     explanation = f"Cutoff at {cutoff_khz:.1f} kHz is below expected ~18.5 kHz for {int(nominal_kbps)} kbps."
                     confidence = 0.86
+                elif (
+                    is_vbr
+                    and has_brickwall
+                    and VBR_128K_LOWPASS_HZ[0] < cutoff_hz <= VBR_128K_LOWPASS_HZ[1]
+                    and nominal_kbps >= VBR_128K_MIN_KBPS
+                    and holes().ref_cells >= HOLE_MIN_CELLS
+                    and holes().ref_holes_pct >= VBR_128K_MIN_REF_HOLES
+                ):
+                    verdict_category = VerdictCategory.FAKE
+                    verdict_text = f"Upscaled MP3 (Fake {int(nominal_kbps)}k VBR from ~128k)"
+                    explanation = (
+                        f"VBR file at {int(nominal_kbps)} kbps with a brickwall at {cutoff_khz:.1f} kHz, LAME's 128 kbps "
+                        f"lowpass, and {holes().ref_holes_pct:.1f}% of 12-16 kHz cells are codec holes. A genuine VBR "
+                        f"encode with that lowpass stays near 150 kbps or below, so the audio came from a ~128 kbps MP3."
+                    )
+                    confidence = 0.88
                 elif (
                     is_cbr
                     and nominal_kbps >= 170

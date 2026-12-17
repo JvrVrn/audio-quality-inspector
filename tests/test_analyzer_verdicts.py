@@ -221,6 +221,35 @@ class HeldOutRuleTests(_VerdictBase):
         self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
 
 
+class VbrUpscaleTests(_VerdictBase):
+    """MP3 -> V0 Upscales (wayfinder ticket "Catch MP3 -> V0 Upscales"); values measured on
+    corpus_holdout and the V1-V5 ladder (.scratch/analyzer-precision/assets/10-vbr-upscale-findings.md)."""
+
+    # A 128k / V5 lowpass at a bitrate no genuine V5 reaches, over the 128k encode's 12-16 kHz holes
+    def test_vbr_with_128k_lowpass_and_source_holes_is_fake(self):
+        r = self._run(self._track(False, 205, "VBR"), _details(16650, 81.5, True, bw_p50=16090, slope_p50=96.9),
+                      holes=HoleStats(1.25, 3.16, 0.6, 120000, 134379))  # Massive Attack 128 -> V0
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("128", r.verdict_text)
+
+    def test_genuine_v5_on_the_same_cliff_passes(self):
+        r = self._run(self._track(False, 150, "VBR"), _details(16710, 90.0, True, bw_p50=16070, slope_p50=90.0),
+                      holes=HoleStats(1.5, 2.12, 0.6, 120000, 191424))  # Cream V5 (ladder), the highest V5 bitrate
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_vbr_with_16k_lowpass_but_no_source_holes_passes(self):
+        # an encoder that picks a ~16.5 kHz lowpass at a high bitrate leaves 12-16 kHz intact
+        r = self._run(self._track(False, 205, "VBR"), _details(16650, 81.5, True),
+                      holes=HoleStats(1.0, 1.1, 0.6, 120000, 215099))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_sfb21_cliff_upscale_stays_a_known_miss(self):
+        # 128 -> V0 on an sfb21 cliff looks like genuine V1 there; it needs grid depth (not in core yet)
+        r = self._run(self._track(False, 193, "VBR"), _details(16040, 93.2, True, bw_p50=16070, slope_p50=50.3),
+                      holes=HoleStats(2.69, 5.27, 0.6, 120000, 186022))  # Torrent 128 -> V0
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+
 def _music_like_noise(rng, seconds):
     """White noise with a 30 dB, 2 Hz loudness envelope: music has quiet frames, stationary noise doesn't."""
     n = SR * seconds

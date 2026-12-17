@@ -14,7 +14,8 @@ In an MP3 container, can a statistic on the last encode's quantised values tell 
 - **Targets:**
   - the CBR **Band-Limited Master** false hits (Mertens CBR 256, Victoria and Iotunn CBR 320; `corpus_final/`, report-only, no tuning);
   - 192 / V2 / library → 320 Upscales, which grid depth doesn't separate (see [04-mp3-grid-tables.md](../assets/04-mp3-grid-tables.md));
-  - every genuine CBR 256/320 and V0 file in both tuning corpora.
+  - V2 → V0 Upscales (`corpus_holdout/`, 21–22 of 23 missed). [Catch MP3 → V0 Upscales](10-vbr-upscales.md) found no safe rule: 16 sit at 18.1–18.9 kHz and 221–245 kbps, only 6 kbps above the highest genuine V2 (Cream, 215 kbps), and 7 sit on sfb21 cliffs like a genuine V0. Grid depth doesn't separate them. The human chose to leave them to this ticket rather than adopt a bitrate-only Suspicious rule;
+  - every genuine CBR 256/320, V0 and V2 file in both tuning corpora, and the V1–V5 ladder (`tests/proto_vbr_ladder.py`).
 - **Check:** whether non-LAME library MP3s (FhG, Blade, Lavf, no-header 320) still fit the lattice.
 
 Done when the human has seen the separation tables and decided whether a rule goes into `core/`, or that the CBR false hits stay known misses.
