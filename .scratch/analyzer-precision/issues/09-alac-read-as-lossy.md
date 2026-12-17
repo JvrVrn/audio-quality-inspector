@@ -36,6 +36,6 @@ Without the fix, all three fail: the old code gives `M4A/AAC`, "Genuine 320 kbps
   - Vangelis and Winston become **Suspicious Lossless (Band-Limited Master or ~320k Transcode?)**, with a brickwall at 20.5 kHz.
 - **Holdout score:** ok in fast mode goes from 783 to 781, and in deep mode from 775 to 773.
 
-**Why the two Suspicious files are accepted.** Each one now gets exactly the verdict its own FLAC and WAV twins (`genuine_lossless/ambient_vangelis.*`, `piano_winston.*`) already had before this change. Their old "ok" came from the bug: a lossless file was scored as a 320 kbps lossy one. The lossless branch scores no worse than before. The ticket's "must stay ok" line didn't know the twins were Suspicious, and per the map's strictness rule, Suspicious is preferred to a guess.
+**Why the two Suspicious files are accepted** (the human agreed on 2026-12-17). Each one now gets exactly the verdict its own FLAC and WAV twins (`genuine_lossless/ambient_vangelis.*`, `piano_winston.*`) already had before this change. Their old "ok" came from the bug: a lossless file was scored as a 320 kbps lossy one. The lossless branch scores no worse than before. The ticket's "must stay ok" line didn't know the twins were Suspicious, and per the map's strictness rule, Suspicious is preferred to a guess.
 
 **Not covered.** No corpus holds an ALAC **Transcode** chain, so only the synthetic verdict test proves that Fake ALAC is caught. The fix costs no extra runtime: it reads a field mutagen has already parsed.
