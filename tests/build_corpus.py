@@ -16,11 +16,14 @@ Expected labels:
   unverified    -> real-world file whose provenance we cannot prove; verdict only reported
 
 Usage: .venv\\Scripts\\python.exe tests\\build_corpus.py [--force] [--root DIR] [--sources DIR]
-                                                     [--no-synthetic] [--short]
+                                                     [--no-synthetic] [--short] [--formats]
   --root DIR       corpus folder (default tests/test_samples/corpus, the regression baseline)
   --sources DIR    source tracks (default <root>/_sources)
   --no-synthetic   skip the synthetic edge cases (they don't depend on the sources)
   --short          also write 5-15 s excerpts to short/ (below the hole measurement's cell minimum)
+  --formats        also write AAC 256 / Opus 96+160 -> FLAC, MP3 128 / V2 -> V0, genuine AAC 256 and
+                   ALAC .m4a, and use library .m4a sources (realm4a_*). Off by default so existing
+                   corpora don't change.
 
 Sources above 48 kHz (which MP3 can't carry) feed the lossy chains through a 44.1 kHz resample,
 the way a real encoder front end would; their genuine files keep the native rate, and they also
@@ -43,6 +46,7 @@ SOURCES = ROOT / "_sources"
 EXCERPT_S = 50.0
 FORCE = False
 SHORT = False
+FORMATS = False
 # MPEG-1 layer III tops out at 48 kHz.
 LOSSY_MAX_SR = 48000
 
@@ -110,8 +114,9 @@ def _quantize(x: np.ndarray, bits: int) -> np.ndarray:
 
 
 def write_pcm(path: Path, x: np.ndarray, sr: int, codec: str, bits: int = 16) -> None:
-    """codec: 'flac' | 'pcm_s16le' | 'pcm_s24le'. bits 16 or 24."""
-    fmt = "s16" if bits == 16 else "s32"
+    """codec: 'flac' | 'pcm_s16le' | 'pcm_s24le' | 'alac' (planar, in .m4a). bits 16 or 24."""
+    planar = codec == "alac"
+    fmt = ("s16" if bits == 16 else "s32") + ("p" if planar else "")
     q = _quantize(x, bits)
     q = q.astype(np.int16) if bits == 16 else q.astype(np.int32)
     with av.open(str(path), "w") as c:
@@ -122,7 +127,8 @@ def write_pcm(path: Path, x: np.ndarray, sr: int, codec: str, bits: int = 16) ->
         step = 4096
         for i in range(0, q.shape[1], step):
             blk = q[:, i:i + step]
-            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(blk.T.reshape(1, -1)), format=fmt, layout=_layout(x))
+            data = blk if planar else blk.T.reshape(1, -1)
+            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(data), format=fmt, layout=_layout(x))
             fr.sample_rate = sr
             for p in st.encode(fr):
                 c.mux(p)
@@ -131,8 +137,12 @@ def write_pcm(path: Path, x: np.ndarray, sr: int, codec: str, bits: int = 16) ->
 
 
 def write_lossy(path: Path, x: np.ndarray, sr: int, codec: str, kbps: int | None = None, vbr_q: int | None = None) -> None:
-    """codec: 'libmp3lame' | 'aac'. kbps for CBR/ABR, vbr_q (0..9) for LAME VBR -V n."""
-    frame = 1152 if codec == "libmp3lame" else 1024
+    """codec: 'libmp3lame' | 'aac' | 'libopus' (48 kHz only, VBR at the kbps target).
+    kbps for CBR/ABR, vbr_q (0..9) for LAME VBR -V n."""
+    frame = {"libmp3lame": 1152, "aac": 1024, "libopus": 960}[codec]
+    # libopus takes only interleaved samples; LAME and FFmpeg's AAC take planar float.
+    packed = codec == "libopus"
+    fmt = "flt" if packed else "fltp"
     with av.open(str(path), "w") as c:
         st = c.add_stream(codec, rate=sr, layout=_layout(x))
         cc = st.codec_context
@@ -145,7 +155,9 @@ def write_lossy(path: Path, x: np.ndarray, sr: int, codec: str, kbps: int | None
         pad = (-n) % frame
         xp = np.pad(x, ((0, 0), (0, pad)))
         for i in range(0, xp.shape[1], frame):
-            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(xp[:, i:i + frame]), format="fltp", layout=_layout(x))
+            blk = xp[:, i:i + frame]
+            data = blk.T.reshape(1, -1) if packed else blk
+            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(data), format=fmt, layout=_layout(x))
             fr.sample_rate = sr
             for p in st.encode(fr):
                 c.mux(p)
@@ -260,6 +272,53 @@ def from_lossless_source(src: Path) -> None:
     emit(f"fake_mp3/{tag}_128to256.mp3", "fake", o, "mp3 128 -> mp3 256", write_lossy, d[128], sr, "libmp3lame", kbps=256)
     emit(f"fake_mp3/{tag}_96to192.mp3", "fake", o, "mp3 96 -> mp3 192", write_lossy, d[96], sr, "libmp3lame", kbps=192)
 
+    if FORMATS:
+        format_chains(tag, o, xn, native_sr, x, sr, d)
+
+
+def format_chains(tag: str, o: str, xn: np.ndarray, native_sr: int, x: np.ndarray, sr: int, d: dict) -> None:
+    """--formats: codecs and re-encodes the baseline chains don't cover (AAC 256, Opus, VBR targets,
+    genuine M4A). aac 128 -> flac is already a baseline chain."""
+    a256 = lossy_roundtrip(f"{tag}_aac256.m4a", x, sr, "aac", kbps=256)
+    emit(f"fake_lossless/{tag}_fromaac256.flac", "fake", o, "aac 256 -> flac", write_pcm, a256, sr, "flac", 16)
+
+    # Opus only runs at 48 kHz and decodes to 48 kHz, so a plain decode-and-save gives a 48 kHz FLAC.
+    x48 = x if sr == 48000 else resample(x, sr, 48000)
+    o96 = lossy_roundtrip(f"{tag}_opus96.opus", x48, 48000, "libopus", kbps=96)
+    o160 = lossy_roundtrip(f"{tag}_opus160.opus", x48, 48000, "libopus", kbps=160)
+    emit(f"fake_lossless/{tag}_fromopus96.flac", "fake", o, "opus 96 -> flac 48 kHz", write_pcm, o96, 48000, "flac", 16)
+    emit(f"fake_lossless/{tag}_fromopus160.flac", "fake", o, "opus 160 -> flac 48 kHz", write_pcm, o160, 48000, "flac", 16)
+    if sr != 48000:
+        back = resample(o160, 48000, sr)
+        emit(f"fake_lossless/{tag}_fromopus160_{sr // 1000}k.wav", "fake", o, f"opus 160 -> {sr} Hz -> wav",
+             write_pcm, back, sr, "pcm_s16le", 16)
+
+    # VBR targets: a V0 file that came from a worse MP3
+    emit(f"fake_mp3/{tag}_128toV0.mp3", "fake", o, "mp3 128 -> mp3 VBR V0", write_lossy, d[128], sr, "libmp3lame", vbr_q=0)
+    emit(f"fake_mp3/{tag}_V2toV0.mp3", "fake", o, "mp3 V2 -> mp3 VBR V0", write_lossy, d["V2"], sr, "libmp3lame", vbr_q=0)
+
+    # genuine M4A from the same source: AAC 256 (lossy, honest) and ALAC (lossless, native rate)
+    emit(f"genuine_m4a/{tag}_aac256.m4a", "genuine", o, "lossless -> aac 256 m4a", write_lossy, x, sr, "aac", kbps=256)
+    emit(f"genuine_m4a/{tag}_alac.m4a", "genuine", o, "alac m4a (16-bit)", write_pcm, xn, native_sr, "alac", 16)
+
+
+# --------------------------------------------------------------------------- real M4A sources
+def from_m4a_source(src: Path) -> None:
+    """A library AAC file (iTunes, Nero, ...): the original as-is, plus the real-encoder AAC -> FLAC fake."""
+    from mutagen.mp4 import MP4
+
+    tag = src.stem.replace("m4a_", "")
+    info = MP4(str(src)).info
+    o = src.name
+    if "alac" in (info.codec or "").lower():
+        manifest.append(dict(file=_source_rel(src), expected="unverified", origin=o, chain="library alac m4a"))
+        return
+    kbps = info.bitrate // 1000
+    full, sr = load(src)
+    x = excerpt(full, sr)
+    manifest.append(dict(file=_source_rel(src), expected="unverified", origin=o, chain=f"library aac ~{kbps} kbps"))
+    emit(f"fake_lossless/realm4a_{tag}.flac", "fake", o, f"library aac ~{kbps} -> flac", write_pcm, x, sr, "flac", 16)
+
 
 # --------------------------------------------------------------------------- real MP3 sources
 def from_mp3_source(src: Path) -> None:
@@ -370,17 +429,19 @@ def synthetic_cases() -> None:
 
 
 def main() -> None:
-    global ROOT, SOURCES, FORCE, SHORT
+    global ROOT, SOURCES, FORCE, SHORT, FORMATS
     ap = argparse.ArgumentParser(description="Build a labelled analyzer corpus.")
     ap.add_argument("--root", type=Path, default=ROOT, help="corpus folder (default: the baseline corpus)")
     ap.add_argument("--sources", type=Path, default=None, help="source tracks (default: <root>/_sources)")
     ap.add_argument("--force", action="store_true", help="rewrite files that already exist")
     ap.add_argument("--no-synthetic", action="store_true", help="skip the synthetic edge cases")
     ap.add_argument("--short", action="store_true", help="also write 5-15 s excerpts to short/")
+    ap.add_argument("--formats", action="store_true",
+                    help="also write the AAC 256 / Opus / VBR-target / genuine M4A chains and use .m4a sources")
     args = ap.parse_args()
     ROOT = args.root.resolve()
     SOURCES = (args.sources or ROOT / "_sources").resolve()
-    FORCE, SHORT = args.force, args.short
+    FORCE, SHORT, FORMATS = args.force, args.short, args.formats
     if not SOURCES.exists():
         sys.exit(f"Put source tracks in {SOURCES} first.")
     srcs = sorted(SOURCES.iterdir())
@@ -392,6 +453,11 @@ def main() -> None:
         if s.suffix.lower() == ".mp3":
             print("mp3 source:", s.name, flush=True)
             from_mp3_source(s)
+    if FORMATS:
+        for s in srcs:
+            if s.suffix.lower() == ".m4a":
+                print("m4a source:", s.name, flush=True)
+                from_m4a_source(s)
     for s in srcs:
         if s.suffix.lower() == ".flac":
             manifest.append(dict(file=_source_rel(s), expected="unverified", origin=s.name, chain="library flac (full track)"))

@@ -23,6 +23,7 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 - **Runtime budget:** fast mode may get at most ~0.3 s slower per track (median now 0.76 s, single worker). Deep mode may get at most ~30 % slower. Measure with `tests/run_worker_headless.py`.
 - **Data:** `corpus_final/` has been seen once. Don't tune on it, but it can still be reported. The **Sealed Set** (`corpus_sealed/`) is built early and not scored until the final ticket. The music share `\\192.168.1.254\home-server\media\music` is **read-only**. From the laptop it is `\\100.118.202.2\home-server\media\music`, or reach the server with `ssh home-server`.
 - **Corpus backup (for a session on another computer):** the corpora are gitignored, so a fresh clone has none. A copy of the whole `tests/` folder, taken on 2026-12-17 with `corpus/`, `corpus_holdout/` and `corpus_final/` (sources, chains, `results.*`) under `tests/test_samples/`, is at `\\192.168.1.254\home-server\backup\audio-quality-inspector-tests\tests\` (from the laptop, `\\100.118.202.2\home-server\backup\audio-quality-inspector-tests\tests\`). Over SSH (`ssh home-server`) it is `backup\audio-quality-inspector-tests\tests\`. Restore only the ignored folders into the clone: `robocopy \\192.168.1.254\home-server\backup\audio-quality-inspector-tests\tests\test_samples tests\test_samples /E` (and the same for `output_reports`). Take the scripts from git, not from the backup, because the backup copies are a snapshot. The two untracked scripts, `test_dsp.py` and `test_album_acoustic.py`, exist only in the backup. Anything built after 2026-12-17, the **Sealed Set** included, is not in it: copy it into the backup once it is built.
+- **Desktop clone (2026-12-17):** the corpora are restored from the backup, and `corpus/` scores 246/250 with per-file verdicts identical to the backup. `corpus_holdout/` now also holds the `--formats` chains and five library `.m4a` sources (918 manifest entries), and that extension has been copied into the corpus backup.
 - **Laptop clone (2026-12-09):** `.venv` is set up, but the corpora aren't in `tests/test_samples/` yet. Restore them from the corpus backup above before any ticket that needs them, then check that `corpus/` still scores 246/250.
 
 ## Decisions so far
@@ -30,12 +31,12 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
 - [How published methods detect an earlier MP3 encode](issues/03-mp3-double-compression-research.md): prototype a grid contrast (active-coefficient count above 16-bit noise, exact MP3 filterbank, stereo L/R + M/S, offsets 0–575); the "second grid" for Upscales may coincide with the first, so keep that part exploratory.
+- [New format chains in the corpus builder](issues/01-new-format-chains.md): `build_corpus.py --formats` adds AAC/Opus/V0/M4A chains to `corpus_holdout/`. Genuine M4A all ok. AAC 256 → FLAC 0/22 (FFmpeg AAC is full band), Opus 44/65 (smooth-lowpass veto), 128/V2 → V0 Upscales 1–2/22, real AAC → FLAC 3/5; ALAC is misread as lossy.
 
 ## Not yet specified
 
 - **Wiring the MP3-grid feature into the verdict tree:** which branches use it, as what kind of evidence, and whether it can clear the CBR **Band-Limited Master** false hits (Mertens, Victoria, Iotunn). This depends on what the grid prototype shows.
-- **An AAC grid variant** (1024-sample grid), if the MP3 version works and the format baseline shows AAC **Transcodes** slipping through.
-- **Rules for the new formats** (AAC, Opus, VBR re-encodes, M4A), once their baseline scores are known.
+- **An AAC grid variant** (1024-sample grid), if the MP3 version works. The format baseline shows AAC **Transcodes** slipping through: FFmpeg AAC 256 → FLAC is full band and scores 0/22, and an iTunes Store AAC at 20.7 kHz passes the smooth-lowpass veto. No **Cutoff** rule can reach these.
 - **Moving the smooth-lowpass veto below 19.8 kHz** for masters like Victoria, once the extra genuine 19.4–19.8 kHz masters are measured.
 - **Calibration with a fitted model** (item 7, a measuring tool only): checking thresholds and calibrating confidences once the new features are settled.
 - **Final check:** score the **Sealed Set** once, measure runtime against the budget, update the handoff.
