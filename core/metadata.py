@@ -71,12 +71,8 @@ def get_track_info(file_path: Path) -> TrackInfo:
                 container = "WAV"
                 is_lossless = True
             elif isinstance(audio, MP4):
-                # Could be ALAC (lossless) or AAC (lossy)
-                is_alac = any(
-                    track.codec and "alac" in track.codec.lower() 
-                    for track in getattr(audio, "tracks", [])
-                )
-                if is_alac:
+                # Could be ALAC (lossless, codec "alac") or AAC (lossy, e.g. "mp4a.40.2")
+                if "alac" in (getattr(info, "codec", "") or "").lower():
                     container = "ALAC"
                     is_lossless = True
                 else:

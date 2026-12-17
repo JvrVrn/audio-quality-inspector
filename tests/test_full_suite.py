@@ -482,6 +482,78 @@ class TestEdgeCaseAudio(unittest.TestCase):
             self.assertTrue(res.verdict_text.startswith("Fake WAV"), res.verdict_text)
 
 
+def _write_alac_m4a(path: Path, samples: np.ndarray, sr: int = 44100):
+    """Write mono float samples as a 16-bit stereo ALAC .m4a."""
+    import av
+    out = av.open(str(path), "w", format="ipod")
+    try:
+        s = out.add_stream("alac", rate=sr)
+        s.layout = "stereo"
+        s.codec_context.format = "s16p"
+        resampler = av.AudioResampler(format="s16p", layout="stereo", rate=sr)
+        x = np.clip(samples, -1.0, 1.0).astype(np.float32)
+        for i in range(0, len(x), 4096):
+            chunk = x[i:i + 4096]
+            frame = av.AudioFrame.from_ndarray(np.stack([chunk, chunk]), format="fltp", layout="stereo")
+            frame.sample_rate = sr
+            for rf in resampler.resample(frame):
+                for pkt in s.encode(rf):
+                    out.mux(pkt)
+        for rf in resampler.resample(None):
+            for pkt in s.encode(rf):
+                out.mux(pkt)
+        for pkt in s.encode(None):
+            out.mux(pkt)
+    finally:
+        out.close()
+
+
+class TestALACContainer(unittest.TestCase):
+    """ALAC in an .m4a is lossless and must take the lossless branch, not the AAC one."""
+
+    def test_alac_m4a_is_read_as_lossless(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "track.m4a"
+            _write_alac_m4a(path, np.random.default_rng(3).standard_normal(44100 * 2) * 0.2)
+            info = get_track_info(path)
+            self.assertEqual(info.container, "ALAC")
+            self.assertTrue(info.is_lossless)
+            self.assertEqual(info.bit_depth, 16)
+
+    @staticmethod
+    def _music(seconds: float = 12.0, sr: int = 44100) -> np.ndarray:
+        """Full-band, pink-ish noise with a slow envelope (as in the MP3 -> FLAC test)."""
+        n = int(sr * seconds)
+        rng = np.random.default_rng(123)
+        fft = np.fft.rfft(rng.standard_normal(n))
+        freqs = np.fft.rfftfreq(n, 1 / sr)
+        music = np.fft.irfft(fft / np.maximum(freqs / 250.0, 1.0) ** 1.75, n)
+        t = np.arange(n) / sr
+        env = 0.25 + 0.75 * (0.5 + 0.5 * np.sin(2 * np.pi * 1.5 * t)) ** 2
+        return (music / np.max(np.abs(music)) * 0.6 * env).astype(np.float32)
+
+    def test_genuine_alac_is_genuine_lossless(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "genuine.m4a"
+            _write_alac_m4a(path, self._music())
+            res = evaluate_track(get_track_info(path), mode="fast")
+            self.assertEqual(res.verdict_category, VerdictCategory.GENUINE, res.verdict_text)
+            self.assertTrue(res.verdict_text.startswith("Genuine Lossless"), res.verdict_text)
+
+    def test_alac_transcode_of_mp3_128_is_fake(self):
+        import av
+        with tempfile.TemporaryDirectory() as td:
+            mp3_path = Path(td) / "src_128.mp3"
+            TestDSPAndAudioAnalysis._write_test_audio(None, mp3_path, self._music(), "libmp3lame", bitrate=128000)
+            with av.open(str(mp3_path)) as inp:
+                decoded = np.concatenate([f.to_ndarray()[0] for f in inp.decode(audio=0)])
+            path = Path(td) / "fake.m4a"
+            _write_alac_m4a(path, decoded)
+            res = evaluate_track(get_track_info(path), mode="fast")
+            self.assertEqual(res.verdict_category, VerdictCategory.FAKE, res.verdict_text)
+            self.assertTrue(res.verdict_text.startswith("Fake ALAC"), res.verdict_text)
+
+
 class TestGUIComponents(unittest.TestCase):
     """Tests Tree Model, Filtering, and GUI widgets in headless mode."""
 
