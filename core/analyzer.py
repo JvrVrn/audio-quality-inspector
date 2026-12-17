@@ -378,6 +378,10 @@ def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
 # genuine masters measure hf holes 0.4-1.1 % with an hf/ref ratio of 0.5-1.25; MP3-derived
 # files with a measurable band measure 1.35-5.2 % with a ratio of 1.45-6.7.
 
+VETO_MAX_HF_HOLES = 1.3   # % of 16-19.5 kHz cells, 99 % upper bound
+VETO_MAX_RATIO = 1.45     # hf/ref hole ratio, 99 % upper bound
+
+
 def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> bool:
     """
     True when a ~20-20.8 kHz cliff is better explained by a mastering / resampling low-pass
@@ -395,9 +399,23 @@ def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> b
         holes.hf_coverage >= HOLE_BOUND_MIN_COVERAGE
         and holes.hf_holes_upper is not None
         and holes.ratio_upper is not None
-        and holes.hf_holes_upper < 1.3
-        and holes.ratio_upper < 1.45
+        and holes.hf_holes_upper < VETO_MAX_HF_HOLES
+        and holes.ratio_upper < VETO_MAX_RATIO
         and slope_db_per_khz < 60.0
+    )
+
+
+def _hole_bound_borderline(holes: HoleStats) -> bool:
+    """
+    True when the smooth-lowpass veto's hole evidence can't be trusted either way: the band is too
+    quiet to bound, or the point estimates are clean while their 99 % upper bounds are not. A fast
+    scan's three windows then decide on chance; more windows usually settle it (ticket 06).
+    """
+    if holes.hf_holes_upper is None or holes.ratio_upper is None or holes.hf_coverage < HOLE_BOUND_MIN_COVERAGE:
+        return True
+    return (
+        holes.hf_holes_pct < VETO_MAX_HF_HOLES <= holes.hf_holes_upper
+        or holes.ratio < VETO_MAX_RATIO <= holes.ratio_upper
     )
 
 
@@ -706,6 +724,10 @@ def analyze_audio_cutoff(
     return cutoff_hz, reported_slope, has_brickwall, has_dither, spec_data
 
 
+# Fast mode's 3 windows (20/50/75 %) plus 3 more, used when a fast verdict is borderline.
+ESCALATED_WINDOW_FRACTIONS = (0.20, 0.35, 0.50, 0.62, 0.75, 0.90)
+
+
 def evaluate_track(
     track_info: TrackInfo,
     mode: str = "fast"
@@ -713,11 +735,24 @@ def evaluate_track(
     """
     Analyzes an audio track, evaluates frequency cutoff against container metadata,
     and returns a structured AnalysisResult with verdicts and explanation.
+
+    In fast mode a lossless verdict that hangs on a borderline hole measurement in the
+    smooth-lowpass veto zone is decided again on 6 windows (ESCALATED_WINDOW_FRACTIONS).
     """
+    return _evaluate_track(track_info, mode, None)
+
+
+def _evaluate_track(
+    track_info: TrackInfo,
+    mode: str,
+    window_fractions: Optional[Tuple[float, ...]],
+) -> AnalysisResult:
     try:
         # Stereo windows feed the MP3-grid scan, which only judges lossless containers.
         stereo: Optional[List[StereoWindow]] = [] if track_info.is_lossless else None
-        samples, sample_rate, duration = decode_audio(track_info.file_path, mode=mode, stereo_out=stereo)
+        samples, sample_rate, duration = decode_audio(
+            track_info.file_path, mode=mode, stereo_out=stereo, window_fractions=window_fractions
+        )
         track_info.duration_seconds = max(track_info.duration_seconds, duration)
         track_info.sample_rate = sample_rate
 
@@ -1112,6 +1147,26 @@ def evaluate_track(
                     verdict_text = f"Genuine {int(nominal_kbps)} kbps"
                     explanation = f"Detected cutoff {cutoff_khz:.1f} kHz is appropriate for {int(nominal_kbps)} kbps."
                     confidence = 0.90
+
+        # Three windows can leave the veto's hole evidence on a knife edge; on the early-digital
+        # library masters 3 more windows settle most of them the way a deep scan does. A FAKE
+        # verdict is never re-opened (more windows must not clear a transcode).
+        if (
+            mode == "fast"
+            and window_fractions is None
+            and verdict_category != VerdictCategory.FAKE
+            and is_lossless
+            and has_brickwall
+            and 19800 < cutoff_hz <= 20850
+            and _hole_bound_borderline(holes())
+        ):
+            wider = _evaluate_track(track_info, mode, ESCALATED_WINDOW_FRACTIONS)
+            if wider.verdict_category != VerdictCategory.ERROR:
+                wider.explanation += (
+                    f" (Fast scan widened to {len(ESCALATED_WINDOW_FRACTIONS)} windows: the hole "
+                    f"measurement on 3 was borderline.)"
+                )
+                return wider
 
         return AnalysisResult(
             track_info=track_info,

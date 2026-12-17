@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 STEREO_SHORT_TRACK_SECONDS = 45.0
 STEREO_WINDOW_SECONDS = 10.0
 DEEP_STEREO_WINDOWS = 8
+# Where fast mode's windows start, as fractions of the track; each is 1/3 of sample_window_seconds.
+FAST_WINDOW_FRACTIONS = (0.20, 0.50, 0.75)
 
 
 @dataclass
@@ -171,13 +173,14 @@ def _decode_multi_window(
     sample_window_seconds: float,
     total_duration: float,
     stereo_out: Optional[list] = None,
+    fractions: Sequence[float] = FAST_WINDOW_FRACTIONS,
 ) -> Optional[np.ndarray]:
     """
-    Samples 3 windows across the track (20%, 50%, 75%) in fast mode so long quiet intros
-    cannot hide high-frequency cutoffs later in the track. Returns None if seeking fails.
+    Samples windows across the track (by default 20%, 50%, 75%) in fast mode so long quiet intros
+    cannot hide high-frequency cutoffs later in the track. Every window lasts a third of
+    sample_window_seconds, however many there are. Returns None if seeking fails.
     """
-    fractions = (0.20, 0.50, 0.75)
-    window_sec = sample_window_seconds / len(fractions)
+    window_sec = sample_window_seconds / len(FAST_WINDOW_FRACTIONS)
     target_per_window = int(window_sec * sample_rate)
     fade_len = min(int(0.02 * sample_rate), target_per_window // 10)
 
@@ -259,6 +262,7 @@ def decode_audio(
     mode: str = "fast",
     sample_window_seconds: float = 30.0,
     stereo_out: Optional[list] = None,
+    window_fractions: Optional[Sequence[float]] = None,
 ) -> Tuple[np.ndarray, int, float]:
     """
     Decodes audio into a 1D float32 numpy array (mono) using PyAV.
@@ -269,6 +273,9 @@ def decode_audio(
     If `stereo_out` is a list, it is filled with StereoWindow objects for the MP3-grid scan:
     the fast-mode windows unfaded (or the decoded span of a short track), or in deep mode
     DEEP_STEREO_WINDOWS windows of 10 s spread across the track. The mono result is unchanged.
+
+    `window_fractions` replaces fast mode's window starts (an escalated fast scan decodes more
+    windows of the same length). A track too short for windows is then decoded whole.
     """
     file_path = Path(file_path)
     container = av.open(str(file_path))
@@ -290,7 +297,8 @@ def decode_audio(
     try:
         if mode == "fast" and total_duration > (sample_window_seconds + 15.0):
             stereo: Optional[list] = [] if stereo_out is not None else None
-            samples = _decode_multi_window(container, stream, sample_rate, sample_window_seconds, total_duration, stereo)
+            samples = _decode_multi_window(container, stream, sample_rate, sample_window_seconds, total_duration, stereo,
+                                           window_fractions or FAST_WINDOW_FRACTIONS)
             if samples is not None and len(samples) >= int(sample_rate * 2.0) and stereo is not None:
                 stereo_out.extend(stereo)
             if samples is None or len(samples) < int(sample_rate * 2.0):
@@ -301,8 +309,9 @@ def decode_audio(
                 samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds,
                                              total_duration, stereo_out)
         else:
-            samples = _decode_sequential(container, stream, sample_rate, mode, sample_window_seconds,
-                                         total_duration, stereo_out)
+            whole = mode == "deep" or window_fractions is not None
+            samples = _decode_sequential(container, stream, sample_rate, "deep" if whole else mode,
+                                         sample_window_seconds, total_duration, stereo_out)
     finally:
         container.close()
 

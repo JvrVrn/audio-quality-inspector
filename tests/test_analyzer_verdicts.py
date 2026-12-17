@@ -47,7 +47,7 @@ class _VerdictBase(unittest.TestCase):
         rng = np.random.default_rng(0)
         audio = (rng.standard_normal(SR * 2) * 0.1).astype(np.float32)
         patcher = patch.object(analyzer, "decode_audio", return_value=(audio, SR, 2.0))
-        patcher.start()
+        self.decode = patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self._tmp.cleanup)
 
@@ -368,6 +368,60 @@ class Mp3GridVerdictTests(_VerdictBase):
         self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS, weak.verdict_text)
 
 
+
+class FastEscalationTests(_VerdictBase):
+    """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
+    on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""
+
+    WIDER = (0.20, 0.35, 0.50, 0.62, 0.75, 0.90)
+    EARLY_DIGITAL = _details(20500, 37.0, True)  # gentle ~20.5 kHz master low-pass (Winston, Stolzman)
+    # point estimates clean, 99 % bound over the veto limit (Stolzman *Infant Dreams* in fast mode)
+    STRADDLING = HoleStats(hf_holes_pct=0.9, ref_holes_pct=0.85, hf_coverage=0.18, hf_cells=21000, ref_cells=52000,
+                           hf_holes_upper=1.6, ratio_upper=1.3)
+
+    def _run_passes(self, track, details, *holes, mode="fast", grid=None):
+        with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
+             patch.object(analyzer, "_hf_hole_stats", side_effect=list(holes)), \
+             patch.object(analyzer, "_noise_floor_step", return_value=None), \
+             patch.object(analyzer, "_codec_edge", return_value=None), \
+             patch.object(analyzer, "_mp3_grid", return_value=grid):
+            return evaluate_track(track, mode=mode)
+
+    def test_straddling_hole_bound_is_decided_on_six_windows(self):
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, self.STRADDLING, SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 2)
+        self.assertEqual(self.decode.call_args.kwargs.get("window_fractions"), self.WIDER)
+        self.assertEqual(r.scan_mode, "fast")
+
+    def test_band_too_quiet_to_bound_is_decided_on_six_windows(self):
+        quiet = HoleStats(hf_holes_pct=0.6, ref_holes_pct=0.9, hf_coverage=0.04, hf_cells=3000, ref_cells=30000)
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, quiet, SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 2)
+
+    def test_clean_bound_is_decided_on_three_windows(self):
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 1)
+
+    def test_fake_verdict_is_never_reopened(self):
+        grid = GridResult(z=9.0, offset=48, drop=0.2, windows=3)
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, self.STRADDLING, SMOOTH, grid=grid)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 1)
+
+    def test_deep_scan_is_not_escalated(self):
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, self.STRADDLING, SMOOTH, mode="deep")
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 1)
+
+    def test_still_borderline_on_six_windows_stays_suspicious(self):
+        r = self._run_passes(self._track(True), self.EARLY_DIGITAL, self.STRADDLING, self.STRADDLING)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+        self.assertEqual(self.decode.call_count, 2)
+
+
 def _music_like_noise(rng, seconds):
     """White noise with a 30 dB, 2 Hz loudness envelope: music has quiet frames, stationary noise doesn't."""
     n = SR * seconds
@@ -582,6 +636,34 @@ class Mp3GridFeatureTests(unittest.TestCase):
             g = _grid_of(path)
         self.assertTrue(g is None or g.z < 4.0, g)
 
+
+
+class EscalatedDecodeTests(unittest.TestCase):
+    """decode_audio with the escalated window set on real FLACs."""
+
+    def test_long_track_gives_six_ten_second_windows(self):
+        rng = np.random.default_rng(21)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "long.flac"
+            _write_flac(_stereo_music(rng, 120, gain=0.3), path)
+            from core.decoder import decode_audio
+            stereo = []
+            samples, sr, _ = decode_audio(path, mode="fast", stereo_out=stereo,
+                                          window_fractions=analyzer.ESCALATED_WINDOW_FRACTIONS)
+        self.assertAlmostEqual(len(samples) / sr, 60.0, delta=0.1)
+        self.assertEqual(len(stereo), 6)
+        starts = [w.start / sr for w in stereo]
+        for got, want in zip(starts, (24, 42, 60, 74.4, 90, 108)):
+            self.assertAlmostEqual(got, want, delta=0.5)
+
+    def test_short_track_is_decoded_whole(self):
+        rng = np.random.default_rng(22)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "short.flac"
+            _write_flac(_stereo_music(rng, 40, gain=0.3), path)
+            from core.decoder import decode_audio
+            samples, sr, _ = decode_audio(path, mode="fast", window_fractions=analyzer.ESCALATED_WINDOW_FRACTIONS)
+        self.assertAlmostEqual(len(samples) / sr, 40.0, delta=0.1)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

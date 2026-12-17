@@ -27,6 +27,8 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 - **Holdout extension (2026-12-17):** `corpus_holdout/` gained the Thank You Scientist source and its chains (956 manifest entries), and that extension is in the corpus backup.
 - **Laptop clone (macOS, 8 GB RAM):** `corpus/` and `corpus_holdout/` were restored from the backup on 2026-12-17, without `corpus_final/` or `corpus_sealed/`. `corpus/` scored 246/250 at HEAD before the grid rule. Run corpora with ≤ 2–3 workers here, because 5 workers push it into swap.
 
+- **Run next (2026-12-17):** [Run the acceptance gate and runtime check for fast-mode escalation](issues/17-escalation-gate.md). The escalation from [Escalate borderline fast-mode verdicts](issues/06-fast-mode-escalation.md) is built and committed, but its holdout gate and runtime check are still pending. Ticket 06 stays open (blocked by 17) and closes as soon as 17 passes. Take 17 before any other frontier ticket.
+
 ## Decisions so far
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
