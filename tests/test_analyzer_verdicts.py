@@ -26,7 +26,8 @@ from core.mp3_grid import GridResult  # noqa: E402
 from core.models import TrackInfo, VerdictCategory  # noqa: E402
 
 SR = 44100
-SMOOTH = HoleStats(hf_holes_pct=0.74, ref_holes_pct=0.80, hf_coverage=0.35, hf_cells=72225, ref_cells=127754)   # genuine Zappa
+SMOOTH = HoleStats(hf_holes_pct=0.74, ref_holes_pct=0.80, hf_coverage=0.35, hf_cells=72225, ref_cells=127754,
+                   hf_holes_upper=0.82, ratio_upper=1.08)   # genuine Zappa
 HOLED = HoleStats(hf_holes_pct=3.9, ref_holes_pct=0.70, hf_coverage=0.89, hf_cells=180420, ref_cells=142379)     # Swift V0 -> FLAC
 SOURCE_HOLES = HoleStats(hf_holes_pct=0.85, ref_holes_pct=6.4, hf_coverage=0.52, hf_cells=105634, ref_cells=189686)  # 96k -> 192k CBR
 
@@ -162,7 +163,8 @@ class VerdictRuleTests(_VerdictBase):
         self.assertEqual(r.verdict_category, VerdictCategory.GENUINE)
 
 
-QUIET_HF = HoleStats(hf_holes_pct=0.70, ref_holes_pct=0.72, hf_coverage=0.13, hf_cells=38594, ref_cells=61217)  # genuine Winston, deep
+# genuine Winston, deep, with no usable hole bound (as if too few blocks); with its real bound it vetoes
+QUIET_HF = HoleStats(hf_holes_pct=0.70, ref_holes_pct=0.72, hf_coverage=0.13, hf_cells=38594, ref_cells=61217)
 
 
 class HeldOutRuleTests(_VerdictBase):
@@ -172,6 +174,25 @@ class HeldOutRuleTests(_VerdictBase):
     def test_early_digital_lowpass_with_unmeasurable_band_is_suspicious(self):
         r = self._run(self._track(True), _details(20500, 36.2, True, hbt=True), holes=QUIET_HF)
         self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    # A quiet band still vetoes when the hole rates' 99 % upper bound is clean
+    def test_early_digital_lowpass_with_tight_clean_bound_is_genuine(self):
+        holes = HoleStats(0.70, 0.72, 0.13, 38594, 61217, hf_holes_upper=0.81, ratio_upper=1.17)  # genuine Winston, deep
+        r = self._run(self._track(True), _details(20500, 36.2, True, hbt=True), holes=holes)
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+        self.assertIn("Band-Limited Master", r.verdict_text)
+
+    def test_clean_bound_on_a_near_silent_band_does_not_veto(self):
+        # baseline historic_ferrier_from320.wav, fast: only the loudest scraps of the band are measurable
+        holes = HoleStats(0.86, 1.56, 0.026, 4780, 1285, hf_holes_upper=1.20, ratio_upper=0.99)
+        r = self._run(self._track(True), _details(20070, 36.5, True), holes=holes)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_veto_uses_the_upper_bound_not_the_point_estimate(self):
+        # holdout ambient_vangelis_fromaac256, fast: 1.19 % holes passes, its 99 % bound (1.34 %) doesn't
+        holes = HoleStats(1.19, 1.07, 0.46, 97015, 101252, hf_holes_upper=1.34, ratio_upper=1.31)
+        r = self._run(self._track(True), _details(20570, 26.7, True), holes=holes)
+        self.assertNotEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
 
     def test_lame_320_lowpass_with_unmeasurable_band_stays_fake(self):
         # baseline historic_ferrier_from320: same slope, but at LAME's 20.0-20.2 kHz lowpass
@@ -185,7 +206,7 @@ class HeldOutRuleTests(_VerdictBase):
     # The smooth-lowpass veto also clears gentle cliffs that lack the 320k signature
     def test_gentle_smooth_cliff_is_genuine(self):
         r = self._run(self._track(True), _details(20080, 22.3, True),
-                      holes=HoleStats(0.67, 0.76, 0.79, 266314, 322881))  # Dua Lipa, deep
+                      holes=HoleStats(0.67, 0.76, 0.79, 266314, 322881, hf_holes_upper=0.71, ratio_upper=0.95))  # Dua Lipa, deep
         self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
 
     def test_gentle_cliff_with_holes_stays_suspicious(self):
@@ -364,6 +385,20 @@ class FeatureTests(unittest.TestCase):
         self.assertTrue(h.measurable)
         self.assertLess(h.hf_holes_pct, 1.3)
         self.assertLess(h.ratio, 1.45)
+
+    def test_hole_bound_tightens_with_length_and_needs_enough_blocks(self):
+        from scipy import signal
+        rng = np.random.default_rng(1)
+        x = signal.sosfilt(signal.butter(2, 9000, fs=SR, output="sos"), _music_like_noise(rng, 30)).astype(np.float32)
+        long_h = analyzer._hf_hole_stats(x, SR)
+        short_h = analyzer._hf_hole_stats(x[: SR * 6], SR)
+        tiny_h = analyzer._hf_hole_stats(x[: SR * 2], SR)  # ~170 frames: under 4 blocks of 64
+        self.assertGreater(long_h.hf_holes_upper, long_h.hf_holes_pct)
+        self.assertGreater(long_h.ratio_upper, long_h.ratio)
+        self.assertGreater(short_h.ratio_upper - short_h.ratio, long_h.ratio_upper - long_h.ratio)
+        self.assertLess(long_h.ratio_upper, 1.45)
+        self.assertIsNone(tiny_h.ratio_upper)
+        self.assertIsNone(tiny_h.hf_holes_upper)
 
     def test_scattered_zeroed_cells_register_as_holes(self):
         # MP3 holes are scattered MDCT lines quantized to zero, not big blocks, so the measurement

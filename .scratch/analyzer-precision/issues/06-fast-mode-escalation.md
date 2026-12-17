@@ -23,3 +23,5 @@ Done when the human has agreed the triggers and window count. If it passes the a
 - Django V2 → V0 (ok / FAIL).
 
 `corpus/` has none. No MP3 → lossless file disagrees any more, so the remaining triggers concern AAC and MP3 containers.
+
+**After the hole bound (2026-12-17):** [Replace the measurable-band gate with a confidence bound](05-hole-confidence-gate.md) resolved Vangelis fromaac256 (now Fake in both modes), so 3 disagreements remain, all Django MP3 containers: V2, V2 → 320 and V2 → V0. The "hf/ref interval" trigger now exists as `HoleStats.hf_holes_upper` / `ratio_upper` (block jackknife, 99 %). Note that the bound's width is *not* binomial, so a straddle test has to use those fields, not a cell count.

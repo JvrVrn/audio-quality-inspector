@@ -45,6 +45,8 @@ def features(path: Path, mode: str) -> dict:
     return dict(
         hf_holes=round(h.hf_holes_pct, 2), ref_holes=round(h.ref_holes_pct, 2), ratio=round(h.ratio, 2),
         coverage=round(h.hf_coverage, 2), hf_cells=h.hf_cells, ref_cells=h.ref_cells, measurable=h.measurable,
+        hf_upper=round(h.hf_holes_upper, 2) if h.hf_holes_upper is not None else None,
+        ratio_upper=round(h.ratio_upper, 2) if h.ratio_upper is not None else None,
         bw_p50_khz=round(out[5] / 1000, 2) if out[5] else None, slope_p50=round(out[6], 1),
         rule1=bool(dbg.get("rule1", False)), rule2=bool(dbg.get("rule2", False)),
         floor_step_khz=round(step[0] / 1000, 2) if step else None, floor_step_db=round(step[1], 1) if step else None,
@@ -56,6 +58,7 @@ def features(path: Path, mode: str) -> dict:
 
 
 FEATURE_KEYS = ["hf_holes", "ref_holes", "ratio", "coverage", "hf_cells", "ref_cells", "measurable",
+                "hf_upper", "ratio_upper",
                 "bw_p50_khz", "slope_p50", "rule1", "rule2", "floor_step_khz", "floor_step_db",
                 "edge_khz", "edge_drop_db", "edge_blocks", "edge_iqr_hz",
                 "grid_z", "grid_offset", "grid_drop", "grid_windows"]

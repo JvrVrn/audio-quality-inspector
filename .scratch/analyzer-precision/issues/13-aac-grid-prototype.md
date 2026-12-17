@@ -17,3 +17,5 @@ Does the same **Grid Contrast** on the AAC filterbank catch the AAC **Transcodes
 - **Noise-shaped dither:** `trueflac` reports it hides Apple AAC. Check whether any corpus AAC chain uses it.
 
 Done when the human has seen the separation tables and decided whether it joins the MP3 rule in `core/`, and with which threshold.
+
+**After the hole bound (2026-12-17):** Winston fromaac256 → FLAC is now Genuine (it was Suspicious only because its band was too quiet to measure). Its holes match its master's (hf 0.90, ratio 0.93), so only an AAC grid can catch it. Vangelis fromaac256 became Fake through the bound (fast). See [Replace the measurable-band gate with a confidence bound](05-hole-confidence-gate.md).

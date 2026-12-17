@@ -141,6 +141,10 @@ class HoleStats:
     hf_coverage: float = 0.0    # fraction of 16-19.5 kHz cells with enough signal to measure
     hf_cells: int = 0           # measurable cells behind each percentage
     ref_cells: int = 0
+    # One-sided upper confidence bounds (HOLE_BOUND_Z) on hf_holes_pct and on ratio, from a
+    # block jackknife over time; None when there are too few blocks to estimate them.
+    hf_holes_upper: Optional[float] = None
+    ratio_upper: Optional[float] = None
 
     @property
     def measurable(self) -> bool:
@@ -256,24 +260,75 @@ HOLE_MIN_COVERAGE = 0.2
 # to ~1.5, at 30 s it stays within ~1.05. Below this many measurable cells (about 10-20 s of
 # music) the measurement is not used.
 HOLE_MIN_CELLS = 40000
+# The hole rate is not binomial: it changes from one section of a track to the next, so its
+# error shrinks much more slowly than 1/sqrt(cells) (the variance is 1-190x binomial on the
+# corpora). The smooth-lowpass veto therefore uses a delete-one-block jackknife over blocks of
+# HOLE_BOUND_BLOCK active frames (~0.75 s) and the one-sided 99 % upper bound.
+HOLE_BOUND_BLOCK = 64
+HOLE_BOUND_MIN_BLOCKS = 4
+HOLE_BOUND_Z = 2.326
+# Below this coverage the measurable cells are only the loudest scraps of the band, where even a
+# 320k MP3 leaves no holes (quiet historic transfers measure 0.02-0.05).
+HOLE_BOUND_MIN_COVERAGE = 0.1
 
 
-def _band_hole_pct(band_db: np.ndarray) -> Tuple[float, float, int]:
-    """(hole %, coverage, measurable cells) for one band of a dB spectrogram (rows = bins, cols = frames)."""
+def _band_hole_masks(band_db: np.ndarray) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    """(measurable, hole) cell masks for one band of a dB spectrogram (rows = bins, cols = frames)."""
     if band_db.shape[0] < 9 or band_db.shape[1] < 20:
-        return 0.0, 0.0, 0
+        return None
     # Separable 9-bin x 5-frame median (frequency pass, then time pass): within 0.05 points
     # of the true 2-D median on the corpus and about 3x faster.
     ref = ndimage.median_filter(band_db, size=(9, 1), mode="nearest")
     ref = ndimage.median_filter(ref, size=(1, 5), mode="nearest")
     floor = float(np.percentile(band_db, 5))
     measurable = ref > floor + 15.0
+    return measurable, measurable & ((band_db - ref) < -HOLE_DEPTH_DB)
+
+
+def _band_hole_pct(band_db: np.ndarray) -> Tuple[float, float, int]:
+    """(hole %, coverage, measurable cells) for one band of a dB spectrogram (rows = bins, cols = frames)."""
+    return _hole_pct_from_masks(_band_hole_masks(band_db))
+
+
+def _hole_pct_from_masks(masks: Optional[Tuple[np.ndarray, np.ndarray]]) -> Tuple[float, float, int]:
+    if masks is None:
+        return 0.0, 0.0, 0
+    measurable, holes = masks
     coverage = float(np.mean(measurable))
     cells = int(np.sum(measurable))
     if cells < 200:
         return 0.0, coverage, cells
-    rel = band_db[measurable] - ref[measurable]
-    return 100.0 * float(np.mean(rel < -HOLE_DEPTH_DB)), coverage, cells
+    return 100.0 * float(np.sum(holes)) / cells, coverage, cells
+
+
+def _hole_upper_bounds(hf: Tuple[np.ndarray, np.ndarray],
+                       ref: Tuple[np.ndarray, np.ndarray]) -> Tuple[Optional[float], Optional[float]]:
+    """Jackknife upper bounds (hf hole %, hf/ref ratio) over blocks of frames; (None, None) if too few."""
+    n_frames = hf[0].shape[1]
+    n_blocks = n_frames // HOLE_BOUND_BLOCK
+    if n_blocks < HOLE_BOUND_MIN_BLOCKS:
+        return None, None
+    edges = np.linspace(0, n_frames, n_blocks + 1).astype(int)
+
+    def per_block(mask: np.ndarray) -> np.ndarray:
+        return np.add.reduceat(mask.sum(axis=0), edges[:-1]).astype(float)
+
+    n_h, k_h, n_r, k_r = per_block(hf[0]), per_block(hf[1]), per_block(ref[0]), per_block(ref[1])
+    N_h, K_h, N_r, K_r = n_h.sum(), k_h.sum(), n_r.sum(), k_r.sum()
+    if N_h == 0 or N_r == 0 or np.any(N_h - n_h == 0) or np.any(N_r - n_r == 0):
+        return None, None
+    # Ratio floor as in HoleStats.ratio (0.25 %), so the bound is on the same quantity.
+    p_h_loo = (K_h - k_h) / (N_h - n_h)
+    log_ratio_loo = np.log(np.maximum(p_h_loo, 1e-6) / np.maximum((K_r - k_r) / (N_r - n_r), 0.0025))
+
+    def jackknife_se(v: np.ndarray) -> float:
+        return float(np.sqrt((n_blocks - 1) / n_blocks * np.sum((v - v.mean()) ** 2)))
+
+    p_h = K_h / N_h
+    log_ratio = np.log(max(p_h, 1e-6) / max(K_r / N_r, 0.0025))
+    hf_upper = 100.0 * (p_h + HOLE_BOUND_Z * jackknife_se(p_h_loo))
+    ratio_upper = float(np.exp(log_ratio + HOLE_BOUND_Z * jackknife_se(log_ratio_loo)))
+    return hf_upper, ratio_upper
 
 
 def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
@@ -309,10 +364,14 @@ def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
 
     hf_mask = (frequencies >= 16000.0) & (frequencies <= 19500.0)
     ref_mask = (frequencies >= 12000.0) & (frequencies <= 16000.0)
-    hf_pct, hf_cov, hf_cells = _band_hole_pct(spec_db[hf_mask, :])
-    ref_pct, _, ref_cells = _band_hole_pct(spec_db[ref_mask, :])
+    hf = _band_hole_masks(spec_db[hf_mask, :])
+    ref = _band_hole_masks(spec_db[ref_mask, :])
+    hf_pct, hf_cov, hf_cells = _hole_pct_from_masks(hf)
+    ref_pct, _, ref_cells = _hole_pct_from_masks(ref)
+    hf_upper, ratio_upper = _hole_upper_bounds(hf, ref) if hf is not None and ref is not None else (None, None)
     return HoleStats(hf_holes_pct=hf_pct, ref_holes_pct=ref_pct, hf_coverage=hf_cov,
-                     hf_cells=hf_cells, ref_cells=ref_cells)
+                     hf_cells=hf_cells, ref_cells=ref_cells,
+                     hf_holes_upper=hf_upper, ratio_upper=ratio_upper)
 
 
 # Thresholds below are set from the labelled real-music corpus (tests/build_corpus.py):
@@ -326,11 +385,18 @@ def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> b
     than a LAME 320k lowpass usually is (60-140 dB/kHz; the gentler ones in the corpus all show
     holes). Stationary test noise survives 320k without holes, so the slope gate is what keeps
     those synthetic transcodes FAKE.
+
+    "No codec holes" means the 99 % upper bounds, not the point estimates, are clean, so a quiet
+    or short band qualifies only when its measurement is steady enough. Many 320k and Opus
+    transcodes have genuinely hole-free bands; the codec-edge and grid rules, which run after this
+    veto, are what keep those FAKE.
     """
     return (
-        holes.measurable
-        and holes.hf_holes_pct < 1.3
-        and holes.ratio < 1.45
+        holes.hf_coverage >= HOLE_BOUND_MIN_COVERAGE
+        and holes.hf_holes_upper is not None
+        and holes.ratio_upper is not None
+        and holes.hf_holes_upper < 1.3
+        and holes.ratio_upper < 1.45
         and slope_db_per_khz < 60.0
     )
 
