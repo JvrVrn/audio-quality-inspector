@@ -82,7 +82,7 @@ _MDCT_T = np.ascontiguousarray(
 _ci = np.array([-0.6, -0.535, -0.33, -0.185, -0.095, -0.041, -0.0142, -0.0037])
 _CS = (1 / np.sqrt(1 + _ci ** 2)).astype(np.float32)[:, None, None, None]
 _CA = (_ci / np.sqrt(1 + _ci ** 2)).astype(np.float32)[:, None, None, None]
-_ALIAS_SIGN = np.float32(-1.0)  # the encoder butterfly is the inverse of the decoder's (measured: z 29 vs 16)
+_ALIAS_SIGN = np.float32(-1.0)  # the encoder butterfly is the inverse of the decoder's (with granule-relative parity)
 
 
 @dataclass
@@ -95,24 +95,39 @@ class GridResult:
 
 def _subbands(x: np.ndarray, phase: int) -> np.ndarray:
     """x (ch, n) float32 -> polyphase subband samples (ch, frames, 32), one frame per 32 input
-    samples, the newest sample of frame j being x[phase + 511 + 32 j]; odd subbands are
-    frequency-inverted, as the MDCT stage expects."""
+    samples, the newest sample of frame j being x[phase + 511 + 32 j]. Odd subbands are
+    frequency-inverted on odd frames j; that matches the encoder only for granules that start on
+    an odd frame, and _hybrid corrects the others."""
     w = sliding_window_view(x[:, phase:], 512, axis=1)[:, ::32, ::-1]
     sub = w @ _POLY
     sub[:, 1::2, 1::2] *= -1
     return sub
 
 
-def _hybrid(sub: np.ndarray, starts: Optional[np.ndarray] = None) -> np.ndarray:
+def _hybrid(sub: np.ndarray, starts: Optional[np.ndarray] = None,
+            granule_parity: bool = True) -> np.ndarray:
     """Subband samples (ch, ns, 32) -> hybrid coefficients (long blocks) for every granule start
     n0 = 0..ns-36, or only the given starts, laid out lines-major: (18 lines, ch, g, 32 subbands).
-    That layout keeps the alias butterflies on contiguous slices."""
+    That layout keeps the alias butterflies on contiguous slices.
+
+    The encoder inverts the odd samples of odd subbands within each granule, but _subbands
+    inverts them on odd frames of the whole stretch. For a granule starting on an even frame the
+    two disagree, so its odd-subband MDCT outputs are negated before the alias butterflies (the
+    MDCT is linear, so this equals flipping the inversion parity). granule_parity=False skips that
+    correction."""
     g = sub.shape[1] - 35
     if starts is None:
         v = np.stack([sub[:, j:j + g, :] for j in range(36)])
     else:
         v = np.stack([sub[:, starts + j, :] for j in range(36)])  # (36, ch, g, 32)
     y = (_MDCT_T @ v.reshape(36, -1)).reshape((18,) + v.shape[1:])
+    if granule_parity:
+        if starts is None:
+            y[:, :, 0::2, 1::2] *= -1
+        else:
+            even = np.flatnonzero(np.asarray(starts) % 2 == 0)
+            if len(even):
+                y[:, :, even, 1::2] *= -1
     a = y[17:9:-1, ..., :-1].copy()  # line 17-i of band sb, i = 0..7
     b = y[0:8, ..., 1:].copy()       # line i of band sb+1
     y[17:9:-1, ..., :-1] = a * _CS + _ALIAS_SIGN * b * _CA
@@ -131,7 +146,9 @@ def _threshold() -> np.ndarray:
         rng = np.random.default_rng(0)
         x = rng.standard_normal((1, 32 * 4000)).astype(np.float32)
         sub = _subbands(x, 0)
-        y = _hybrid(sub, np.arange(0, sub.shape[1] - 35, 18))  # (18, 1, g, 32), one granule per 18
+        # (18, 1, g, 32), one granule per 18; for white noise the inversion parity is statistically
+        # irrelevant, and skipping the correction keeps the thresholds as tuned
+        y = _hybrid(sub, np.arange(0, sub.shape[1] - 35, 18), granule_parity=False)
         std = y.astype(np.float64).std(axis=(1, 2))  # (18, 32)
         _THRESHOLD = (FLOOR_K * _NOISE16 * std).astype(np.float32)[:, None, :]
     return _THRESHOLD

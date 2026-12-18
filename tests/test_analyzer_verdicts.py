@@ -636,6 +636,30 @@ class Mp3GridFeatureTests(unittest.TestCase):
             g = _grid_of(path)
         self.assertTrue(g is None or g.z < 4.0, g)
 
+    def test_grid_strength_does_not_depend_on_the_granule_phase(self):
+        # The encoder inverts the odd samples of odd subbands within each granule, so the
+        # inversion parity must follow the granule being scored, not the absolute frame index.
+        # Shifting the decode moves the grid to granule starts of either frame parity.
+        import av
+        from core.decoder import StereoWindow
+        from core.mp3_grid import grid_contrast
+        rng = np.random.default_rng(11)
+        x = _stereo_music(rng, 12, gain=0.1)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.mp3"
+            _encode(x, p, "libmp3lame", 320000)
+            with av.open(str(p)) as c:
+                rs = av.AudioResampler(format="fltp", layout="stereo", rate=SR)
+                y = np.concatenate([r.to_ndarray() for f in c.decode(audio=0) for r in rs.resample(f)], axis=1)
+        y = np.round(y * 32768.0) / 32768.0  # the 16-bit export
+        zs = {}
+        for shift in (0, 16, 32, 529, 100):
+            ys = np.concatenate([np.zeros((2, shift)), y], axis=1).astype(np.float32)
+            g = grid_contrast([StereoWindow(0, ys)], SR)
+            self.assertEqual(g.offset, (48 + shift) % 576, (shift, g))
+            zs[shift] = g.z
+        self.assertGreaterEqual(min(zs.values()), 0.8 * max(zs.values()), zs)
+
 
 
 class EscalatedDecodeTests(unittest.TestCase):

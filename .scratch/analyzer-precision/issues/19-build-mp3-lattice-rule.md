@@ -32,3 +32,5 @@ Port the lattice test from `tests/proto_mp3_lattice.py` into `core/` (a new modu
   - silence and short excerpts → no change.
 
 Done when the rule is in `core/` with tests, the gate passes, and the answer gives the before/after per corpus, the measured runtimes, and the fate of the 8 sfb21-cliff 128 → V0 files of [Catch sfb21-cliff 128 → V0 Upscales with grid depth](16-sfb21-vbr-upscales.md).
+
+**After the parity fix (2026-12-18):** `core/mp3_grid._hybrid` now makes the inversion parity relative to each granule's start frame, with `granule_parity=True` as the default. `tests/proto_mp3_lattice.hybrid_at` no longer applies its own flip, so port it as it stands. Don't re-add the `offset // 32` correction. The starts passed to `_hybrid` must be in frames of the same `_subbands` call, as they already are.

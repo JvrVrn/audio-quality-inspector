@@ -38,12 +38,8 @@ def hybrid_at(x: np.ndarray, offset: int, n_gran: int, first: int = 0) -> np.nda
     """Hybrid coefficients (ch, g, 576 frequency lines) for granules starting at
     offset + 576*(first+i). Granule j's newest subband frame index layout as core.mp3_grid."""
     sub = G._subbands(x, offset % 32)
-    if (offset // 32) % 2 == 0:
-        # core.mp3_grid inverts odd subbands on odd absolute frames, which is the granule's own
-        # odd samples only when the granule starts on an odd frame (offset 48 -> frame 1).
-        # Otherwise flip the parity (negate odd subbands) so the alias butterflies see the
-        # encoder's signs.
-        sub[:, :, 1::2] *= -1
+    # core.mp3_grid._hybrid makes the odd-subband inversion parity relative to each granule's
+    # start (ticket 20), so no correction is needed here any more.
     # granule starts in subband frames: (offset // 32) + 18*(first+i)
     starts = offset // 32 + 18 * (first + np.arange(n_gran))
     starts = starts[starts + 36 <= sub.shape[1]]
