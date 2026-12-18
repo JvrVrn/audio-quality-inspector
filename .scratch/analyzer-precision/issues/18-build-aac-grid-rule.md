@@ -20,6 +20,7 @@ Port the AAC **Grid Contrast** from `tests/proto_aac_grid.py` (`budget4`) into `
   - 4 ≤ z < 6 turns Genuine into Suspicious;
   - a missing grid changes nothing.
   - Album consistency never clears a track with AAC grid z ≥ 4.
+  - **Band-limited cliffs (from [Decide the verdict for hole-free 19.4–19.8 kHz cliffs](15-band-limited-suspicious.md)):** a hole-free 19.6–19.8 kHz cliff is Suspicious today, and a faint MP3 grid (z ≥ 4) turns it back to Fake. An AAC grid of z ≥ 4 must do the same, because AAC transcodes in that range are held only by their hole bounds now. Add a verdict test.
   - Lossy containers are not scanned. AAC `.m4a` files carry their own grid.
 - **Runtime:** fast ≤ ~0.1 s per lossless track on the laptop. Skipping the scan when the track is already Fake through the MP3 grid is allowed. Deep about +12 %. Measure with `tests/run_worker_headless.py` on the laptop and give the map's running totals against the +0.3 s / +30 % budget.
 - **Records:** `AnalysisResult.aac_grid_z` / `aac_grid_offset` / shape, and `run_corpus.py --features` columns.

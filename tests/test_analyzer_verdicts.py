@@ -369,6 +369,64 @@ class Mp3GridVerdictTests(_VerdictBase):
 
 
 
+class BandLimitedCliffTests(_VerdictBase):
+    """A hole-free, grid-free brickwall at 19.6-19.8 kHz is Suspicious, not Fake: wayfinder ticket "Decide
+    the verdict for hole-free 19.4-19.8 kHz cliffs". Genuine Victoria (Savall, Alia Vox) masters sit at
+    19.70-19.83 kHz; LAME 256 at 44.1 kHz lands at 19.25-19.50 and stays Fake."""
+
+    # Victoria *Ave Maria*, whole track, fast mode
+    VICTORIA = HoleStats(hf_holes_pct=0.69, ref_holes_pct=0.71, hf_coverage=0.40, hf_cells=130000, ref_cells=180000,
+                         hf_holes_upper=0.75, ratio_upper=1.07)
+    # Ferrier 256 -> WAV in deep mode: every hole gate passes, only its faint grid and its cliff give it away
+    FERRIER = HoleStats(hf_holes_pct=0.74, ref_holes_pct=1.37, hf_coverage=0.29, hf_cells=90000, ref_cells=150000,
+                        hf_holes_upper=0.81, ratio_upper=0.84)
+
+    def test_hole_free_grid_free_cliff_in_range_is_suspicious(self):
+        for cutoff in (19600, 19760, 19800):
+            r = self._run(self._track(True), _details(cutoff, 39.0, True), holes=self.VICTORIA,
+                          grid=GridResult(0.4, 211, 0.0, 3))
+            self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, (cutoff, r.verdict_text))
+            self.assertIn("Band-Limited Master", r.verdict_text)
+
+    def test_missing_grid_measurement_still_allows_suspicious(self):
+        r = self._run(self._track(True), _details(19760, 39.0, True), holes=self.VICTORIA, grid=None)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_faint_grid_keeps_the_cliff_fake(self):
+        r = self._run(self._track(True), _details(19700, 38.0, True), holes=self.FERRIER,
+                      grid=GridResult(5.44, 48, 0.05, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_lame_256_range_below_19_6k_stays_fake(self):
+        # Ferrier itself: 19.39 kHz, hole-free, grid below 4 would not save it here
+        r = self._run(self._track(True), _details(19390, 38.0, True), holes=self.FERRIER,
+                      grid=GridResult(1.0, 48, 0.0, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_holes_keep_the_cliff_fake(self):
+        # Garbarek/Hilliard 320 -> FLAC at 19.82 has bounds 1.78 / 1.93; Thank You Scientist 320 at 19.72
+        holed = HoleStats(hf_holes_pct=1.51, ref_holes_pct=0.99, hf_coverage=0.45, hf_cells=100000, ref_cells=150000,
+                          hf_holes_upper=1.78, ratio_upper=1.93)
+        r = self._run(self._track(True), _details(19720, 45.0, True), holes=holed, grid=GridResult(0.4, 3, 0.0, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_steep_cliff_stays_fake(self):
+        r = self._run(self._track(True), _details(19640, 80.0, True), holes=self.VICTORIA, grid=None)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_band_too_quiet_to_bound_stays_fake(self):
+        quiet = HoleStats(hf_holes_pct=0.6, ref_holes_pct=0.9, hf_coverage=0.04, hf_cells=3000, ref_cells=30000)
+        r = self._run(self._track(True), _details(19700, 38.0, True), holes=quiet, grid=None)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_album_consistency_does_not_clear_it(self):
+        # the cliff is a brickwall, so the album rule never lifts it to Genuine
+        genuine = [self._run(self._track(True), _details(22050, 5.7, False, dither=True)) for _ in range(4)]
+        cliff = self._run(self._track(True), _details(19760, 39.0, True), holes=self.VICTORIA, grid=None)
+        apply_album_consistency(genuine + [cliff])
+        self.assertEqual(cliff.verdict_category, VerdictCategory.SUSPICIOUS, cliff.verdict_text)
+
+
 class FastEscalationTests(_VerdictBase):
     """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
     on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""

@@ -380,6 +380,10 @@ def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
 
 VETO_MAX_HF_HOLES = 1.3   # % of 16-19.5 kHz cells, 99 % upper bound
 VETO_MAX_RATIO = 1.45     # hf/ref hole ratio, 99 % upper bound
+# Below the 19.8 kHz veto edge, a hole-free gentle cliff from here up is Suspicious rather than Fake.
+# LAME 256 at 44.1 kHz lands at 19.25-19.50 kHz, so its hole-free quiet transcodes (Ferrier,
+# R. Johnson) stay outside; genuine band-limited masters measured 19.70-19.83 kHz (ticket 15).
+BAND_LIMITED_SUSPICIOUS_MIN_HZ = 19600.0
 
 
 def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> bool:
@@ -818,6 +822,7 @@ def _evaluate_track(
         explanation = ""
         confidence = 0.90
         grid: Optional[GridResult] = None
+        band_limited_cliff = False
 
         if is_lossless:
             # Container is Lossless (FLAC, WAV, ALAC, AIFF)
@@ -851,6 +856,25 @@ def _evaluate_track(
                         verdict_text = f"Fake {lossless_label} (Transcoded from ~128k MP3)"
                     explanation = f"Steep brickwall cutoff at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz, typical of low-bitrate MP3). Wastes file size."
                     confidence = 0.98
+                elif (
+                    cutoff_hz <= 19800
+                    and cutoff_hz >= BAND_LIMITED_SUSPICIOUS_MIN_HZ
+                    and _is_smooth_mastering_lowpass(holes(), max_slope)
+                ):
+                    # Below the veto edge a hole-free gentle cliff is either a band-limited master or a
+                    # quiet LAME 256 (48 kHz) / 320 transcode; no tuning corpus holds such a master, so
+                    # this is never Genuine. A faint MP3 grid turns it back to Fake (after the grid check).
+                    band_limited_cliff = True
+                    h = holes()
+                    verdict_category = VerdictCategory.SUSPICIOUS
+                    verdict_text = f"Suspicious {lossless_label} (Band-Limited Master or ~256-320k Transcode?)"
+                    explanation = (
+                        f"Gentle low-pass at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), where LAME's 256k "
+                        f"(48 kHz) and some 320k lowpasses land too, but the 16-19.5 kHz band has none of the holes an "
+                        f"MP3 leaves ({h.hf_holes_pct:.1f}% of cells vs {h.ref_holes_pct:.1f}% at 12-16 kHz) and no MP3 "
+                        f"frame grid. Consistent with a mastering low-pass; could be either."
+                    )
+                    confidence = 0.6
                 elif cutoff_hz <= 19800:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = f"Fake {lossless_label} (Transcoded from ~{est_bitrate}k lossy)"
@@ -1014,6 +1038,19 @@ def _evaluate_track(
                     f"(z below 2), whatever its cutoff ({cutoff_khz:.1f} kHz here)."
                 )
                 confidence = 0.95
+            elif (
+                grid is not None and grid.z >= GRID_SUSPICIOUS_Z
+                and band_limited_cliff and verdict_category == VerdictCategory.SUSPICIOUS
+            ):
+                # A LAME-range cliff and a faint grid point the same way: a quiet 256k transcode.
+                verdict_category = VerdictCategory.FAKE
+                verdict_text = f"Fake {lossless_label} (Transcoded from ~{est_bitrate}k MP3)"
+                explanation = (
+                    f"Gentle brickwall at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), inside LAME's 256-320k "
+                    f"lowpass range, and a faint MP3 frame grid at granule offset {grid.offset} (z {grid.z:.1f}; "
+                    f"genuine lossless stays below 2). Together they point to a quiet MP3 transcode."
+                )
+                confidence = 0.85
             elif grid is not None and grid.z >= GRID_SUSPICIOUS_Z and verdict_category == VerdictCategory.GENUINE:
                 verdict_category = VerdictCategory.SUSPICIOUS
                 verdict_text = f"Suspicious {lossless_label} (Faint MP3 Grid)"
