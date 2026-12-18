@@ -1,7 +1,8 @@
 # Catch sfb21-cliff 128 → V0 Upscales with grid depth
 
 Type: task
-Status: open
+Status: closed
+Assignee: Javier Verón
 Blocked by: 12, 19
 
 ## Question
@@ -20,3 +21,7 @@ Done when the rule is in `core/analyzer.py` with verdict tests, the acceptance g
 **After the lattice prototype (2026-12-18):** [Prototype the requantisation lattice test for Upscales](14-mp3-lattice-upscales.md) scores all 8 files above its decided Fake limit of 0.10: Garbarek 0.48, Vangelis 0.88, Palestrina 0.39, Amarok 0.45, Torrent 0.36, Einaudi 0.46, Winston 0.87 and Stolzman 0.52. The closest genuine files (Torrent V1, Django V1, Palestrina and Vangelis V2) score ≤ 0.031. This ticket now waits for [Build the MP3 lattice rule into core/](19-build-mp3-lattice-rule.md). If the built lattice rule catches all 8, close this ticket as superseded instead of building the holes + grid-drop rule.
 
 **After the parity fix (2026-12-18):** [Fix the odd-subband parity in core/mp3_grid.py](20-fix-mp3-grid-parity.md) also moves the MP3-container grid drop. The holdout 128 → V0 Upscales rise by 0.00–0.14 (Torrent 0.35 → 0.43, Einaudi 0.33 → 0.42, fast). Genuine MP3s rise from a median of 0.22 to 0.265, with Torrent V2 0.24 → 0.33 and Vangelis V2 0.31 → 0.37 (fast). The 0.33 limit is stale. Re-pick it from the current `results.csv` if this rule is ever built rather than superseded by the lattice rule.
+
+## Resolution
+
+Closed 2026-12-18 as superseded, as this ticket's own note planned. [Build the MP3 lattice rule into core/](19-build-mp3-lattice-rule.md) makes all 8 files Fake in both modes: Garbarek 0.50, Vangelis 0.88, Palestrina 0.37, Amarok 0.39, Torrent 0.37, Einaudi 0.34, Winston 0.84 and Stolzman 0.54 (fast hits, ≥ 1,007 eligible bands). The closest genuine files score ≤ 0.018. The holes + grid-drop rule was not built.

@@ -55,6 +55,10 @@ _Avoid_: Frame offset (that's where the **Grid** sits, not the **Grid** itself)
 **Grid Contrast**:
 How far the **Grid**'s offset stands out from its neighbouring offsets, as a robust z. It is measured separately for MP3 and for AAC. A file without that codec in its past stays near 0.
 
+**Lattice Hit**:
+The share of an MP3's measurable bands whose values sit both on the last encode's quantiser lattice and on a coarser lattice that an earlier MP3 encode left. Only an **Upscale** whose two encodes share the same **Grid** scores high. A genuine encode stays near 0, and so does an **Upscale** cut from an excerpt.
+_Avoid_: Double-compression score, requantisation score
+
 **Noise-Floor Step**:
 A flat drop in the long-term noise floor above the music, left by a lossy encoder's low-pass when the music itself ends lower.
 

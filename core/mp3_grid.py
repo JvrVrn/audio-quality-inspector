@@ -135,6 +135,26 @@ def _hybrid(sub: np.ndarray, starts: Optional[np.ndarray] = None,
     return y
 
 
+def granule_coefficients(x: np.ndarray, offset: int, granules: np.ndarray) -> np.ndarray:
+    """x (ch, n) float32 -> hybrid coefficients (ch, g, 576 lines in frequency order) of the
+    granules whose coefficients start at x[offset + 576 k], for k in `granules`. Each granule must
+    fit: offset + 576 k + _SUPPORT <= n. Only the subband frames those granules need are computed.
+
+    The frames are laid out with granule i at position 38 i + (its real start frame's parity), so
+    the inversion parity _subbands and _hybrid apply follows the real frame index."""
+    phase = offset % 32
+    real = offset // 32 + 18 * np.asarray(granules, dtype=np.int64)  # start frames of _subbands(x, phase)
+    frames = (real[:, None] + np.arange(36)[None, :]).ravel()
+    w = sliding_window_view(x[:, phase:], 512, axis=1)[:, ::32, ::-1]
+    sub = w[:, frames] @ _POLY  # (ch, g * 36, 32)
+    sub[:, frames % 2 == 1, 1::2] *= -1
+    pos = 38 * np.arange(len(real)) + real % 2
+    compact = np.zeros((x.shape[0], 38 * len(real) + 2, 32), dtype=sub.dtype)
+    compact[:, (pos[:, None] + np.arange(36)[None, :]).ravel()] = sub
+    y = _hybrid(compact, pos)  # (18, ch, g, 32)
+    return np.transpose(y, (1, 2, 3, 0)).reshape(y.shape[1], y.shape[2], GRANULE)
+
+
 _THRESHOLD: Optional[np.ndarray] = None
 
 

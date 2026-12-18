@@ -14,6 +14,7 @@ from core.models import (
 from core.decoder import StereoWindow, decode_audio
 from core.aac_grid import AacGridResult, aac_grid_contrast
 from core.mp3_grid import GridResult, grid_contrast
+from core.mp3_lattice import LatticeResult, lattice_scan
 
 logger = logging.getLogger(__name__)
 
@@ -726,6 +727,26 @@ def _aac_grid(stereo_windows: List[StereoWindow], sample_rate: int, mode: str) -
     )
 
 
+# Requantisation lattice (wayfinder ticket "Prototype the requantisation lattice test for Upscales"):
+# genuine LAME/FhG/iTunes encodes in both tuning corpora and corpus_final/ score hit 0.00-0.033
+# (0.082 at most with >= 100 eligible bands), synthetic MP3 -> MP3 Upscales have medians of
+# 0.18-0.55. Upscales cut from an excerpt have misaligned grids and look genuine, so a low hit
+# clears nothing.
+# Measured again at the built granule counts (ticket "Build the MP3 lattice rule into core/"): with
+# >= 100 eligible bands genuine files reach 0.042 (fast, 150 granules) and 0.038 (deep, 300).
+LATTICE_FAKE_HIT = 0.10
+LATTICE_MIN_ELIGIBLE = 100
+# Fast mode's budget allows 150 granules; deep mode spreads 300 over its 8 windows.
+LATTICE_GRANULES = {"fast": 150, "deep": 300}
+
+
+def _mp3_lattice(stereo_windows: List[StereoWindow], sample_rate: int, mode: str = "fast") -> Optional[LatticeResult]:
+    """The requantisation lattice over the decoder's stereo windows; None when not measurable."""
+    if not stereo_windows:
+        return None
+    return lattice_scan(stereo_windows, sample_rate, granules=LATTICE_GRANULES.get(mode, LATTICE_GRANULES["fast"]))
+
+
 def analyze_audio_cutoff(
     samples: np.ndarray,
     sample_rate: int,
@@ -769,8 +790,10 @@ def _evaluate_track(
     window_fractions: Optional[Tuple[float, ...]],
 ) -> AnalysisResult:
     try:
-        # Stereo windows feed the MP3- and AAC-grid scans, which only judge lossless containers.
-        stereo: Optional[List[StereoWindow]] = [] if track_info.is_lossless else None
+        # Stereo windows feed the MP3- and AAC-grid scans, which only judge lossless containers, and
+        # the requantisation lattice, which only judges MP3 containers.
+        is_mp3_container = not track_info.is_lossless and track_info.container == "MP3"
+        stereo: Optional[List[StereoWindow]] = [] if track_info.is_lossless or is_mp3_container else None
         samples, sample_rate, duration = decode_audio(
             track_info.file_path, mode=mode, stereo_out=stereo, window_fractions=window_fractions
         )
@@ -840,6 +863,7 @@ def _evaluate_track(
         confidence = 0.90
         grid: Optional[GridResult] = None
         aac: Optional[AacGridResult] = None
+        lattice: Optional[LatticeResult] = None
         band_limited_cliff = False
 
         if is_lossless:
@@ -1244,6 +1268,26 @@ def _evaluate_track(
                     explanation = f"Detected cutoff {cutoff_khz:.1f} kHz is appropriate for {int(nominal_kbps)} kbps."
                     confidence = 0.90
 
+            # An Upscale's last encode still holds the earlier, coarser encode's quantiser lattice
+            # whatever its cutoff. Too few bands or a low hit is no information: excerpts and
+            # resampled sources misalign the two grids.
+            if is_mp3_container and verdict_category != VerdictCategory.FAKE:
+                lattice = _mp3_lattice(stereo or [], sample_rate, mode)
+                if (
+                    lattice is not None
+                    and lattice.eligible >= LATTICE_MIN_ELIGIBLE
+                    and lattice.hit >= LATTICE_FAKE_HIT
+                ):
+                    verdict_category = VerdictCategory.FAKE
+                    verdict_text = "Upscaled MP3 (re-encoded from a coarser MP3)"
+                    explanation = (
+                        f"In {lattice.hit:.0%} of {lattice.eligible} measurable bands, the values of this MP3's own "
+                        f"encode also sit on a coarser quantiser lattice that an earlier MP3 encode left (genuine "
+                        f"encodes stay below 4 %). The audio was decoded from a lower-quality MP3 and encoded "
+                        f"again, whatever its cutoff ({cutoff_khz:.1f} kHz here)."
+                    )
+                    confidence = 0.92
+
         # Three windows can leave the veto's hole evidence on a knife edge; on the early-digital
         # library masters 3 more windows settle most of them the way a deep scan does. A FAKE
         # verdict is never re-opened (more windows must not clear a transcode).
@@ -1282,6 +1326,8 @@ def _evaluate_track(
             aac_grid_z=aac.z if aac is not None else None,
             aac_grid_offset=aac.offset if aac is not None else None,
             aac_grid_shape=aac.shape if aac is not None else None,
+            lattice_hit=lattice.hit if lattice is not None else None,
+            lattice_eligible=lattice.eligible if lattice is not None else None,
         )
 
     except Exception as e:

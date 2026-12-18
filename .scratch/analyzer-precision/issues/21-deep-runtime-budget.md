@@ -17,3 +17,5 @@ Candidate cuts, each needing the acceptance gate if chosen:
 - run the codec-edge Welch pass on fewer windows in deep mode.
 
 Measure on the laptop too, where the earlier budget figures were taken, before deciding.
+
+**After the lattice build (2026-12-18):** [Build the MP3 lattice rule into core/](19-build-mp3-lattice-rule.md) runs on MP3 containers only. On the 38 library MP3s the map's totals are +0.10 s fast and +9.4 % deep (median, paired, idle desktop). The lossless numbers above are unchanged.

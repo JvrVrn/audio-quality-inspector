@@ -1,7 +1,7 @@
 # Build the MP3 lattice rule into core/
 
 Type: task
-Status: open
+Status: closed
 Assignee: Javier Verón
 Blocked by: 20
 
@@ -35,3 +35,17 @@ Port the lattice test from `tests/proto_mp3_lattice.py` into `core/` (a new modu
 Done when the rule is in `core/` with tests, the gate passes, and the answer gives the before/after per corpus, the measured runtimes, and the fate of the 8 sfb21-cliff 128 → V0 files of [Catch sfb21-cliff 128 → V0 Upscales with grid depth](16-sfb21-vbr-upscales.md).
 
 **After the parity fix (2026-12-18):** `core/mp3_grid._hybrid` now makes the inversion parity relative to each granule's start frame, with `granule_parity=True` as the default. `tests/proto_mp3_lattice.hybrid_at` no longer applies its own flip, so port it as it stands. Don't re-add the `offset // 32` correction. The starts passed to `_hybrid` must be in frames of the same `_subbands` call, as they already are.
+
+## Resolution
+
+Resolved 2026-12-18 on the desktop. Gate, separation and runtime: [19-lattice-build-findings.md](../assets/19-lattice-build-findings.md). Per-file data: [19-lattice-build-corpora.csv](../assets/19-lattice-build-corpora.csv). Granule sweep: `tests/proto_lattice_granules.py` (throwaway).
+
+**Built.** The scan is `core/mp3_lattice.py` (`lattice_scan`), the prototype's statistic vectorised with exact pre-filters on each band's largest values. Its values match the prototype's. `mp3_grid.granule_coefficients` runs the filterbank only on the chosen granules and keeps each granule's real frame parity. It is wired into `evaluate_track` for MP3 containers whose verdict isn't already Fake: ≥ 100 eligible bands and hit ≥ 0.10 → Fake "Upscaled MP3 (re-encoded from a coarser MP3)". A low hit or too few bands changes nothing. Lossless containers aren't scanned. Recorded as `lattice_hit` / `lattice_eligible`, plus `run_corpus.py --features` columns. 16 tests: 8 on real LAME round trips, 8 on the verdict.
+
+- **Granules:** 150 in fast mode, 300 in deep. With ≥ 100 eligible bands, genuine files reach 0.042 (fast) and 0.038 (deep) across both tuning corpora, the rebuilt V1–V5 ladder and `corpus_final/`, so the floor and the limit stand. The only file flagged outside the fakes is the unverified Isaak CBR 256 source, already Fake.
+- **Grid offset:** every tuning MP3 sits at offset 1 in the decoder's window positions (the prototype's 48 plus the 529-sample delay). The scan tries offset 1 and keeps it when ≥ 2 granules fit (none fit at a wrong offset); otherwise a 0.1 s Grid Contrast search finds it. A full search would have cost more than the scan.
+- **Gate:** `corpus/` 250 → 250 in both modes, no verdict change. `corpus_holdout/` 862 → **897** (fast, +35) and 862 → **898** (deep, +36), no ok file lost, no other verdict change. The ticket expected +34. The extra catches are a fast/deep R. Johnson 128 → V0 split and the Skrillex 320/256 chains.
+- **Runtime** (38 library MP3s, paired, idle machine): fast +0.098 s median (max +0.19), deep +0.37 s (+9.2 %). Earlier map rules cost MP3 containers nothing, so the map's totals for MP3 files are +0.10 s fast and +9.4 % deep, inside both budgets. The lossless totals in [Bring deep mode back within the runtime budget](21-deep-runtime-budget.md) are unchanged.
+- **The 8 sfb21-cliff 128 → V0 files** of [Catch sfb21-cliff 128 → V0 Upscales with grid depth](16-sfb21-vbr-upscales.md) are all Fake now, in both modes (hits 0.34–0.90 on 1,007–6,038 eligible bands). The closest genuine files score ≤ 0.018: Torrent V1 0.018, Vangelis V2 0.011, Palestrina V2 0.013, and Django V1 has no data. That ticket closes as superseded.
+- **Known misses that stay:** historic Django and R. Johnson Upscales (no eligible bands), and library-source Upscales (misaligned grids, hits 0.017–0.020).
+- **Environment:** this machine's corpora were the 2026-12-08 copies. They were restored from the backup with the map's procedure and the ladder was rebuilt; `corpus_sealed/` was not touched.

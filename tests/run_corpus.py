@@ -4,7 +4,8 @@ Writes <root>/results.csv and results.md, and prints a summary.
 Usage: .venv\\Scripts\\python.exe tests\\run_corpus.py [--root DIR] [--fast-only] [--workers N] [--features]
   --root DIR   corpus folder (default tests/test_samples/corpus, the regression baseline)
   --features   also record the rule features for every file and mode (hole stats, hf/ref ratio,
-               noise-floor step, p50 cliff, rule1/rule2, codec edge, MP3 and AAC grids), whether or not
+               noise-floor step, p50 cliff, rule1/rule2, codec edge, MP3 and AAC grids, and the MP3 lattice
+               on .mp3 files), whether or not
                the verdict used them. Both grids are measured on every container, lossy included.
                Costs a second decode and ~0.5 s per file.
 """
@@ -43,6 +44,7 @@ def features(path: Path, mode: str) -> dict:
     edge = analyzer._codec_edge(samples, sr)
     grid = analyzer._mp3_grid(stereo, sr)
     aac = analyzer._aac_grid(stereo, sr, mode)
+    lat = analyzer._mp3_lattice(stereo, sr, mode) if path.suffix.lower() == ".mp3" else None
     return dict(
         hf_holes=round(h.hf_holes_pct, 2), ref_holes=round(h.ref_holes_pct, 2), ratio=round(h.ratio, 2),
         coverage=round(h.hf_coverage, 2), hf_cells=h.hf_cells, ref_cells=h.ref_cells, measurable=h.measurable,
@@ -57,6 +59,8 @@ def features(path: Path, mode: str) -> dict:
         grid_drop=round(grid.drop, 4) if grid else None, grid_windows=grid.windows if grid else None,
         aac_z=round(aac.z, 2) if aac else None, aac_offset=aac.offset if aac else None,
         aac_shape=aac.shape if aac else None, aac_drop=round(aac.drop, 4) if aac else None,
+        lattice_hit=round(lat.hit, 4) if lat else None, lattice_eligible=lat.eligible if lat else None,
+        lattice_granules=lat.granules if lat else None,
     )
 
 
@@ -65,7 +69,8 @@ FEATURE_KEYS = ["hf_holes", "ref_holes", "ratio", "coverage", "hf_cells", "ref_c
                 "bw_p50_khz", "slope_p50", "rule1", "rule2", "floor_step_khz", "floor_step_db",
                 "edge_khz", "edge_drop_db", "edge_blocks", "edge_iqr_hz",
                 "grid_z", "grid_offset", "grid_drop", "grid_windows",
-                "aac_z", "aac_offset", "aac_shape", "aac_drop"]
+                "aac_z", "aac_offset", "aac_shape", "aac_drop",
+                "lattice_hit", "lattice_eligible", "lattice_granules"]
 
 
 def analyze(job: tuple[Path, str, str, bool]):

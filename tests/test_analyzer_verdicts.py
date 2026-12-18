@@ -24,6 +24,7 @@ from core import analyzer  # noqa: E402
 from core.analyzer import CodecEdge, HoleStats, apply_album_consistency, evaluate_track  # noqa: E402
 from core.aac_grid import AacGridResult  # noqa: E402
 from core.mp3_grid import GridResult  # noqa: E402
+from core.mp3_lattice import LatticeResult  # noqa: E402
 from core.models import TrackInfo, VerdictCategory  # noqa: E402
 
 SR = 44100
@@ -59,13 +60,15 @@ class _VerdictBase(unittest.TestCase):
             nominal_bitrate_kbps=kbps, is_lossless=lossless, bitrate_mode=mode,
         )
 
-    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None, grid=None, aac=None):
+    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None, grid=None, aac=None,
+             lattice=None):
         with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
              patch.object(analyzer, "_hf_hole_stats", return_value=holes), \
              patch.object(analyzer, "_noise_floor_step", return_value=floor_step), \
              patch.object(analyzer, "_codec_edge", return_value=codec_edge), \
              patch.object(analyzer, "_mp3_grid", return_value=grid), \
-             patch.object(analyzer, "_aac_grid", return_value=aac) as self.aac_scan:
+             patch.object(analyzer, "_aac_grid", return_value=aac) as self.aac_scan, \
+             patch.object(analyzer, "_mp3_lattice", return_value=lattice) as self.lattice_scan:
             return evaluate_track(track)
 
 
@@ -519,6 +522,63 @@ class AacGridVerdictTests(_VerdictBase):
         self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS, weak.verdict_text)
 
 
+class Mp3LatticeVerdictTests(_VerdictBase):
+    """The requantisation lattice on MP3 containers: wayfinder ticket "Build the MP3 lattice rule
+    into core/", decided in "Prototype the requantisation lattice test for Upscales" (>= 100
+    eligible bands and hit >= 0.10 -> Fake; a low hit or too few bands never clears)."""
+
+    V0_LOOKS_GENUINE = _details(19450, 70.0, True)  # V2 -> V0 Upscale at 18-19.5 kHz, ~240 kbps
+
+    def test_v2_to_v0_upscale_is_fake(self):
+        r = self._run(self._track(False, 241, "VBR"), self.V0_LOOKS_GENUINE,
+                      lattice=LatticeResult(hit=0.55, eligible=2300, granules=280, offset=1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("Upscaled MP3", r.verdict_text)
+        self.assertEqual((r.lattice_hit, r.lattice_eligible), (0.55, 2300))
+
+    def test_limits_are_inclusive(self):
+        r = self._run(self._track(False, 241, "VBR"), self.V0_LOOKS_GENUINE,
+                      lattice=LatticeResult(hit=0.10, eligible=100, granules=40, offset=1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_genuine_encode_stays_genuine(self):
+        # Ferrier V4, the highest genuine hit with >= 100 eligible bands
+        for lat in (LatticeResult(0.082, 146, 120, 1), LatticeResult(0.02, 4000, 280, 1), None):
+            r = self._run(self._track(False, 241, "VBR"), self.V0_LOOKS_GENUINE, lattice=lat)
+            self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, lat)
+
+    def test_too_few_eligible_bands_change_nothing(self):
+        # Torrent 10 s CBR 320: 25 eligible bands
+        r = self._run(self._track(False, 320, "CBR"), _details(20040, 82.0, True),
+                      lattice=LatticeResult(0.6, 99, 30, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, r.verdict_text)
+
+    def test_low_hit_never_clears_a_suspicious_verdict(self):
+        # Django V2: a VBR cliff below 12 kHz
+        r = self._run(self._track(False, 138.8, "VBR"), _details(10440, 30.0, True),
+                      lattice=LatticeResult(0.01, 3000, 280, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_an_existing_fake_keeps_its_text_and_skips_the_scan(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(16030, 78.0, True),
+                      lattice=LatticeResult(0.4, 3000, 280, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertEqual(r.verdict_text, "Upscaled MP3 (Fake 320k from ~128k)")
+        self.lattice_scan.assert_not_called()
+
+    def test_only_mp3_containers_are_scanned(self):
+        for track, details in ((self._track(True), _details(22050, 5.7, False, dither=True)),
+                               (self._track(False, 256, container="M4A/AAC"), _details(19500, 70.0, True))):
+            r = self._run(track, details, lattice=LatticeResult(0.6, 3000, 280, 1))
+            self.assertNotEqual(r.verdict_category, VerdictCategory.FAKE, track.container)
+            self.assertIsNone(r.lattice_hit)
+            self.lattice_scan.assert_not_called()
+
+    def test_mp3_container_decode_keeps_the_stereo_windows(self):
+        self._run(self._track(False, 241, "VBR"), self.V0_LOOKS_GENUINE)
+        self.assertIsInstance(self.decode.call_args.kwargs.get("stereo_out"), list)
+
+
 class FastEscalationTests(_VerdictBase):
     """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
     on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""
@@ -681,12 +741,16 @@ def _stereo_music(rng, seconds, gain=1.0):
     return np.stack([_music_like_noise(rng, seconds), _music_like_noise(rng, seconds)]) * gain
 
 
-def _encode(x, path, codec, bitrate, sr=SR):
+def _encode(x, path, codec, bitrate, sr=SR, vbr_q=None):
+    """bitrate in bit/s for CBR, or vbr_q (0..9) for LAME VBR -V n."""
     import av
     size = {"libmp3lame": 1152, "aac": 1024}.get(codec, 4096)
     with av.open(str(path), "w") as c:
         st = c.add_stream(codec, rate=sr, layout="stereo")
-        if bitrate:
+        if vbr_q is not None:
+            st.codec_context.qscale = True
+            st.codec_context.options = {"global_quality": str(vbr_q * 118)}  # FF_QP2LAMBDA
+        elif bitrate:
             st.codec_context.bit_rate = bitrate
         for i in range(0, x.shape[1] - size + 1, size):
             fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(x[:, i:i + size], dtype=np.float32),
@@ -930,6 +994,118 @@ class AacGridFeatureTests(unittest.TestCase):
             self.assertEqual(g.offset, (base.offset + shift) % 1024, (shift, g, base))
             self.assertGreaterEqual(g.z, 6.0, g)
 
+
+
+def _decode_float(path):
+    import av
+    with av.open(str(path)) as c:
+        rs = av.AudioResampler(format="fltp", layout="stereo", rate=SR)
+        return np.concatenate([r.to_ndarray() for f in c.decode(audio=0) for r in rs.resample(f)], axis=1)
+
+
+def _lame(x, path, rate):
+    """rate: a CBR bitrate in kbps (int) or a LAME VBR preset ("V0".."V9")."""
+    if isinstance(rate, str):
+        _encode(x, path, "libmp3lame", None, vbr_q=int(rate[1:]))
+    else:
+        _encode(x, path, "libmp3lame", rate * 1000)
+
+
+def _mp3_upscale(x, d, first, second):
+    """x -> LAME `first` -> float decode -> LAME `second`, the way an Upscale is made."""
+    a = Path(d) / "first.mp3"
+    _lame(x, a, first)
+    out = Path(d) / "up.mp3"
+    _lame(_decode_float(a), out, second)
+    return out
+
+
+def _lattice_of(path, mode="fast"):
+    from core.decoder import decode_audio
+    from core.mp3_lattice import lattice_scan
+    stereo = []
+    _, sr, _ = decode_audio(path, mode=mode, stereo_out=stereo)
+    return lattice_scan(stereo, sr)
+
+
+class Mp3LatticeFeatureTests(unittest.TestCase):
+    """The requantisation lattice on real LAME round trips (wayfinder ticket "Build the MP3 lattice
+    rule into core/"): an Upscale's last-encode values also sit on the earlier encode's coarser
+    lattice."""
+
+    def test_v2_to_v0_upscale_sits_on_an_earlier_lattice(self):
+        rng = np.random.default_rng(41)
+        with tempfile.TemporaryDirectory() as d:
+            r = _lattice_of(_mp3_upscale(_stereo_music(rng, 20, gain=0.3), d, "V2", "V0"))
+        self.assertIsNotNone(r)
+        self.assertGreaterEqual(r.eligible, 100, r)
+        self.assertGreaterEqual(r.hit, 0.10, r)
+
+    def test_128_to_v0_upscale_sits_on_an_earlier_lattice(self):
+        rng = np.random.default_rng(44)
+        with tempfile.TemporaryDirectory() as d:
+            r = _lattice_of(_mp3_upscale(_stereo_music(rng, 20, gain=0.3), d, 128, "V0"))
+        self.assertGreaterEqual(r.eligible, 100, r)
+        self.assertGreaterEqual(r.hit, 0.10, r)
+
+    def test_upscale_cut_from_an_excerpt_is_a_known_miss(self):
+        # the second encode's grid doesn't line up with the first's, so the earlier lattice is
+        # invisible on the container's grid (the corpus's library-source Upscales)
+        rng = np.random.default_rng(45)
+        with tempfile.TemporaryDirectory() as d:
+            a = Path(d) / "first.mp3"
+            _lame(_stereo_music(rng, 20, gain=0.3), a, "V2")
+            out = Path(d) / "up.mp3"
+            _lame(_decode_float(a)[:, 1000:], out, "V0")
+            r = _lattice_of(out)
+        self.assertGreaterEqual(r.eligible, 100, r)
+        self.assertLess(r.hit, 0.10, r)
+
+    def test_digital_silence_has_no_eligible_bands(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.mp3"
+            _lame(np.zeros((2, SR * 5)), p, 320)
+            r = _lattice_of(p)
+        self.assertTrue(r is None or r.eligible == 0, r)
+
+    def test_short_genuine_excerpt_is_not_flagged(self):
+        rng = np.random.default_rng(46)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.mp3"
+            _lame(_stereo_music(rng, 1, gain=0.3)[:, :SR // 2], p, "V0")
+            r = _lattice_of(p)
+        self.assertTrue(r is None or r.eligible < 100 or r.hit < 0.10, r)
+
+    def test_unsupported_sample_rate_is_not_scanned(self):
+        from core.decoder import StereoWindow
+        from core.mp3_lattice import lattice_scan
+        x = np.zeros((2, 22050 * 2), dtype=np.float32)
+        self.assertIsNone(lattice_scan([StereoWindow(0, x)], 22050))
+
+    def test_lattice_is_recovered_at_any_granule_phase(self):
+        # untagged library MP3s and excerpts put the container's grid at other phases, including
+        # granule starts on even subband frames (see "Fix the odd-subband parity")
+        from core.decoder import StereoWindow
+        from core.mp3_lattice import lattice_scan
+        rng = np.random.default_rng(43)
+        with tempfile.TemporaryDirectory() as d:
+            y = _decode_float(_mp3_upscale(_stereo_music(rng, 12, gain=0.3), d, "V2", "V0"))
+        for shift in (0, 16, 32, 100, 529):
+            ys = np.concatenate([np.zeros((2, shift)), y], axis=1).astype(np.float32)
+            r = lattice_scan([StereoWindow(0, ys)], SR)
+            self.assertEqual(r.offset, (48 + shift) % 576, (shift, r))
+            self.assertGreaterEqual(r.hit, 0.10, (shift, r))
+
+    def test_genuine_lame_encodes_sit_on_one_lattice_only(self):
+        rng = np.random.default_rng(42)
+        x = _stereo_music(rng, 20, gain=0.3)
+        for rate in (320, "V2"):
+            with tempfile.TemporaryDirectory() as d:
+                p = Path(d) / "x.mp3"
+                _lame(x, p, rate)
+                r = _lattice_of(p)
+            self.assertGreaterEqual(r.eligible, 100, (rate, r))
+            self.assertLess(r.hit, 0.05, (rate, r))
 
 
 class EscalatedDecodeTests(unittest.TestCase):
