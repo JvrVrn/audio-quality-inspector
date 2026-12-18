@@ -2,7 +2,7 @@
 
 Type: task
 Status: open
-Blocked by: 12
+Blocked by: 12, 19
 
 ## Question
 
@@ -16,3 +16,5 @@ Blocked by: 12
 Done when the rule is in `core/analyzer.py` with verdict tests, the acceptance gate passes, and the answer gives the before/after for the 128 → V0 chain and the closest genuine files (Torrent V1, Django V1, Palestrina and Vangelis V2).
 
 **After the grid build (2026-12-17):** `results.csv` in both corpora now carries `fast_grid_drop` / `deep_grid_drop` for MP3 containers, from the built scan (0.25 s stretches, confirm-only windows). Drop is relative to the median over the ±48 confirmed offsets instead of all 576. The 0.33 limit must be re-picked on these values. The MP3 scan isn't wired for MP3 containers in `evaluate_track` yet: call `analyzer._mp3_grid` with a `stereo_out` decode only when the other conditions hold.
+
+**After the lattice prototype (2026-12-18):** [Prototype the requantisation lattice test for Upscales](14-mp3-lattice-upscales.md) scores all 8 files above its decided Fake limit of 0.10: Garbarek 0.48, Vangelis 0.88, Palestrina 0.39, Amarok 0.45, Torrent 0.36, Einaudi 0.46, Winston 0.87 and Stolzman 0.52. The closest genuine files (Torrent V1, Django V1, Palestrina and Vangelis V2) score ≤ 0.031. This ticket now waits for [Build the MP3 lattice rule into core/](19-build-mp3-lattice-rule.md). If the built lattice rule catches all 8, close this ticket as superseded instead of building the holes + grid-drop rule.
