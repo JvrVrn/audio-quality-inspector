@@ -41,3 +41,5 @@ Resolved 2026-12-18 by grilling with the human, then built in `core/` in this ti
 - **Gate:** `corpus/` 250/250 and the holdout 839/910 in both modes, with **no file changed** in category, text or score. `test_analyzer_verdicts.py` passes 81/81 and `test_full_suite.py` 27/27.
 - **Library scan:** the only other in-range Fakes are five MP3 transcodes with holes of 3.3–5.1 %, which stay Fake.
 - **Runtime:** the ~0.3 s hole measurement now also runs on tracks with a brickwall at 19.6–19.8 kHz; nothing else changes.
+
+**After the AAC-grid build (2026-12-18):** an AAC grid of z ≥ 4 now turns such a cliff back to Fake as well; no tuning-corpus file was affected. See [Build the AAC-grid rule into core/](18-build-aac-grid-rule.md).

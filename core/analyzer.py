@@ -12,6 +12,7 @@ from core.models import (
     VerdictCategory
 )
 from core.decoder import StereoWindow, decode_audio
+from core.aac_grid import AacGridResult, aac_grid_contrast
 from core.mp3_grid import GridResult, grid_contrast
 
 logger = logging.getLogger(__name__)
@@ -709,6 +710,22 @@ def _mp3_grid(stereo_windows: List[StereoWindow], sample_rate: int) -> Optional[
     return grid_contrast(stereo_windows, sample_rate)
 
 
+# AAC Grid Contrast (wayfinder ticket "Prototype the AAC-grid variant"): the MP3 grid's thresholds.
+# Genuine lossless files reach z 1.77 (short excerpts 1.97), MP3/Opus transcodes 2.51, while FFmpeg
+# AAC -> lossless scores 22.6+ and library AAC 32-76 (quiet live iTunes material can sit near 3).
+# Deep mode searches only the loudest windows, then confirms on all of them.
+AAC_DEEP_SEARCH_WINDOWS = 3
+
+
+def _aac_grid(stereo_windows: List[StereoWindow], sample_rate: int, mode: str) -> Optional[AacGridResult]:
+    """The AAC Grid Contrast over the decoder's stereo windows; None when inconclusive."""
+    if not stereo_windows:
+        return None
+    return aac_grid_contrast(
+        stereo_windows, sample_rate, search_windows=AAC_DEEP_SEARCH_WINDOWS if mode == "deep" else None
+    )
+
+
 def analyze_audio_cutoff(
     samples: np.ndarray,
     sample_rate: int,
@@ -752,7 +769,7 @@ def _evaluate_track(
     window_fractions: Optional[Tuple[float, ...]],
 ) -> AnalysisResult:
     try:
-        # Stereo windows feed the MP3-grid scan, which only judges lossless containers.
+        # Stereo windows feed the MP3- and AAC-grid scans, which only judge lossless containers.
         stereo: Optional[List[StereoWindow]] = [] if track_info.is_lossless else None
         samples, sample_rate, duration = decode_audio(
             track_info.file_path, mode=mode, stereo_out=stereo, window_fractions=window_fractions
@@ -822,6 +839,7 @@ def _evaluate_track(
         explanation = ""
         confidence = 0.90
         grid: Optional[GridResult] = None
+        aac: Optional[AacGridResult] = None
         band_limited_cliff = False
 
         if is_lossless:
@@ -863,7 +881,7 @@ def _evaluate_track(
                 ):
                     # Below the veto edge a hole-free gentle cliff is either a band-limited master or a
                     # quiet LAME 256 (48 kHz) / 320 transcode; no tuning corpus holds such a master, so
-                    # this is never Genuine. A faint MP3 grid turns it back to Fake (after the grid check).
+                    # this is never Genuine. A faint MP3 or AAC grid turns it back to Fake (after the grid checks).
                     band_limited_cliff = True
                     h = holes()
                     verdict_category = VerdictCategory.SUSPICIOUS
@@ -872,7 +890,7 @@ def _evaluate_track(
                         f"Gentle low-pass at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), where LAME's 256k "
                         f"(48 kHz) and some 320k lowpasses land too, but the 16-19.5 kHz band has none of the holes an "
                         f"MP3 leaves ({h.hf_holes_pct:.1f}% of cells vs {h.ref_holes_pct:.1f}% at 12-16 kHz) and no MP3 "
-                        f"frame grid. Consistent with a mastering low-pass; could be either."
+                        f"or AAC frame grid. Consistent with a mastering low-pass; could be either."
                     )
                     confidence = 0.6
                 elif cutoff_hz <= 19800:
@@ -1061,6 +1079,47 @@ def _evaluate_track(
                 )
                 confidence = 0.6
 
+            # The same test on the AAC filterbank. A strong MP3 grid already names the source, so the
+            # scan is skipped then; otherwise the AAC grid follows the MP3 grid's rules.
+            if grid is None or grid.z < GRID_FAKE_Z:
+                aac = _aac_grid(stereo or [], sample_rate, mode)
+            if aac is not None:
+                aac_where = (
+                    f"frame offset {aac.offset} ({'KBD' if aac.shape == 'kbd' else 'sine'} window, z {aac.z:.1f})"
+                )
+            if aac is not None and aac.z >= GRID_FAKE_Z and verdict_category != VerdictCategory.FAKE:
+                verdict_category = VerdictCategory.FAKE
+                verdict_text = f"Fake {lossless_label} (Transcoded from AAC)"
+                explanation = (
+                    f"The audio carries an AAC encoder's frame grid: re-analysed with the AAC MDCT at {aac_where}, "
+                    f"{aac.drop:.0%} fewer coefficients rise above the 16-bit noise floor than at the neighbouring "
+                    f"offsets. Genuine lossless audio has no such grid (z below 2), whatever its cutoff "
+                    f"({cutoff_khz:.1f} kHz here)."
+                )
+                confidence = 0.95
+            elif (
+                aac is not None and aac.z >= GRID_SUSPICIOUS_Z
+                and band_limited_cliff and verdict_category == VerdictCategory.SUSPICIOUS
+            ):
+                # A lossy-range cliff and a faint AAC grid point the same way: a quiet AAC transcode.
+                verdict_category = VerdictCategory.FAKE
+                verdict_text = f"Fake {lossless_label} (Transcoded from AAC)"
+                explanation = (
+                    f"Gentle brickwall at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), where lossy encoders "
+                    f"put their lowpass, and a faint AAC frame grid at {aac_where}; genuine lossless stays below 2. "
+                    f"Together they point to a quiet AAC transcode."
+                )
+                confidence = 0.85
+            elif aac is not None and aac.z >= GRID_SUSPICIOUS_Z and verdict_category == VerdictCategory.GENUINE:
+                verdict_category = VerdictCategory.SUSPICIOUS
+                verdict_text = f"Suspicious {lossless_label} (Faint AAC Grid)"
+                explanation = (
+                    f"A faint AAC frame grid at {aac_where}; genuine lossless stays below 2, most AAC transcodes "
+                    f"score above 20. Quiet material decoded from an AAC file can look like this. "
+                    f"Spectrum: {explanation}"
+                )
+                confidence = 0.6
+
         else:
             # Container is Lossy (MP3, AAC, OGG, Opus)
             # LAME VBR zeroes sfb21 on quiet material even at V0, giving a 16.0 kHz cliff that a
@@ -1220,6 +1279,9 @@ def _evaluate_track(
             cliff_slope_db_per_khz=max_slope,
             mp3_grid_z=grid.z if grid is not None else None,
             mp3_grid_offset=grid.offset if grid is not None else None,
+            aac_grid_z=aac.z if aac is not None else None,
+            aac_grid_offset=aac.offset if aac is not None else None,
+            aac_grid_shape=aac.shape if aac is not None else None,
         )
 
     except Exception as e:
@@ -1268,8 +1330,9 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
                     and t.detected_cutoff_hz > 0  # silent/inconclusive tracks have nothing to confirm
                     and not t.has_brickwall
                     and t.cliff_slope_db_per_khz < 20.0
-                    # a faint MP3 grid is evidence about this track, which companions can't outvote
+                    # a faint MP3 or AAC grid is evidence about this track, which companions can't outvote
                     and (t.mp3_grid_z is None or t.mp3_grid_z < GRID_SUSPICIOUS_Z)
+                    and (t.aac_grid_z is None or t.aac_grid_z < GRID_SUSPICIOUS_Z)
                 ):
                     t.verdict_category = VerdictCategory.GENUINE
                     t.verdict_text = "Genuine Lossless (Acoustic / Warm Master)"

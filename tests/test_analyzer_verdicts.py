@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 
 from core import analyzer  # noqa: E402
 from core.analyzer import CodecEdge, HoleStats, apply_album_consistency, evaluate_track  # noqa: E402
+from core.aac_grid import AacGridResult  # noqa: E402
 from core.mp3_grid import GridResult  # noqa: E402
 from core.models import TrackInfo, VerdictCategory  # noqa: E402
 
@@ -58,12 +59,13 @@ class _VerdictBase(unittest.TestCase):
             nominal_bitrate_kbps=kbps, is_lossless=lossless, bitrate_mode=mode,
         )
 
-    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None, grid=None):
+    def _run(self, track, details, holes=SMOOTH, floor_step=None, codec_edge=None, grid=None, aac=None):
         with patch.object(analyzer, "_analyze_spectrum_details", return_value=details), \
              patch.object(analyzer, "_hf_hole_stats", return_value=holes), \
              patch.object(analyzer, "_noise_floor_step", return_value=floor_step), \
              patch.object(analyzer, "_codec_edge", return_value=codec_edge), \
-             patch.object(analyzer, "_mp3_grid", return_value=grid):
+             patch.object(analyzer, "_mp3_grid", return_value=grid), \
+             patch.object(analyzer, "_aac_grid", return_value=aac) as self.aac_scan:
             return evaluate_track(track)
 
 
@@ -427,6 +429,96 @@ class BandLimitedCliffTests(_VerdictBase):
         self.assertEqual(cliff.verdict_category, VerdictCategory.SUSPICIOUS, cliff.verdict_text)
 
 
+class AacGridVerdictTests(_VerdictBase):
+    """The AAC Grid Contrast on lossless containers: wayfinder ticket "Build the AAC-grid rule into
+    core/", decided in "Prototype the AAC-grid variant" (the MP3 grid's thresholds: z >= 6 Fake,
+    4-6 Suspicious, a missing grid never clears anything)."""
+
+    FULL_BAND = _details(22050, 5.7, False, dither=True)
+
+    def test_grid_on_a_full_band_file_is_fake(self):
+        # FFmpeg AAC 256 -> FLAC: full band, no holes, but the AAC grid stands out at z 22+
+        r = self._run(self._track(True), self.FULL_BAND, aac=AacGridResult(z=31.0, offset=17, shape="kbd", drop=0.2, windows=3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("Transcoded from AAC", r.verdict_text)
+        self.assertEqual((r.aac_grid_z, r.aac_grid_offset, r.aac_grid_shape), (31.0, 17, "kbd"))
+
+    def test_weak_grid_turns_genuine_into_suspicious(self):
+        r = self._run(self._track(True), self.FULL_BAND, aac=AacGridResult(4.6, 900, "sine", 0.02, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+        self.assertIn("AAC", r.verdict_text)
+
+    def test_genuine_with_no_grid_stays_genuine(self):
+        for aac in (AacGridResult(1.9, 211, "sine", 0.01, 3), None):
+            r = self._run(self._track(True), self.FULL_BAND, aac=aac)
+            self.assertEqual(r.verdict_category, VerdictCategory.GENUINE, aac)
+
+    def test_grid_upgrades_a_suspicious_verdict_to_fake(self):
+        r = self._run(self._track(True), _details(20500, 37.0, True),
+                      holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000), aac=AacGridResult(22.6, 5, "kbd", 0.1, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_missing_grid_never_clears_a_suspicious_verdict(self):
+        for aac in (AacGridResult(0.4, 3, "kbd", 0.0, 3), None):
+            r = self._run(self._track(True), _details(20500, 37.0, True),
+                          holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000), aac=aac)
+            self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, aac)
+
+    def test_an_existing_fake_keeps_its_text(self):
+        r = self._run(self._track(True), _details(16000, 90.0, True), aac=AacGridResult(40.0, 0, "sine", 0.3, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertNotIn("AAC", r.verdict_text)
+        self.assertEqual(r.aac_grid_z, 40.0)
+
+    def test_strong_mp3_grid_skips_the_scan(self):
+        r = self._run(self._track(True), self.FULL_BAND, grid=GridResult(65.0, 48, 0.31, 3),
+                      aac=AacGridResult(30.0, 0, "kbd", 0.2, 3))
+        self.assertIn("Transcoded from MP3", r.verdict_text)
+        self.aac_scan.assert_not_called()
+        self.assertIsNone(r.aac_grid_z)
+
+    def test_weak_mp3_grid_and_strong_aac_grid_is_fake(self):
+        r = self._run(self._track(True), self.FULL_BAND, grid=GridResult(4.5, 48, 0.05, 3),
+                      aac=AacGridResult(25.0, 0, "kbd", 0.2, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("Transcoded from AAC", r.verdict_text)
+
+    def test_faint_grid_keeps_a_band_limited_cliff_fake(self):
+        # an AAC transcode with a 19.6-19.8 kHz hole-free cliff is held only by its hole bounds otherwise
+        r = self._run(self._track(True), _details(19700, 38.0, True), holes=BandLimitedCliffTests.VICTORIA,
+                      grid=GridResult(0.4, 211, 0.0, 3), aac=AacGridResult(4.4, 300, "sine", 0.03, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+        self.assertIn("AAC", r.verdict_text)
+
+    def test_lossy_containers_are_not_scanned(self):
+        r = self._run(self._track(False, 256, "CBR", container="M4A"), _details(20040, 82.0, True),
+                      aac=AacGridResult(60.0, 0, "sine", 0.3, 3))
+        self.aac_scan.assert_not_called()
+        self.assertIsNone(r.aac_grid_z)
+
+    def test_deep_mode_searches_three_windows(self):
+        with patch.object(analyzer, "_analyze_spectrum_details", return_value=self.FULL_BAND), \
+             patch.object(analyzer, "_hf_hole_stats", return_value=SMOOTH), \
+             patch.object(analyzer, "_noise_floor_step", return_value=None), \
+             patch.object(analyzer, "_codec_edge", return_value=None), \
+             patch.object(analyzer, "_mp3_grid", return_value=None), \
+             patch.object(analyzer, "aac_grid_contrast", return_value=None) as scan:
+            self.decode.side_effect = lambda *a, stereo_out=None, **k: (
+                (stereo_out.append(object()) if stereo_out is not None else None),
+                self.decode.return_value)[1]
+            evaluate_track(self._track(True), mode="deep")
+            evaluate_track(self._track(True), mode="fast")
+        self.assertEqual(scan.call_args_list[0].kwargs.get("search_windows"), 3)
+        self.assertIsNone(scan.call_args_list[1].kwargs.get("search_windows"))
+
+    def test_album_consistency_does_not_clear_a_weak_grid(self):
+        weak = self._run(self._track(True), self.FULL_BAND, aac=AacGridResult(5.1, 48, "kbd", 0.05, 3))
+        self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS)
+        genuine = [self._run(self._track(True), self.FULL_BAND) for _ in range(4)]
+        apply_album_consistency(genuine + [weak])
+        self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS, weak.verdict_text)
+
+
 class FastEscalationTests(_VerdictBase):
     """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
     on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""
@@ -442,7 +534,8 @@ class FastEscalationTests(_VerdictBase):
              patch.object(analyzer, "_hf_hole_stats", side_effect=list(holes)), \
              patch.object(analyzer, "_noise_floor_step", return_value=None), \
              patch.object(analyzer, "_codec_edge", return_value=None), \
-             patch.object(analyzer, "_mp3_grid", return_value=grid):
+             patch.object(analyzer, "_mp3_grid", return_value=grid), \
+             patch.object(analyzer, "_aac_grid", return_value=None):
             return evaluate_track(track, mode=mode)
 
     def test_straddling_hole_bound_is_decided_on_six_windows(self):
@@ -717,6 +810,125 @@ class Mp3GridFeatureTests(unittest.TestCase):
             self.assertEqual(g.offset, (48 + shift) % 576, (shift, g))
             zs[shift] = g.z
         self.assertGreaterEqual(min(zs.values()), 0.8 * max(zs.values()), zs)
+
+
+def _aac_of(path, mode="fast"):
+    from core.aac_grid import aac_grid_contrast
+    from core.decoder import decode_audio
+    stereo = []
+    _, sr, _ = decode_audio(path, mode=mode, stereo_out=stereo)
+    return aac_grid_contrast(stereo, sr, search_windows=3 if mode == "deep" else None)
+
+
+def _opus_to_flac(x, d):
+    """x (2, n), treated as 48 kHz -> libopus 160k -> decoded at 44.1 kHz -> 16-bit FLAC."""
+    import av
+    p = Path(d) / "x.opus"
+    with av.open(str(p), "w") as c:
+        st = c.add_stream("libopus", rate=48000, layout="stereo")
+        st.codec_context.bit_rate = 160000
+        for i in range(0, x.shape[1] - 959, 960):
+            fr = av.AudioFrame.from_ndarray(np.ascontiguousarray(x[:, i:i + 960], dtype=np.float32),
+                                            format="fltp", layout="stereo")
+            fr.sample_rate = 48000
+            for pkt in st.encode(fr):
+                c.mux(pkt)
+        for pkt in st.encode(None):
+            c.mux(pkt)
+    with av.open(str(p)) as c:
+        rs = av.AudioResampler(format="fltp", layout="stereo", rate=SR)
+        y = np.concatenate([r.to_ndarray() for f in c.decode(audio=0) for r in rs.resample(f)], axis=1)
+    out = Path(d) / "x.flac"
+    _write_flac(y, out)
+    return out
+
+
+class AacGridFeatureTests(unittest.TestCase):
+    """The AAC Grid Contrast on real codec round trips (FFmpeg's AAC, LAME and libopus)."""
+
+    def test_aac_256_to_flac_shows_the_grid(self):
+        rng = np.random.default_rng(31)
+        with tempfile.TemporaryDirectory() as d:
+            path = _lossy_to_flac(_stereo_music(rng, 20, gain=0.5), d, "aac", 256000)
+            fast, deep = _aac_of(path), _aac_of(path, "deep")
+        for g in (fast, deep):
+            self.assertIsNotNone(g)
+            self.assertGreaterEqual(g.z, 6.0, g)
+        self.assertEqual(fast.shape, "kbd", fast)  # FFmpeg's encoder uses the KBD window
+
+    def test_long_aac_track_combines_the_fast_mode_windows(self):
+        rng = np.random.default_rng(32)
+        with tempfile.TemporaryDirectory() as d:
+            g = _aac_of(_lossy_to_flac(_stereo_music(rng, 70, gain=0.3), d, "aac", 256000))
+        self.assertEqual(g.windows, 3, g)
+        self.assertGreaterEqual(g.z, 6.0, g)
+
+    def test_genuine_full_band_file_has_no_grid(self):
+        rng = np.random.default_rng(33)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.flac"
+            _write_flac(_stereo_music(rng, 20), path)
+            g = _aac_of(path)
+        self.assertLess(g.z, 4.0, g)
+
+    def test_genuine_short_excerpt_has_no_grid(self):
+        rng = np.random.default_rng(34)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.flac"
+            _write_flac(_stereo_music(rng, 3), path)
+            g = _aac_of(path)
+        self.assertTrue(g is None or g.z < 4.0, g)
+
+    def test_short_aac_excerpt_shows_the_grid(self):
+        rng = np.random.default_rng(35)
+        with tempfile.TemporaryDirectory() as d:
+            g = _aac_of(_lossy_to_flac(_stereo_music(rng, 3, gain=0.5), d, "aac", 256000))
+        self.assertGreaterEqual(g.z, 6.0, g)
+
+    def test_mp3_to_flac_is_ungraded(self):
+        rng = np.random.default_rng(36)
+        with tempfile.TemporaryDirectory() as d:
+            g = _aac_of(_lossy_to_flac(_stereo_music(rng, 20, gain=0.3), d, "libmp3lame", 320000))
+        self.assertTrue(g is None or g.z < 4.0, g)
+
+    def test_opus_to_flac_is_ungraded(self):
+        rng = np.random.default_rng(37)
+        with tempfile.TemporaryDirectory() as d:
+            g = _aac_of(_opus_to_flac(_stereo_music(rng, 20, gain=0.3), d))
+        self.assertTrue(g is None or g.z < 4.0, g)
+
+    def test_digital_silence_is_inconclusive(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.flac"
+            _write_flac(np.zeros((2, SR * 5)), path)
+            g = _aac_of(path)
+        self.assertTrue(g is None or g.z < 4.0, g)
+
+    def test_fully_clipped_input_is_inconclusive(self):
+        from core.aac_grid import aac_grid_contrast
+        from core.decoder import StereoWindow
+        x = np.full((2, SR * 2), 32767 / 32768, dtype=np.float32)
+        self.assertIsNone(aac_grid_contrast([StereoWindow(0, x)], SR))
+
+    def test_offset_follows_the_frame_phase(self):
+        from core.aac_grid import aac_grid_contrast
+        from core.decoder import StereoWindow
+        import av
+        rng = np.random.default_rng(38)
+        x = _stereo_music(rng, 8, gain=0.5)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.m4a"
+            _encode(x, p, "aac", 256000)
+            with av.open(str(p)) as c:
+                rs = av.AudioResampler(format="fltp", layout="stereo", rate=SR)
+                y = np.concatenate([r.to_ndarray() for f in c.decode(audio=0) for r in rs.resample(f)], axis=1)
+        y = np.round(y * 32768.0) / 32768.0
+        base = aac_grid_contrast([StereoWindow(0, y.astype(np.float32))], SR)
+        for shift in (1, 333, 1000):
+            ys = np.concatenate([np.zeros((2, shift)), y], axis=1).astype(np.float32)
+            g = aac_grid_contrast([StereoWindow(0, ys)], SR)
+            self.assertEqual(g.offset, (base.offset + shift) % 1024, (shift, g, base))
+            self.assertGreaterEqual(g.z, 6.0, g)
 
 
 

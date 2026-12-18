@@ -66,3 +66,9 @@ class AnalysisResult:
     # offset (0..575). None when not measured or inconclusive.
     mp3_grid_z: Optional[float] = None
     mp3_grid_offset: Optional[int] = None
+    # AAC Grid Contrast (lossless containers only): robust z of the best frame offset, that offset
+    # (0..1023) and its window shape ("sine" or "kbd"). None when not measured or inconclusive; not
+    # measured when the MP3 grid already proved a transcode.
+    aac_grid_z: Optional[float] = None
+    aac_grid_offset: Optional[int] = None
+    aac_grid_shape: Optional[str] = None

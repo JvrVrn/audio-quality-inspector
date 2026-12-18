@@ -1,7 +1,7 @@
 # Build the AAC-grid rule into core/
 
 Type: task
-Status: open
+Status: closed
 Assignee: Javier Verón
 Blocked by: 13
 
@@ -34,3 +34,37 @@ Port the AAC **Grid Contrast** from `tests/proto_aac_grid.py` (`budget4`) into `
   - silence.
 
 Done when the rule is in `core/` with tests, the gate passes, and the answer gives the before/after per corpus and the measured fast and deep runtimes.
+
+## Resolution
+
+Resolved 2026-12-18 on the desktop. Gate, margins and runtime: [18-aac-grid-build-findings.md](../assets/18-aac-grid-build-findings.md). Per-file data: [18-aac-grid-build-corpora.csv](../assets/18-aac-grid-build-corpora.csv).
+
+**Built.** The scan is `core/aac_grid.py` (`aac_grid_contrast`), the prototype's budget config. It reproduces the prototype's z exactly on 30 corpus files. It is wired into `evaluate_track` after the MP3 grid, on lossless containers only:
+
+- z ≥ 6 → Fake "Transcoded from AAC", unless the verdict is already Fake;
+- z ≥ 4 turns a hole-free 19.6–19.8 kHz cliff back to Fake;
+- z ≥ 4 turns Genuine into Suspicious "(Faint AAC Grid)";
+- album consistency never clears a track with AAC z ≥ 4;
+- the scan is skipped when the MP3 grid already reached z ≥ 6, and deep mode searches the 3 loudest windows.
+- **Records:** `AnalysisResult.aac_grid_z / offset / shape`, and `run_corpus.py --features` gains `aac_z/offset/shape/drop`.
+- **Tests:** 12 verdict tests and 10 feature tests on PyAV round trips (FFmpeg AAC, LAME, libopus, short excerpts, silence, clipping, phase shift). `test_analyzer_verdicts.py` passes 103/103 and `test_full_suite.py` 27/27.
+
+**Gate: passed.** No ok file was lost, and nothing changed except the 23 projected files.
+
+| corpus | fast ok | deep ok |
+|---|---|---|
+| `corpus/` | 250 → 250 (no verdict text changed) | 250 → 250 |
+| `corpus_holdout/` | 839 → **862** | 839 → **862** |
+
+- The 23 are the 22 FFmpeg AAC 256 → FLAC fakes plus Paula Cole, at z 22.4–55.9.
+- Genuine lossless reaches 1.77 at most (short excerpts 1.97), MP3 → lossless 2.51 and Opus → lossless 1.56.
+- Metheny stays the known miss (3.27 fast, 0.57 deep).
+
+**Runtime** (desktop, paired, the median of 3 runs on the 9 library FLACs):
+
+- **The AAC scan:** +0.098 s fast and +0.21 s deep (+10 %), within its targets.
+- **The map's running totals** against the map's start: fast **+0.31 s** (0.28 → 0.59 s), right at the +0.3 s budget. Deep **+41 %** (1.74 → 2.42 s, up to +84 % on Morales), **over the +30 % budget**.
+  - The MP3 grid costs 0.31 s deep here, the AAC grid 0.21 s and the codec edge 0.14 s.
+  - The +32 % projected at the prototype used laptop numbers.
+- The laptop wasn't available, so it wasn't measured.
+- The overrun goes to a new decision ticket, [Bring deep mode back within the runtime budget](21-deep-runtime-budget.md).
