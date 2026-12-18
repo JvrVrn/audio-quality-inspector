@@ -1,7 +1,7 @@
 # Escalate borderline fast-mode verdicts
 
 Type: prototype
-Status: open
+Status: closed
 Assignee: Javier Verón
 Blocked by: 05, 12, 17
 
@@ -43,3 +43,20 @@ Done when the human has agreed the triggers and window count. If it passes the a
 - **Tests:** 6 verdict tests in `FastEscalationTests` (straddle and unmeasurable bounds escalate; a clean bound, a Fake verdict and deep mode don't; no second escalation) and 2 decoder tests in `EscalatedDecodeTests`. Each guard test was checked against a mutation of its guard. `test_analyzer_verdicts.py` passes 72/72 and `test_full_suite.py` 27/27.
 
 **Gate so far:** `corpus/` is 250 → 250 ok in both modes, with no verdict changed. The holdout run and the runtime measurement were cut short (end of session) and moved to [Run the acceptance gate and runtime check for fast-mode escalation](17-escalation-gate.md), which must run next. Close this ticket once that one passes.
+
+## Resolution
+
+Adopted and built (2026-12-17), gate passed (2026-12-18) in [Run the acceptance gate and runtime check for fast-mode escalation](17-escalation-gate.md).
+
+- **Trigger (agreed with the human):** the veto zone only. A fast lossless verdict that isn't Fake, with a brickwall at 19.8–20.85 kHz and a 99 % hole bound that straddles the veto limits (hf 1.3 %, ratio 1.45) or can't be measured, is decided again on 6 windows (`ESCALATED_WINDOW_FRACTIONS`, the usual 3 plus 35/62/90 %). The ±0.15 kHz limit, grid, weak-cliff and low-cliff triggers and the 9-window variant were rejected ([findings](../assets/06-escalation-findings.md)).
+- **Gate:**
+
+  | corpus | fast ok | deep ok |
+  |---|---|---|
+  | `corpus/` | 250 → 250 | 250 → 250 |
+  | `corpus_holdout/` | 839 → 839 | 839 → 839 (desktop; 840 on the laptop, see 17) |
+
+  No ok file lost. The only verdict change is the unscored Winston source, Suspicious → Genuine in fast. Tests: 72/72 and 27/27.
+- **Library:** 11 of 122 early-digital tracks go Suspicious → Genuine in fast, toward deep, and none gets harsher. The random library sample doesn't trigger once.
+- **Runtime:** unchanged on the random library sample (median gap +0.00 s). On the early-digital set 64/122 tracks escalate at +0.72 s each, so that set's median gap is +0.62 s (p95 +0.76 s), over the +0.3 s budget. The human accepted that cost only for early-digital collections like this one.
+- **Not fixed by escalation:** the Django MP3 disagreements (V2, V2 → V0; and V2 → 320 on the laptop), Garbarek *Cego Aderaldo* (slope-gate fog), and the coverage-floor Clemencic/Villancicos cases.

@@ -1,7 +1,7 @@
 # Run the acceptance gate and runtime check for fast-mode escalation
 
 Type: task
-Status: open
+Status: closed
 Assignee: Javier Verón
 Blocked by: none
 
@@ -29,3 +29,23 @@ Checklist (AFK):
 5. **Library check:** in the fast run on the early-digital set, about 11 tracks should go Suspicious → Genuine, matching deep, and none should go to a harsher verdict.
 
 Done when the numbers are recorded in a resolution here and in 06's resolution, 06 is closed, and the map's Decisions-so-far entry for 06 is written.
+
+## Resolution
+
+**Passed** (2026-12-18, desktop clone, Windows, at commit "Build fast-mode escalation…"). Per-track runtime and verdicts: [17-escalation-runtime.csv](../assets/17-escalation-runtime.csv).
+
+1. **`corpus/`:** not re-run; `core/` hasn't changed since the laptop run (250 → 250 in both modes, no verdict changed).
+2. **`corpus_holdout/`:** run at the commit before the escalation (a `git worktree`) and at HEAD, both on this machine, then compared per file.
+   - fast 839 → 839, deep 839 → 839, no ok file lost;
+   - the only change in either mode is the unscored `_sources/flac_piano_winston.flac`, Suspicious → Genuine (Band-Limited Master) in fast, as predicted.
+   - **Platform note:** deep is 839 here at *both* commits, against 840 on the laptop. The difference is `fake_mp3/historic_django_V2to320.mp3`, which is FAIL (Genuine 320 kbps) in deep on Windows. It predates the escalation, which only touches lossless containers. Fast/deep disagreements here: Django V2 (FAIL fast / ok deep) and Django V2 → V0 (ok / FAIL).
+3. **Tests:** `test_analyzer_verdicts.py` 72/72, `test_full_suite.py` 27/27.
+4. **Runtime** (`run_worker_headless`-style headless worker, fast, single process, best of 2 interleaved runs per track, files copied out of the share):
+
+   | folder | tracks | escalated | base median / p95 | HEAD median / p95 | per-track gap median / p95 |
+   |---|---|---|---|---|---|
+   | random library sample | 110 | 0 | 0.22 / 0.47 s | 0.22 / 0.47 s | +0.00 / +0.02 s |
+   | early-digital set | 122 | 64 | 0.42 / 0.47 s | 1.01 / 1.20 s | **+0.62 / +0.76 s** |
+
+   An escalated track costs +0.72 s (median). **The early-digital median gap is over the +0.3 s budget**, because 52 % of that set escalates. The human accepted that cost for collections of that kind only; on the random library sample the trigger fires on nothing and runtime is unchanged.
+5. **Library check:** in fast, 11 early-digital tracks go Suspicious → Genuine (Bill Douglas, Fauré, Winston ×2, Garbarek ×4, Les Luthiers, Stolzman ×2), the same 11 the prototype listed as moving toward deep. None goes to a harsher verdict. Suspicious count 64 → 53. The random sample is unchanged (103 Genuine, 7 Fake).
