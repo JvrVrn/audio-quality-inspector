@@ -522,6 +522,35 @@ class AacGridVerdictTests(_VerdictBase):
         self.assertEqual(weak.verdict_category, VerdictCategory.SUSPICIOUS, weak.verdict_text)
 
 
+class FrameGridThreadTests(_VerdictBase):
+    """The grid scans run in a background thread beside the spectrum analysis (deep-runtime ticket)."""
+
+    def _evaluate(self, samples, **patches):
+        with patch.object(analyzer, "decode_audio", return_value=(samples, SR, 10.0)), \
+             patch.object(analyzer, "_mp3_grid", **patches) as mp3, \
+             patch.object(analyzer, "_aac_grid", return_value=None) as aac:
+            return evaluate_track(self._track(lossless=True, kbps=900)), mp3, aac
+
+    def test_scan_failure_becomes_an_error_result(self):
+        noise = np.random.default_rng(0).normal(0, 0.1, SR * 10).astype(np.float32)
+        with self.assertLogs("core.analyzer", level="ERROR"):
+            r, _, _ = self._evaluate(noise, side_effect=RuntimeError("scan broke"))
+        self.assertEqual(r.verdict_category, VerdictCategory.ERROR)
+        self.assertIn("scan broke", r.error_message)
+
+    def test_silence_starts_no_scan(self):
+        r, mp3, aac = self._evaluate(np.zeros(SR * 10, np.float32), return_value=None)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS)
+        mp3.assert_not_called()
+        aac.assert_not_called()
+
+    def test_result_does_not_keep_the_whole_spectrogram(self):
+        noise = np.random.default_rng(0).normal(0, 0.1, SR * 40).astype(np.float32)
+        spec = analyzer.analyze_audio_cutoff(noise, SR)[4]
+        self.assertIsNone(spec.spec_db.base)
+        self.assertEqual(spec.spec_db.shape, (len(spec.frequencies), len(spec.times)))
+
+
 class Mp3LatticeVerdictTests(_VerdictBase):
     """The requantisation lattice on MP3 containers: wayfinder ticket "Build the MP3 lattice rule
     into core/", decided in "Prototype the requantisation lattice test for Upscales" (>= 100

@@ -1,4 +1,5 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Tuple, List
@@ -354,7 +355,9 @@ def _hf_hole_stats(samples: np.ndarray, sample_rate: int) -> HoleStats:
     frequencies, _, Zxx = signal.stft(
         samples, fs=sample_rate, window="hann", nperseg=1024, noverlap=512, boundary=None
     )
-    spec_db = 10.0 * np.log10(np.abs(Zxx) ** 2 + 1e-30)
+    used = (frequencies >= 200.0) & (frequencies <= 19500.0)
+    frequencies = frequencies[used]
+    spec_db = 10.0 * np.log10(np.abs(Zxx[used]) ** 2 + 1e-30)
 
     # Same "active frame" idea as the main analysis: ignore quiet passages
     active_mask = (frequencies >= 200.0) & (frequencies <= 10000.0)
@@ -548,12 +551,18 @@ def _analyze_spectrum_details(
         boundary=None
     )
 
-    mag = np.abs(Zxx)
-    max_mag = float(np.max(mag))
+    # C-contiguous (bins, frames), so the per-bin percentiles below read contiguous rows
+    spec_db = np.abs(Zxx).copy(order="C")
+    del Zxx
+    max_mag = float(np.max(spec_db))
     if max_mag <= 0:
         max_mag = 1e-12
 
-    spec_db = 20.0 * np.log10(np.maximum(mag / max_mag, 1e-7))
+    # 20 log10(max(mag / max_mag, 1e-7)), in place: a deep scan's array is hundreds of MB
+    spec_db /= max_mag
+    np.maximum(spec_db, 1e-7, out=spec_db)
+    np.log10(spec_db, out=spec_db)
+    spec_db *= 20.0
 
     # Select active musical frames so quiet intros/outros don't mask spectral energy
     active_band_mask = (frequencies >= 200) & (frequencies <= min(10000.0, nyquist * 0.9))
@@ -561,7 +570,8 @@ def _analyze_spectrum_details(
         frame_energy = np.percentile(spec_db[active_band_mask, :], 90, axis=0)
         peak_frame_energy = float(np.max(frame_energy))
         active_indices = np.where(frame_energy >= peak_frame_energy - 25.0)[0]
-        active_spec_db = spec_db[:, active_indices] if len(active_indices) >= 5 else spec_db
+        use_active = 5 <= len(active_indices) < spec_db.shape[1]
+        active_spec_db = spec_db[:, active_indices] if use_active else spec_db
     else:
         active_spec_db = spec_db
 
@@ -570,10 +580,11 @@ def _analyze_spectrum_details(
     if window_bins % 2 == 0:
         window_bins += 1
 
-    smoothed_p99 = signal.medfilt(np.percentile(active_spec_db, 99, axis=1), kernel_size=window_bins)
-    smoothed_p97 = signal.medfilt(np.percentile(active_spec_db, 97, axis=1), kernel_size=window_bins)
-    smoothed_p95 = signal.medfilt(np.percentile(active_spec_db, 95, axis=1), kernel_size=window_bins)
-    smoothed_p50 = signal.medfilt(np.percentile(active_spec_db, 50, axis=1), kernel_size=window_bins)
+    p99, p97, p95, p50 = np.percentile(active_spec_db, [99, 97, 95, 50], axis=1)
+    smoothed_p99 = signal.medfilt(p99, kernel_size=window_bins)
+    smoothed_p97 = signal.medfilt(p97, kernel_size=window_bins)
+    smoothed_p95 = signal.medfilt(p95, kernel_size=window_bins)
+    smoothed_p50 = signal.medfilt(p50, kernel_size=window_bins)
 
     passband_mask = (frequencies >= 1000) & (frequencies <= min(10000.0, nyquist * 0.8))
     p_peak_99 = float(np.max(smoothed_p99[passband_mask])) if np.any(passband_mask) else 0.0
@@ -681,7 +692,7 @@ def _analyze_spectrum_details(
     if len(times) > 600:
         time_step = len(times) // 600
         display_times = times[::time_step]
-        display_spec = spec_db[:, ::time_step]
+        display_spec = spec_db[:, ::time_step].copy()  # a view would keep the whole spectrogram alive
     else:
         display_times = times
         display_spec = spec_db
@@ -745,6 +756,16 @@ def _mp3_lattice(stereo_windows: List[StereoWindow], sample_rate: int, mode: str
     if not stereo_windows:
         return None
     return lattice_scan(stereo_windows, sample_rate, granules=LATTICE_GRANULES.get(mode, LATTICE_GRANULES["fast"]))
+
+
+def _frame_grids(
+    stereo_windows: List[StereoWindow], sample_rate: int, mode: str
+) -> Tuple[Optional[GridResult], Optional[AacGridResult]]:
+    """Both Grid Contrasts. A strong MP3 grid already names the source, so the AAC scan is skipped."""
+    grid = _mp3_grid(stereo_windows, sample_rate)
+    if grid is not None and grid.z >= GRID_FAKE_Z:
+        return grid, None
+    return grid, _aac_grid(stereo_windows, sample_rate, mode)
 
 
 def analyze_audio_cutoff(
@@ -821,6 +842,13 @@ def _evaluate_track(
                 ),
                 scan_mode=mode,
             )
+
+        # The grid scans need only the stereo windows, so they run beside the spectrum analysis.
+        frame_grids = None
+        if track_info.is_lossless:
+            pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="frame-grids")
+            frame_grids = pool.submit(_frame_grids, stereo or [], sample_rate, mode)
+            pool.shutdown(wait=False)
 
         lossless_label = track_info.container or "Lossless"
         cutoff_hz, max_slope, has_brickwall, has_dither, spec_data, bw_p50, slope_p50, is_high_bitrate_transcode = _analyze_spectrum_details(
@@ -1069,7 +1097,7 @@ def _evaluate_track(
             # Decoded MP3 audio keeps the encoder's granule grid whatever its cutoff. A strong grid is
             # a rule of its own; a weak one only casts doubt. No grid clears nothing: AAC, Opus and
             # resampled transcodes have none either.
-            grid = _mp3_grid(stereo or [], sample_rate)
+            grid, aac = frame_grids.result()
             if grid is not None and grid.z >= GRID_FAKE_Z and verdict_category != VerdictCategory.FAKE:
                 verdict_category = VerdictCategory.FAKE
                 verdict_text = f"Fake {lossless_label} (Transcoded from MP3)"
@@ -1103,10 +1131,7 @@ def _evaluate_track(
                 )
                 confidence = 0.6
 
-            # The same test on the AAC filterbank. A strong MP3 grid already names the source, so the
-            # scan is skipped then; otherwise the AAC grid follows the MP3 grid's rules.
-            if grid is None or grid.z < GRID_FAKE_Z:
-                aac = _aac_grid(stereo or [], sample_rate, mode)
+            # The same test on the AAC filterbank follows the MP3 grid's rules.
             if aac is not None:
                 aac_where = (
                     f"frame offset {aac.offset} ({'KBD' if aac.shape == 'kbd' else 'sine'} window, z {aac.z:.1f})"
