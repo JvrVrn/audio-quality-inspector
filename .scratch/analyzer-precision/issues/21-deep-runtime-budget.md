@@ -2,6 +2,7 @@
 
 Type: grilling
 Status: open
+Assignee: Javier Verón
 Blocked by: 18
 
 ## Question
