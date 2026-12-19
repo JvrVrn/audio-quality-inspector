@@ -608,6 +608,86 @@ class Mp3LatticeVerdictTests(_VerdictBase):
         self.assertIsInstance(self.decode.call_args.kwargs.get("stereo_out"), list)
 
 
+class MedianCliffTests(_VerdictBase):
+    """The 320k median-spectrum (p50) cliff: wayfinder ticket "Check the p50-branch Fakes on library
+    LAME 320 files". Values are library LAME 320 files: a-ha (lone track in a full-band album) and
+    Clapton & Beck (an album made of Upscales)."""
+
+    AHA = _details(20000, 60.0, True, bw_p50=16960, slope_p50=62.7)
+
+    def test_median_cliff_alone_is_fake_and_marked(self):
+        r = self._run(self._track(False, 320, "CBR"), self.AHA, lattice=LatticeResult(0.013, 2593, 140, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertIn("170-220k", r.verdict_text)
+        self.assertTrue(r.median_cliff_only)
+        self.assertEqual((r.lattice_hit, r.lattice_eligible), (0.013, 2593))
+
+    def test_lattice_confirms_a_median_cliff(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(19860, 60.0, True, bw_p50=16040, slope_p50=101.0),
+                      lattice=LatticeResult(0.392, 1600, 140, 1))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertIn("coarser MP3", r.verdict_text)
+        self.assertFalse(r.median_cliff_only)
+
+    def test_cutoff_fake_is_not_marked(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(18990, 60.0, True, bw_p50=16070, slope_p50=110.4))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertFalse(r.median_cliff_only)
+
+    # The album step -----------------------------------------------------------------------------
+
+    def _lone(self, lattice=LatticeResult(0.013, 2593, 140, 1)):
+        return self._run(self._track(False, 320, "CBR"), self.AHA, lattice=lattice)
+
+    def _full_band(self, n, kbps=320, mode="CBR"):
+        return [self._run(self._track(False, kbps, mode), _details(20180, 90.0, True, bw_p50=20160, slope_p50=110.0))
+                for _ in range(n)]
+
+    def _cutoff_fakes(self, n):
+        return [self._run(self._track(False, 320, "CBR"), _details(16040, 90.0, True)) for _ in range(n)]
+
+    def test_lone_median_cliff_in_a_genuine_album_is_suspicious(self):
+        lone = self._lone()
+        others = self._full_band(6) + self._cutoff_fakes(4)  # exactly 60 % of the others
+        apply_album_consistency(others + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.SUSPICIOUS, lone.verdict_text)
+        self.assertIn("6 of the 10 other tracks", lone.explanation)
+        self.assertLess(lone.confidence, 0.9)
+
+    def test_median_cliff_stays_fake_below_the_album_share(self):
+        lone = self._lone()
+        apply_album_consistency(self._full_band(5) + self._cutoff_fakes(4) + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+    def test_median_cliff_stays_fake_in_a_folder_of_two(self):
+        lone = self._lone()
+        apply_album_consistency(self._full_band(1) + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+    def test_lattice_confirmed_or_cutoff_fakes_are_never_softened(self):
+        confirmed = self._lone(LatticeResult(0.257, 1481, 140, 1))  # Lana Del Rey
+        cutoff = self._cutoff_fakes(1)[0]
+        apply_album_consistency(self._full_band(10) + [confirmed, cutoff])
+        self.assertEqual(confirmed.verdict_category, VerdictCategory.FAKE)
+        self.assertEqual(cutoff.verdict_category, VerdictCategory.FAKE)
+
+    def test_only_mp3s_are_marked_or_vouch(self):
+        # The lattice can't be read in an AAC file, so nothing was looked for there
+        aac = self._run(self._track(False, 320, container="M4A/AAC"), self.AHA)
+        self.assertEqual(aac.verdict_category, VerdictCategory.FAKE)
+        self.assertFalse(aac.median_cliff_only)
+        lone = self._lone()
+        apply_album_consistency([self._run(self._track(False, 320, container="M4A/AAC"), _details(20180, 90.0, True))
+                                 for _ in range(9)] + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+    def test_lower_bitrate_companions_do_not_vouch_for_a_320(self):
+        # A genuine V2 never claimed the band the 320k file is missing
+        lone = self._lone()
+        apply_album_consistency(self._full_band(9, kbps=190, mode="VBR") + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+
 class FastEscalationTests(_VerdictBase):
     """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
     on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""

@@ -74,6 +74,9 @@ class AnalysisResult:
     aac_grid_shape: Optional[str] = None
     # Requantisation lattice (MP3 containers only): share of eligible bands whose values also sit
     # on an earlier, coarser MP3 lattice, and how many bands were eligible. None when not measured
-    # (the verdict was already Fake, or the sample rate isn't 32/44.1/48 kHz).
+    # (the verdict was already Fake through its cutoff, or the sample rate isn't 32/44.1/48 kHz).
     lattice_hit: Optional[float] = None
     lattice_eligible: Optional[int] = None
+    # True for a 320k MP3 that is Fake only through its median-spectrum cliff, without the lattice's
+    # support. apply_album_consistency may turn such a verdict Suspicious.
+    median_cliff_only: bool = False

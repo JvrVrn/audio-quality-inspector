@@ -892,6 +892,7 @@ def _evaluate_track(
         grid: Optional[GridResult] = None
         aac: Optional[AacGridResult] = None
         lattice: Optional[LatticeResult] = None
+        median_cliff_only = False
         band_limited_cliff = False
 
         if is_lossless:
@@ -1203,6 +1204,7 @@ def _evaluate_track(
                         f"characteristic of a lower-bitrate VBR/MP3 source re-encoded to 320 kbps."
                     )
                     confidence = 0.90
+                    median_cliff_only = is_mp3_container  # the lattice can only confirm MP3s
                 else:
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = "Genuine 320 kbps"
@@ -1295,8 +1297,9 @@ def _evaluate_track(
 
             # An Upscale's last encode still holds the earlier, coarser encode's quantiser lattice
             # whatever its cutoff. Too few bands or a low hit is no information: excerpts and
-            # resampled sources misalign the two grids.
-            if is_mp3_container and verdict_category != VerdictCategory.FAKE:
+            # resampled sources misalign the two grids. A median-cliff Fake is scanned too: the
+            # album step may soften it, but not when the lattice confirms it.
+            if is_mp3_container and (verdict_category != VerdictCategory.FAKE or median_cliff_only):
                 lattice = _mp3_lattice(stereo or [], sample_rate, mode)
                 if (
                     lattice is not None
@@ -1312,6 +1315,7 @@ def _evaluate_track(
                         f"again, whatever its cutoff ({cutoff_khz:.1f} kHz here)."
                     )
                     confidence = 0.92
+                    median_cliff_only = False
 
         # Three windows can leave the veto's hole evidence on a knife edge; on the early-digital
         # library masters 3 more windows settle most of them the way a deep scan does. A FAKE
@@ -1353,6 +1357,7 @@ def _evaluate_track(
             aac_grid_shape=aac.shape if aac is not None else None,
             lattice_hit=lattice.hit if lattice is not None else None,
             lattice_eligible=lattice.eligible if lattice is not None else None,
+            median_cliff_only=median_cliff_only,
         )
 
     except Exception as e:
@@ -1371,12 +1376,47 @@ def _evaluate_track(
         )
 
 
+# The 320k median cliff never appears in a genuine LAME 3.100 encode we could verify, but 18 of the 61
+# library tracks it flags sit alone in albums that are otherwise Genuine 320 kbps, and nothing in the
+# file tells them from real Upscales (wayfinder ticket "Check the p50-branch Fakes on library LAME 320
+# files"). Such a track is Suspicious when at least this share of the album's other tracks is Genuine.
+ALBUM_GENUINE_SHARE = 0.6
+
+
+def _soften_lone_median_cliffs(tracks: List[AnalysisResult]) -> None:
+    """Turns median-cliff-only Fakes Suspicious in an album whose other tracks are Genuine 320 kbps."""
+    def vouches(t: AnalysisResult) -> bool:
+        return (
+            t.track_info.container == "MP3"
+            and t.verdict_category == VerdictCategory.GENUINE
+            and (t.track_info.nominal_bitrate_kbps or 0) >= 300
+        )
+
+    genuine = sum(1 for t in tracks if vouches(t))
+    others = len(tracks) - 1
+    if genuine < others * ALBUM_GENUINE_SHARE:
+        return
+    for t in tracks:
+        if t.median_cliff_only and t.verdict_category == VerdictCategory.FAKE:
+            t.verdict_category = VerdictCategory.SUSPICIOUS
+            t.verdict_text = "Suspicious 320 kbps (Median Cliff)"
+            t.confidence = 0.6
+            t.explanation += (
+                f" But {genuine} of the {others} other tracks in this album are genuine 320 kbps, and no earlier "
+                f"encode's quantiser lattice was found, so this may be one track from a lossy source or an "
+                f"encoder that dropped the top band."
+            )
+
+
 def apply_album_consistency(results: List[AnalysisResult]) -> None:
     """
     Cross-checks tracks within the same folder. If the majority of an album
     is confirmed Genuine Lossless, any suspicious track on the same album without
     an encoder brickwall cliff is confirmed Genuine Lossless (Acoustic / Warm Master).
     Confirmed FAKE tracks or tracks with detected brickwall cliffs are never overridden.
+
+    One kind of FAKE is softened to Suspicious, never to Genuine: a 320k MP3 that rests only on its
+    median-spectrum cliff, in an album whose other tracks are mostly Genuine 320 kbps.
     """
     folders: dict = {}
     for r in results:
@@ -1386,6 +1426,8 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
     for folder, tracks in folders.items():
         if len(tracks) < 3:
             continue
+
+        _soften_lone_median_cliffs(tracks)
 
         genuine_lossless_count = sum(
             1 for t in tracks

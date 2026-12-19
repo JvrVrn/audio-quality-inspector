@@ -1,0 +1,317 @@
+file,raw_cat,raw_verdict,cat,verdict,median_cliff_only,lattice_hit,lattice_eligible
+Al Di Meola/Zurich (Live 2014-10-29)/01 - And i love her.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.011639185257032008,1031
+Al Di Meola/Zurich (Live 2014-10-29)/02 - Unknown Title.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Al Di Meola/Zurich (Live 2014-10-29)/03 - Azzurra.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Al Di Meola/Zurich (Live 2014-10-29)/04 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01584507042253521,1136
+Al Di Meola/Zurich (Live 2014-10-29)/05 - Mawazine Suite.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Al Di Meola/Zurich (Live 2014-10-29)/06 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014925373134328358,1273
+Al Di Meola/Zurich (Live 2014-10-29)/07 - Unknown Title.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.00980392156862745,918
+Al Di Meola/Zurich (Live 2014-10-29)/08 - Eleanor Rigby.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.02127659574468085,1598
+Al Di Meola/Zurich (Live 2014-10-29)/09 - Unknown Title.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.024193548387096774,124
+Al Di Meola/Zurich (Live 2014-10-29)/10 - Unknown Title.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012903225806451613,465
+Al Di Meola/Zurich (Live 2014-10-29)/11 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.021739130434782608,1012
+Al Di Meola/Zurich (Live 2014-10-29)/12 - Because.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01956521739130435,460
+Al Di Meola/Zurich (Live 2014-10-29)/13 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.019094766619519095,1414
+Al Di Meola/Zurich (Live 2014-10-29)/14 - Adore.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.018376722817764167,1959
+Al Di Meola/Zurich (Live 2014-10-29)/15 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017628205128205128,624
+Al Di Meola/Zurich (Live 2014-10-29)/16 - Doble Concierto.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.022727272727272728,1100
+Al Di Meola/Zurich (Live 2014-10-29)/17 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016774193548387096,1550
+Al Di Meola/Zurich (Live 2014-10-29)/18 - Unknown Title.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+Al Di Meola/Zurich (Live 2014-10-29)/19 - Announcement.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.027046783625730993,1368
+Al Di Meola/Zurich (Live 2014-10-29)/20 - Siberiana.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.021241830065359478,612
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/01 - Southbound Again.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.01446193109315185,2351
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/02 - Eastbound Train.mp3",fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/03 - Down To The Waterline.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.019175455417066157,3129
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/04 - In The Gallery.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.01564537157757497,2301
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/05 - Water Of Love.mp3",genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015689204333208816,2677
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/06 - Setting Me Up.mp3",fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/07 - Me And My Friends.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.010515247108307046,1902
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/08 - Real Girl.mp3",fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/09 - Sultans Of Swing.mp3",fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Neil Young/Bridge Benefit 25_10_2014/01 - I'm Glad I Found You.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.021775544388609715,597
+Neil Young/Bridge Benefit 25_10_2014/02 - Who's Gonna Stand Up.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.018014564967420467,2609
+The Beatles-versiones/The Night That Changed America/01 - Intro.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.019736842105263157,1064
+The Beatles-versiones/The Night That Changed America/02 - All My Loving.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/03 - Talk.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/04 - Ticket To Ride.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/05 - We Can Work It Out.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/06 - Something.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01567398119122257,1914
+The Beatles-versiones/The Night That Changed America/07 - In My Life.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.023225806451612905,775
+The Beatles-versiones/The Night That Changed America/08 - Don't Let Me Down.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/09 - Yesterday.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.01519213583556747,1119
+The Beatles-versiones/The Night That Changed America/10 - Revolution.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/11 - Hey Bulldog.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013706453455168474,1751
+The Beatles-versiones/The Night That Changed America/12 - The Fool On The Hill.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/13 - Let It Be.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.017632241813602016,794
+The Beatles-versiones/The Night That Changed America/14 - Here Comes The Sun.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/15 - While My Guitar Gently Weeps.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/16 - Matchbox.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/17 - Boys.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/18 - Yellow Submarine.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/19 - Birthday.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/20 - Get Back.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/21 - I Saw Her Standing There.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/22 - Sgt. Pepper's Lonely Hearts Club Band.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/23 - With A Little Help From My Friends.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+The Beatles-versiones/The Night That Changed America/24 - Hey Jude.mp3,fake,Upscaled MP3 (Fake 320k from ~192k),fake,Upscaled MP3 (Fake 320k from ~192k),False,,
+Black Oak Arkansas/Raunch 'n' Roll/01 - Gettin' Kinda Cocky.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.015748031496062992,3048
+Black Oak Arkansas/Raunch 'n' Roll/02 - When Electricity Came to Arkansas.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.01612393297502371,3163
+Black Oak Arkansas/Raunch 'n' Roll/03 - Gigolo.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Black Oak Arkansas/Raunch 'n' Roll/04 - Hot Rod.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Black Oak Arkansas/Raunch 'n' Roll/05 - Mutants of The Monster.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Black Oak Arkansas/Raunch 'n' Roll/06 - Hot And Nasty.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Black Oak Arkansas/Raunch 'n' Roll/07 - Up.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/01 - Intro (Once Upon A Time In The West).mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.017969451931716084,1113
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/02 - Badlands.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.023668639053254437,676
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/03 - No Surrender.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/04 - We Take Care Of Our Own.mp3",fake,Upscaled MP3 (Fake 320k from ~160k),fake,Upscaled MP3 (Fake 320k from ~160k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/05 - Wrecking Ball.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/06 - Death To My Hometown.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/07 - My City Of Ruins.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/08 - Spirit In The Night.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/09 - Be True.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/10 - Jack Of All Trades.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/11 - Youngstown.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/12 - Murder Incorporated.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/13 - She's The One.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/14 - Talk To Me.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/15 - Spanish Eyes.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/16 - Working On The Highway.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/17 - Shackled And Drawn.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/18 - Waitin' On A Sunny Day.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/19 - Apollo Medley.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/20 - The River.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/21 - Because The Night.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/22 - My Love Will Not Let You Down.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/23 - The Rising.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/24 - We Are Alive.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/25 - Thunder Road.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/26 - Encore.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/27 - Rocky Ground.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/28 - Born In The U.S.A..mp3",fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/29 - Born To Run.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/30 - Hungry Heart.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/31 - Seven Nights To Rock.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/32 - Dancing In The Dark.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/33 - Tenth Avenue Freeze-Out.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/34 - Encore.mp3",fake,Upscaled MP3 (Fake 320k from ~160k),fake,Upscaled MP3 (Fake 320k from ~160k),False,,
+"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/35 - Twist And Shout.mp3",fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Cactus/One Way... Or Another/01 - Long Tall Sally.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.016628873771730914,1323
+"Cactus/One Way... Or Another/02 - Rockout, Whatever You Feel Like.mp3",fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.016377649325626204,1038
+Cactus/One Way... Or Another/03 - Rock'n'Roll Children.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Cactus/One Way... Or Another/04 - Big Mama Boogie (parts 1 & 2).mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Cactus/One Way... Or Another/05 - Feel So Bad.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.012303149606299213,2032
+Cactus/One Way... Or Another/06 - Song For Aries.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Cactus/One Way... Or Another/07 - Hometown Bust.mp3,fake,Upscaled MP3 (Fake 320k from ~160k),fake,Upscaled MP3 (Fake 320k from ~160k),False,,
+Cactus/One Way... Or Another/08 - One Way...Or Another.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.023694390715667313,2068
+Difícil Equilibrio/Flood/01 - Flood.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.022401433691756272,2232
+Difícil Equilibrio/Flood/02 - Firmamento.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.012237762237762238,1144
+Difícil Equilibrio/Flood/03 - Trajecto III.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017477203647416412,1316
+Difícil Equilibrio/Flood/04 - Malva Bruma.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Difícil Equilibrio/Flood/05 - Simetricacustica.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012911286963765098,2401
+Difícil Equilibrio/Flood/06 - Trajecto V.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017803410230692075,3988
+Difícil Equilibrio/Flood/07 - Ruptura Part I.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Flood/08 - Ruptura Part II.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.043795620437956206,137
+Difícil Equilibrio/Flood/09 - requiem (por Quim).mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.017088174982911826,1463
+Difícil Equilibrio/Flood/10 - Secuencias en Equilibro.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Difícil Equilibrio/Flood/11 - Desesperado i sin Salidas falsas.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.015491009681881052,3615
+Difícil Equilibrio/La Pèrdua/01 - Intro.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.0136986301369863,1168
+Difícil Equilibrio/La Pèrdua/02 - Promesa de Futuro.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.010062290368950648,2087
+Difícil Equilibrio/La Pèrdua/03 - Fuegos en el Sol.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011068702290076336,2620
+Difícil Equilibrio/La Pèrdua/04 - Entre Nosotros.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012513801987486198,2717
+Difícil Equilibrio/La Pèrdua/05 - Mi Alma Tu Ambición.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.0219435736677116,1276
+Difícil Equilibrio/La Pèrdua/06 - Reacción en Cadena.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.024009603841536616,833
+Difícil Equilibrio/La Pèrdua/07 - Palabras Prohibidas.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01468498342018001,2111
+Difícil Equilibrio/La Pèrdua/08 - La Pèrdua Part I.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011946591707659873,1423
+Difícil Equilibrio/La Pèrdua/09 - La Pèrdua Part II.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.008152173913043478,2208
+Difícil Equilibrio/La Pèrdua/10 - First Steps.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.0,0
+Difícil Equilibrio/La Pèrdua/11 - Heatwave.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.019992859692966797,2801
+Difícil Equilibrio/La Pèrdua/12 - rgia Pagana.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.019020891799189272,3207
+Difícil Equilibrio/La Pèrdua/13 - Diu la gent... (Rumors).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013837638376383764,3252
+Difícil Equilibrio/La Pèrdua/14 - 21st Century Schizoid Man.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013540197461212976,3545
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/01 - 01 - Flood.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.010498687664041995,381
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/02 - Flood Parte II Coda.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/03 - A.S.Prisma.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/04 - Ella Hiel.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/05 - Mudan Las Palabras.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/06 - Brightness Falls.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/07 - Anhelo.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.01263641585295807,1741
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/08 - Malva Bruma.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/09 - Generacion Extraviada Parte I.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/10 - Generacion Extraviada Part II.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/11 - I Dream of Wires.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/12 - Antiempatia.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/13 - Progression.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.014646053702196907,1229
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/14 - Un Final.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/15 - Trayecto IV.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/16 - Esperar al Olvido.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/17 - Easy Money.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Difícil Equilibrio/Present Live Tiana 2008 [Live]/18 - Poster Track.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/01 - 10538 Overture (2001 Remaster).mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.0199468085106383,752
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/02 - Look at Me Now (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.009501187648456057,421
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/03 - Nellie Takes Her Bow (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.02346041055718475,682
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/04 - The Battle of Marston Moor (July 2nd 1644) (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013761467889908258,436
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/05 - First Movement (Jumping Biz) (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01715550636413946,1807
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/06 - Mr Radio (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017857142857142856,56
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/07 - Manhattan Rumble (49th Street Massacre) (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.0106951871657754,187
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/08 - Queen of the Hours (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011494252873563218,348
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/09 - Whisper in the Night (2001 Remaster).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01854974704890388,593
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/10 - 10538 Overture (Acetate).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013845185651353053,1589
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/11 - Mr Radio (Take 9 Recorded 18-11-70).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012048192771084338,83
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/12 - Nellie Takes Her Bow (Alternate Mix).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.018666666666666668,750
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/13 - Whisper in the Night (Take 1-Take 2 Edit Recorded 28-4-71).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.02564102564102564,195
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/14 - Mr Radio (7'' Single Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.010958904109589041,365
+Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/15 - 10538 Overture (For Top of the Pops).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.0,0
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - A Day In The Life.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.2747005988023952,1336
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Angel.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Blues Wind.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Cause We've Ended As Lovers.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Goodbye Pork Pie Hat-Brush With The Blues.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.200164744645799,1214
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Led Boots.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Peter Gunn Theme.mp3,fake,Upscaled MP3 (Fake 320k from ~256k),fake,Upscaled MP3 (Fake 320k from ~256k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - solo instrumental.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Stratus.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - The Pump.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.39225484072454714,1601
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - You Never Know.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Before You Accuse Me.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Cocaine.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Crossroads.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Driftin' Blues.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.33202614379084966,1530
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Layla (acoustic).mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Little Queen Of Spades.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Motherless Child.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Running On Faith.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - see you in a minute.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.36033519553072624,1790
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Tell The Truth.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Brown Bird.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Here But I'm Gone.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Listen Here-Compared To What.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Outside Wonam Blues.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Want To Take You Higher.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.3194328607172644,1199
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Wee Wee Baby.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - You Need Love.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Lacrimosa/Inferno/01 - Intro.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.011627906976744186,86
+Lacrimosa/Inferno/02 - Kabinett der Sinne.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013703323055841042,2919
+Lacrimosa/Inferno/03 - Versiegelt glanzumstromt.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014184397163120567,3384
+Lacrimosa/Inferno/04 - No blind eyes can see.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013896609227348526,3598
+Lacrimosa/Inferno/05 - Schakal.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013202174475796014,3863
+Lacrimosa/Inferno/06 - Vermachtnis der Sonne.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01349527665317139,3705
+Lacrimosa/Inferno/07 - Copycat.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013281815986476696,4141
+Lacrimosa/Inferno/08 - Der Kelch des Lebens.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014634146341463415,2870
+Lana Del Rey/God Bless America/01 - Happy Birthday Mr. President (Intro).mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.25725860904794057,1481
+Lana Del Rey/God Bless America/02 - National Anthem.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016246684350132625,3016
+Lana Del Rey/God Bless America/03 - She Walks Into Mine (Interlude).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.0,22
+Lana Del Rey/God Bless America/04 - You Can Be The Boss.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.010555300596603947,2179
+Lana Del Rey/God Bless America/05 - Hundred Dollar Bill.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.02048611111111111,2880
+Lana Del Rey/God Bless America/06 - Put The Radio On.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013878180416345412,2594
+Lana Del Rey/God Bless America/07 - Kinda Outta Luck.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.018829516539440202,1965
+Lana Del Rey/God Bless America/08 - Goodbye Kiss.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.018867924528301886,2014
+Lana Del Rey/God Bless America/09 - Dangerous Girl.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.02026768642447419,2615
+Lana Del Rey/God Bless America/10 - Gangsta Boy.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017691659646166806,2374
+Lana Del Rey/God Bless America/11 - Heavy Hitter.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013522215067611075,3106
+Lana Del Rey/God Bless America/12 - Marilyn Monroe.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017056222362602652,1583
+Lana Del Rey/God Bless America/13 - On Our Way.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.4797583081570997,1655
+Lana Del Rey/God Bless America/14 - Driving In Cars With Boys.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.01560140915953699,1987
+Lana Del Rey/God Bless America/15 - Never Let Me Go.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01637380191693291,2504
+Lana Del Rey/God Bless America/16 - Dayglo Reflection.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.009584664536741214,626
+Lana Del Rey/God Bless America/17 - The Happiest Girl In The Whole USA.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.24528301886792453,1590
+Lana Del Rey/God Bless America/18 - The Man I Love.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.1014799154334038,473
+Lana Del Rey/God Bless America/19 - National Anthem (Outro).mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.046948356807511735,426
+Lana Del Rey/God Bless America/20 - I Sing The Body Electric (Live).mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.015463917525773196,194
+Magic Pie/Maestro/01 - Opus Imperfectus Pt.1 The missing chord.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.018901890189018902,2222
+Magic Pie/Maestro/02 - By The Smokers Pole.mp3,fake,Upscaled MP3 (Fake 320k from ~256k),fake,Upscaled MP3 (Fake 320k from ~256k),False,,
+Magic Pie/Maestro/03 - Name It To Tame It.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Magic Pie/Maestro/04 - Kiddo….mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Magic Pie/Maestro/05 - Someone else’s Wannabe.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015631105900742476,2559
+Magic Pie/Maestro/06 - Everyday Hero.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.015988372093023256,2064
+Magic Pie/Maestro/07 - Opus Imperfectus Pt.2 Maestro.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.020418084589207585,2057
+Public Image Ltd_/Public Image/01 - Theme.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.0146484375,2048
+Public Image Ltd_/Public Image/02 - Religion I.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012682926829268294,2050
+Public Image Ltd_/Public Image/03 - Religion II.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016488845780795344,2062
+Public Image Ltd_/Public Image/04 - Annalisa.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012185636505055743,3857
+Public Image Ltd_/Public Image/05 - Public Image.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014598540145985401,2192
+Public Image Ltd_/Public Image/06 - Low Life.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017474185861795076,2518
+Public Image Ltd_/Public Image/07 - Attack.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.010872848082150407,3311
+Public Image Ltd_/Public Image/08 - Fodderstompf.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012452107279693486,3132
+Stereophonics/Keep Calm & Carry On/01 - she`s alright.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.08936651583710407,2652
+Stereophonics/Keep Calm & Carry On/02 - innocent.mp3,fake,Upscaled MP3 (Fake 320k from ~256k),fake,Upscaled MP3 (Fake 320k from ~256k),False,,
+Stereophonics/Keep Calm & Carry On/03 - beerbottle.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.0781758957654723,1228
+Stereophonics/Keep Calm & Carry On/04 - trouble.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Stereophonics/Keep Calm & Carry On/05 - could you be the one.mp3,fake,Upscaled MP3 (Fake 320k from ~160k),fake,Upscaled MP3 (Fake 320k from ~160k),False,,
+Stereophonics/Keep Calm & Carry On/06 - i got your number.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.1390408754425491,3107
+Stereophonics/Keep Calm & Carry On/07 - uppercut.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+Stereophonics/Keep Calm & Carry On/08 - live `n`love.mp3,fake,Upscaled MP3 (Fake 320k from ~224k),fake,Upscaled MP3 (Fake 320k from ~224k),False,,
+Stereophonics/Keep Calm & Carry On/09 - 100mph.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.09725158562367865,2365
+Stereophonics/Keep Calm & Carry On/10 - wonder.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.07309941520467836,3420
+Stereophonics/Keep Calm & Carry On/11 - stuck in a rut.mp3,fake,Upscaled MP3 (re-encoded from a coarser MP3),fake,Upscaled MP3 (re-encoded from a coarser MP3),False,0.14199759326113118,2493
+Stereophonics/Keep Calm & Carry On/12 - show me how.mp3,fake,Upscaled MP3 (Fake 320k from ~128k),fake,Upscaled MP3 (Fake 320k from ~128k),False,,
+The Black Keys/LateNightTales- Matt Helders From Arctic Monkeys/01 - Thickfreakness.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),True,0.038461538461538464,26
+The Black Keys/Live At The Mason Jar/01 - Busted.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.011921793037672867,2097
+The Black Keys/Live At The Mason Jar/02 - Stack Shot Billy.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011299435028248588,2832
+The Black Keys/Live At The Mason Jar/03 - Hard Row.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014449291166848418,3668
+The Black Keys/Live At The Mason Jar/04 - Thickfreakness.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014505893019038985,3309
+The Black Keys/Live At The Mason Jar/05 - Them Eyes.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015012254901960785,3264
+The Black Keys/Live At The Mason Jar/06 - All Hands Against His Own.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014518147684605758,3995
+The Black Keys/Live At The Mason Jar/07 - The Breaks.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012746585735963581,3295
+The Black Keys/Live At The Mason Jar/08 - Set You Free.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01749475157452764,4287
+The Black Keys/Live At The Mason Jar/09 - A.M. Automatic.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015424836601307189,3825
+The Black Keys/Live At The Mason Jar/10 - Everywhere I Go.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01566997121842021,3127
+The Black Keys/Live At The Mason Jar/11 - Girl Is On My Mind.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013361169102296452,2395
+The Black Keys/Live At The Mason Jar/12 - Have Love Will Travel.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.019343065693430656,2740
+The Black Keys/Live At The Mason Jar/13 - No Trust.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.016129032258064516,2232
+The Black Keys/Live At The Mason Jar/14 - Grown So Ugly.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013964313421256789,3867
+The Black Keys/Live At The Mason Jar/15 - Aeroplane Blues.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01668584579976985,3476
+The Black Keys/Live At The Mason Jar/16 - Heavy Soul.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013766233766233767,3850
+The Black Keys/The Live EP/01 - No Trust.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.01989247311827957,1860
+The Black Keys/The Live EP/02 - Girl is On My Mind.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013996001142530705,3501
+The Black Keys/The Live EP/03 - A.M. Automatic.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016800401203610833,3988
+The Black Keys/The Live EP/04 - Elevator.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01611199154780771,3786
+Van Morrison/Beautiful Vision/01 - Celtic Ray.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.024773413897280966,1655
+Van Morrison/Beautiful Vision/02 - Northern Muse.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01102588686481304,2086
+Van Morrison/Beautiful Vision/03 - Dweller On The Threshold.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01430066271363795,2867
+Van Morrison/Beautiful Vision/04 - Beautiful Vision.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017015706806282723,764
+Van Morrison/Beautiful Vision/05 - She Gives Me Religion.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015863689776733254,1702
+Van Morrison/Beautiful Vision/06 - Cleaning Windows.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01314708299096138,2434
+Van Morrison/Beautiful Vision/07 - Vanlose Stairway.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01769041769041769,2035
+Van Morrison/Beautiful Vision/08 - Aryan Mist.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01704781704781705,2405
+Van Morrison/Beautiful Vision/09 - Across The Bridge Where Angles Dwell.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016985138004246284,1884
+Van Morrison/Beautiful Vision/10 - Scandinavia.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.018898931799506986,2434
+Van Morrison/Common One (Rem. & Exp. 2008)/01 - Haunts Of Ancient Peace.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.01750380517503805,1314
+Van Morrison/Common One (Rem. & Exp. 2008)/02 - Summertime In England.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.011294526498696786,1151
+Van Morrison/Common One (Rem. & Exp. 2008)/03 - Satisfied.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.020559930008748905,2286
+Van Morrison/Common One (Rem. & Exp. 2008)/04 - Wild Honey.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.01628423390081421,1351
+Van Morrison/Common One (Rem. & Exp. 2008)/05 - Spirit.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015603799185888738,1474
+Van Morrison/Common One (Rem. & Exp. 2008)/06 - When Heart Is Open.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016136468418626097,2169
+Van Morrison/Common One (Rem. & Exp. 2008)/07 - Haunts Of Ancient Peace (Alternative Take).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014487228364468167,2623
+Van Morrison/Common One (Rem. & Exp. 2008)/08 - When Heart Is Open (Alternative Take).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.020615645297938436,3541
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-01 - Scoundrel Days.mp3,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),suspicious,Suspicious 320 kbps (Median Cliff),True,0.012726571538758195,2593
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-02 - The Swing of Things.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011426806670784434,3238
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-03 - I've Been Losing You.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014210312626877792,2463
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-04 - October.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012592137592137592,3256
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-05 - Manhattan Skyline.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015684907633321716,2869
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-06 - Cry Wolf.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01606664683130021,3361
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-07 - We're Looking for the Whales.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012526652452025586,3752
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-08 - The Weight of the Wind.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015795868772782502,3292
+"a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-09 - Maybe, Maybe.mp3",genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017977528089887642,3115
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-10 - Soft Rains of April.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.012782956058588549,3755
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-11 - I've Been Losing You (Extended Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011973060613619356,4009
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-12 - Cry Wolf (Extended Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01134020618556701,3880
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-13 - Manhattan Skyline (Extended Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.013371150729335495,2468
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-01 - Scoundrel Days (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011877394636015325,2610
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-02 - The Swing of Things (Demo #3).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014500537056928034,3724
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-03 - I've Been Losing You (Octocon Studio Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01724709784411277,3015
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-04 - October (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014161570646926296,3107
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-05 - Manhattan Skyline (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.011717633609602743,3499
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-06 - Cry Wolf (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016536964980544747,3084
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-07 - We're Looking for the Whales (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.017341040462427744,1211
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-08 - The Weight of the Wind (Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.020756115641215715,2698
+"a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-09 - Maybe, Maybe (Demo).mp3",genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01837270341207349,3429
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-10 - Soft Rains of April (Guitar Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01398828887443071,3074
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-11 - Scoundrel Days (Octocon Studio Demo).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014384656366542355,3754
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-12 - This Alone Is Love (Original Version).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.014621008080030782,2599
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-13 - Days on End.mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01488095238095238,672
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-14 - Train of Thought (Live in Croydon).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01601423487544484,1686
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-15 - I've Been Losing You (Live in Croydon).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.022307202039515615,1569
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-16 - The Blue Sky (Live in Croydon).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.015285326086956522,2944
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-17 - We're Looking for the Whales (Live in Croydon).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.01651376146788991,1635
+a-ha/Scoundrel Days [Japanese Deluxe Edition]/2-18 - Cry Wolf (Live in Croydon).mp3,genuine,Genuine 320 kbps,genuine,Genuine 320 kbps,False,0.016148089799133517,2539
