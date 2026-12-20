@@ -1,7 +1,8 @@
 # Decide the verdict for 320k MP3s whose top band LAME may have emptied
 
 Type: grilling
-Status: open
+Status: claimed
+Assignee: Javier Verón
 Blocked by: none
 
 ## Question
