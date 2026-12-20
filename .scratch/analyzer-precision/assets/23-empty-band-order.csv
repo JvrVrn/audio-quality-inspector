@@ -1,0 +1,317 @@
+group,file,version,setting,cutoff_khz,bw_p50,slope_p50,empty,n_empty,n_full,auc,loud_empty,full_p10,empty_p90
+genuine-encode,ambient_enya,v397,q0,19.34,16031.4697265625,58.2,0.99,1276,13,0.984,0.006,-97.3,-98.9
+genuine-encode,ambient_enya,v397,q2,19.33,16042.236328125,59.6,0.988,1273,16,0.973,0.008,-98.6,-98.9
+genuine-encode,ambient_enya,v3982,default,19.36,16042.236328125,70.0,0.984,1269,20,0.975,0.02,-97.8,-99.0
+genuine-encode,ambient_enya,v3982,q0,19.34,16042.236328125,81.0,0.994,1281,8,,,,
+genuine-encode,ambient_enya,v3982,q2,18.7,16042.236328125,83.8,1.0,1289,0,,,,
+genuine-encode,ambient_enya,v3982,q5,18.7,16042.236328125,78.6,0.986,1271,18,0.967,0.013,-98.7,-98.9
+genuine-encode,ambient_enya,v3982,stereo,19.36,16042.236328125,70.0,0.984,1269,20,0.975,0.02,-97.8,-99.0
+genuine-encode,ambient_enya,v3984,q2,19.33,16042.236328125,61.8,0.992,1279,10,0.984,0.003,-96.1,-98.8
+genuine-encode,ambient_enya,v3984,q5,19.32,16031.4697265625,46.2,0.974,1255,34,0.95,0.033,-99.0,-99.1
+genuine-encode,historic_django,v3982,stereo,19.01,16042.236328125,64.7,1.0,1253,0,,,,
+genuine-encode,"Tomás Luis de Victoria/Cantica Beatae Virginis (Hespèrion XX & Jordi Savall)/02 - Gaude, Maria Virgo.flac",v3982,q0,19.96,16031.4697265625,50.0,0.973,1254,35,0.995,0.0,-101.2,-108.6
+genuine-encode,"Tomás Luis de Victoria/Cantica Beatae Virginis (Hespèrion XX & Jordi Savall)/02 - Gaude, Maria Virgo.flac",v3982,q2,19.93,16031.4697265625,54.7,0.981,1265,24,0.985,0.007,-103.8,-108.3
+genuine-encode,Montserrat Torrent/El órgano de San Juan el Real de Calatayud/02 - Preludio y fuga en Re BuxWV 139.flac,v3982,default,20.03,16042.236328125,75.4,1.0,1289,0,,,,
+genuine-encode,Montserrat Torrent/El órgano de San Juan el Real de Calatayud/02 - Preludio y fuga en Re BuxWV 139.flac,v3982,q0,20.02,16042.236328125,83.1,1.0,1289,0,,,,
+genuine-encode,Montserrat Torrent/El órgano de San Juan el Real de Calatayud/02 - Preludio y fuga en Re BuxWV 139.flac,v3982,q2,20.02,16042.236328125,84.2,1.0,1289,0,,,,
+genuine-encode,Montserrat Torrent/El órgano de San Juan el Real de Calatayud/02 - Preludio y fuga en Re BuxWV 139.flac,v3982,q5,20.03,16042.236328125,82.5,1.0,1289,0,,,,
+genuine-encode,Montserrat Torrent/El órgano de San Juan el Real de Calatayud/02 - Preludio y fuga en Re BuxWV 139.flac,v3982,stereo,20.03,16042.236328125,75.4,1.0,1289,0,,,,
+genuine-encode,Devil Doll/Sacrilege Of Fatal Arms/01 - Sacrilege of Fatal Arms.flac,v3982,q2,19.43,16053.0029296875,37.1,0.874,1127,162,0.989,0.004,-95.3,-100.5
+genuine-encode,Johnny Cash/American I - American Recordings/02 - Let the Train Blow the Whistle.flac,v3982,stereo,19.81,16042.236328125,59.6,0.888,1145,144,0.935,0.017,-99.8,-97.6
+genuine-encode,Jan Garbarek & The Hilliard Ensemble/Mnemosyne/1-02 - O Lord in Thee Is All My Trust.flac,v3982,q2,19.98,16053.0029296875,51.1,0.91,1167,116,0.986,0.007,-100.2,-104.4
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v397,q0,19.8,16063.76953125,42.6,0.929,1197,92,0.921,0.019,-100.3,-97.2
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v397,q2,19.76,16063.76953125,47.7,0.928,1196,93,0.927,0.018,-100.0,-97.3
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v397,q5,19.79,16063.76953125,49.2,0.926,1193,96,0.933,0.012,-100.2,-97.3
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3982,default,18.99,16063.76953125,65.7,0.929,1198,91,0.93,0.014,-100.4,-97.2
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3982,q0,18.8,16063.76953125,67.6,0.939,1211,78,0.911,0.019,-101.4,-96.9
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3982,q2,18.76,16063.76953125,68.6,0.95,1224,65,0.898,0.026,-101.8,-96.6
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3982,q5,18.76,16063.76953125,68.7,0.929,1198,91,0.927,0.016,-100.3,-97.2
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3982,stereo,18.93,16063.76953125,65.6,0.928,1196,93,0.932,0.013,-100.3,-97.3
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3984,q2,19.79,16063.76953125,43.4,0.923,1190,99,0.938,0.014,-99.2,-97.4
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3984,q5,19.91,16063.76953125,48.0,0.922,1188,101,0.941,0.01,-99.1,-97.5
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3995,q0,19.94,16053.0029296875,45.6,0.949,1223,66,0.923,0.012,-100.5,-96.7
+genuine-encode,Vangelis/Chariots of Fire/02 - Five Circles.flac,v3100,q0,19.94,16053.0029296875,45.3,0.948,1222,67,0.922,0.012,-100.4,-96.7
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v397,q0,19.02,16042.236328125,43.0,0.712,918,371,0.918,0.022,-88.6,-85.9
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v397,q2,19.54,16042.236328125,45.3,0.73,941,348,0.921,0.021,-88.3,-85.7
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v397,q5,19.52,16031.4697265625,42.0,0.686,884,405,0.941,0.006,-88.1,-86.5
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v397,stereo,19.04,16031.4697265625,46.8,0.726,936,353,0.942,0.016,-87.6,-86.1
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3982,default,19.12,16042.236328125,59.3,0.761,981,308,0.933,0.017,-87.5,-85.6
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3982,q0,19.02,16042.236328125,63.0,0.776,1000,289,0.929,0.015,-87.8,-85.3
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3982,q2,19.02,16042.236328125,67.2,0.791,1020,269,0.925,0.028,-87.4,-85.1
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3982,q5,19.19,16042.236328125,64.1,0.778,1003,286,0.931,0.018,-87.8,-85.3
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3982,stereo,19.02,16042.236328125,72.8,0.807,1040,249,0.944,0.021,-86.4,-85.1
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3984,q0,19.52,16031.4697265625,41.1,0.677,873,416,0.922,0.009,-89.3,-86.2
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3984,q2,19.02,16031.4697265625,42.6,0.705,909,380,0.915,0.015,-89.3,-85.9
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3984,q5,19.66,16031.4697265625,41.0,0.673,867,422,0.922,0.014,-89.4,-86.5
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3984,stereo,19.02,16042.236328125,44.2,0.705,909,380,0.945,0.018,-87.7,-86.5
+genuine-encode,The Ocean/Holocene/02 - Boreal.flac,v3995,q2,20.09,16031.4697265625,37.7,0.685,883,406,0.913,0.027,-89.5,-86.1
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v397,default,18.37,17474.1943359375,51.4,0.686,884,405,0.927,0.042,-96.3,-93.7
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v397,q0,18.22,16978.9306640625,41.2,0.778,1003,286,0.903,0.068,-95.6,-91.9
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v397,q2,18.18,17021.9970703125,37.0,0.769,991,298,0.899,0.075,-95.7,-91.9
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v397,q5,18.38,17463.427734375,49.3,0.694,894,395,0.928,0.038,-96.2,-93.6
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v397,stereo,18.16,16882.03125,45.3,0.832,1072,217,0.859,0.104,-96.3,-90.6
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3982,default,18.27,16903.564453125,51.9,0.753,970,319,0.898,0.056,-96.4,-92.2
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3982,q0,18.14,16914.3310546875,54.7,0.791,1020,269,0.894,0.069,-96.1,-91.8
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3982,q2,18.14,16892.7978515625,48.7,0.814,1049,240,0.876,0.089,-96.2,-91.2
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3982,q5,18.17,16882.03125,51.0,0.766,988,301,0.904,0.05,-96.2,-92.3
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3982,stereo,18.09,16074.5361328125,66.4,0.894,1153,136,0.827,0.14,-96.3,-89.8
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3984,stereo,18.22,16892.7978515625,51.3,0.843,1087,202,0.852,0.117,-96.3,-90.3
+genuine-encode,Mostly Autumn/Graveyard Star/02 - The Plague Bell.flac,v3995,stereo,18.42,17054.296875,46.1,0.78,1005,284,0.882,0.085,-96.3,-91.5
+genuine-encode,Dream Theater/A Change Of Seasons [EP]/02 - Funeral For A Friend _ Love Lies.flac,v3982,default,19.55,16063.76953125,40.4,0.472,608,681,0.942,0.005,-88.2,-85.2
+genuine-encode,Dream Theater/A Change Of Seasons [EP]/02 - Funeral For A Friend _ Love Lies.flac,v3982,q0,19.54,16031.4697265625,42.1,0.49,632,657,0.939,0.006,-88.0,-84.5
+genuine-encode,Dream Theater/A Change Of Seasons [EP]/02 - Funeral For A Friend _ Love Lies.flac,v3982,q2,19.56,16031.4697265625,50.2,0.507,654,635,0.926,0.021,-88.1,-83.7
+genuine-encode,Dream Theater/A Change Of Seasons [EP]/02 - Funeral For A Friend _ Love Lies.flac,v3982,q5,19.54,16031.4697265625,48.1,0.491,633,656,0.938,0.014,-88.0,-84.5
+genuine-encode,Dream Theater/A Change Of Seasons [EP]/02 - Funeral For A Friend _ Love Lies.flac,v3982,stereo,19.56,16063.76953125,40.2,0.472,608,681,0.942,0.005,-88.2,-85.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v397,default,19.56,16042.236328125,54.0,0.718,925,364,0.978,0.002,-92.9,-95.1
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v397,q0,18.88,16053.0029296875,61.3,0.752,969,320,0.971,0.008,-92.7,-93.9
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v397,q2,18.82,16042.236328125,60.0,0.749,966,323,0.965,0.01,-93.0,-93.8
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v397,q5,19.62,16042.236328125,59.1,0.729,940,349,0.977,0.003,-92.9,-94.8
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v397,stereo,19.51,16053.0029296875,81.1,0.756,974,315,0.983,0.003,-90.8,-94.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3982,default,18.82,16053.0029296875,71.7,0.743,958,331,0.978,0.004,-92.1,-94.6
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3982,q0,18.83,16063.76953125,76.9,0.764,985,304,0.97,0.007,-92.0,-93.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3982,q2,18.83,16074.5361328125,81.3,0.794,1023,266,0.952,0.02,-92.0,-91.0
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3982,q5,19.02,16053.0029296875,77.8,0.751,968,321,0.978,0.002,-92.1,-94.3
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3982,stereo,18.81,16063.76953125,93.9,0.776,1000,289,0.978,0.006,-90.1,-93.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3984,default,19.56,16042.236328125,43.2,0.708,912,377,0.973,0.004,-94.8,-95.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3984,q0,19.52,16042.236328125,49.2,0.715,921,368,0.968,0.009,-95.2,-94.9
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3984,q2,19.0,16042.236328125,54.6,0.735,948,341,0.958,0.017,-95.0,-93.9
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3984,q5,19.56,16042.236328125,54.1,0.719,927,362,0.978,0.002,-93.2,-95.1
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3984,stereo,18.82,16053.0029296875,80.7,0.755,973,316,0.983,0.002,-90.8,-94.3
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3995,q0,20.13,16042.236328125,52.7,0.737,950,339,0.962,0.013,-94.3,-94.2
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3995,q2,20.13,16031.4697265625,48.6,0.72,928,361,0.967,0.006,-95.0,-94.7
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3995,stereo,20.16,16042.236328125,63.2,0.735,948,341,0.985,0.0,-91.3,-94.9
+genuine-encode,David Bowie/Hunky Dory/02 - Oh! You Pretty Things.flac,v3100,q0,20.13,16042.236328125,53.1,0.737,950,339,0.964,0.013,-94.0,-94.3
+genuine-encode,Vangelis/The Collection/1-02 - Titles From _Chariots Of Fire_.flac,v3982,default,19.51,16053.0029296875,54.5,0.632,815,474,0.973,0.007,-92.9,-93.0
+genuine-encode,Vangelis/The Collection/1-02 - Titles From _Chariots Of Fire_.flac,v3982,q0,19.49,16063.76953125,56.3,0.649,837,452,0.966,0.01,-92.8,-92.6
+genuine-encode,Vangelis/The Collection/1-02 - Titles From _Chariots Of Fire_.flac,v3982,q2,19.41,16053.0029296875,61.0,0.656,845,444,0.963,0.012,-92.7,-92.5
+genuine-encode,Vangelis/The Collection/1-02 - Titles From _Chariots Of Fire_.flac,v3982,q5,19.51,16063.76953125,57.8,0.638,823,466,0.973,0.007,-92.7,-92.9
+genuine-encode,Vangelis/The Collection/1-02 - Titles From _Chariots Of Fire_.flac,v3982,stereo,19.08,16053.0029296875,56.3,0.638,823,466,0.972,0.007,-92.8,-92.9
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v397,default,18.8,17151.1962890625,66.8,0.545,702,587,0.941,0.02,-84.9,-83.9
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v397,q0,18.8,16343.701171875,58.8,0.718,925,364,0.868,0.091,-84.1,-79.8
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v397,q2,18.8,16365.234375,61.3,0.719,927,362,0.871,0.084,-83.9,-80.0
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v397,q5,18.8,17151.1962890625,63.7,0.566,729,560,0.932,0.03,-85.0,-83.2
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v397,stereo,18.8,17151.1962890625,64.1,0.555,715,574,0.937,0.024,-84.9,-83.6
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3982,default,17.38,16419.0673828125,63.7,0.629,811,478,0.944,0.023,-83.5,-82.3
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3982,q0,17.38,16397.5341796875,65.0,0.702,905,384,0.918,0.041,-83.2,-80.9
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3982,q2,17.33,16354.4677734375,73.8,0.814,1049,240,0.873,0.065,-83.3,-79.3
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3982,q5,17.38,16408.30078125,67.6,0.646,833,456,0.941,0.024,-83.4,-81.9
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3982,stereo,17.33,16408.30078125,69.2,0.647,834,455,0.947,0.02,-83.2,-82.0
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3984,default,18.8,17151.1962890625,66.2,0.535,690,599,0.946,0.014,-85.1,-84.1
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3984,q0,18.8,17183.49609375,64.8,0.588,758,531,0.928,0.034,-84.5,-82.5
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3984,q2,18.81,16365.234375,56.3,0.686,884,405,0.886,0.075,-84.4,-80.4
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3984,q5,18.81,17172.7294921875,64.8,0.558,719,570,0.942,0.022,-84.5,-83.8
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3984,stereo,18.79,17151.1962890625,65.8,0.551,710,579,0.943,0.018,-85.0,-83.8
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3995,default,20.12,17183.49609375,67.4,0.472,609,680,0.945,0.02,-85.8,-85.1
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3995,q0,20.11,17140.4296875,53.3,0.686,884,405,0.869,0.078,-85.4,-80.4
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3995,q2,20.12,17151.1962890625,59.1,0.64,825,464,0.901,0.047,-85.0,-81.3
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3995,q5,20.02,17183.49609375,66.5,0.5,645,644,0.939,0.025,-85.7,-84.2
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3995,stereo,20.11,17183.49609375,68.9,0.485,625,664,0.944,0.022,-85.7,-84.8
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3100,q0,20.1,17140.4296875,55.0,0.685,883,406,0.87,0.077,-85.1,-80.3
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3100,q3,20.12,17194.2626953125,67.7,0.471,607,682,0.948,0.023,-85.8,-85.2
+genuine-encode,Tina Turner/Tina Live in Europe [Live]/1-02 - Break every rulf.flac,v3100,q5,20.03,17172.7294921875,68.7,0.5,645,644,0.939,0.025,-85.7,-84.4
+genuine-encode,Iceberg/Arc-en-ciel/02 - Cantics de la carn.flac,v3982,default,19.91,17334.228515625,39.4,0.386,497,792,0.819,0.046,-94.8,-87.9
+genuine-encode,Iceberg/Arc-en-ciel/02 - Cantics de la carn.flac,v3982,q0,19.6,17344.9951171875,40.5,0.478,616,673,0.859,0.024,-92.5,-87.6
+genuine-encode,Iceberg/Arc-en-ciel/02 - Cantics de la carn.flac,v3982,q5,19.91,17355.76171875,39.2,0.396,511,778,0.825,0.035,-93.9,-87.8
+genuine-encode,Iceberg/Arc-en-ciel/02 - Cantics de la carn.flac,v3982,stereo,19.91,17334.228515625,39.5,0.386,498,791,0.82,0.046,-94.8,-87.9
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v397,q2,19.7,16031.4697265625,44.3,0.405,522,767,0.425,0.663,-97.1,-87.1
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v397,q5,19.71,16031.4697265625,45.7,0.405,522,767,0.487,0.531,-97.1,-87.7
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3982,default,19.27,16042.236328125,72.7,0.674,869,420,0.44,0.644,-97.5,-86.4
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3982,q0,19.25,16042.236328125,74.6,0.685,883,406,0.448,0.619,-97.5,-86.4
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3982,q2,19.25,16042.236328125,79.2,0.708,912,377,0.393,0.732,-97.5,-85.8
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3982,q5,19.25,16042.236328125,78.8,0.704,908,381,0.427,0.663,-97.6,-86.4
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3982,stereo,19.27,16042.236328125,72.7,0.674,869,420,0.44,0.644,-97.5,-86.4
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3984,q2,19.51,16031.4697265625,45.0,0.412,531,758,0.407,0.676,-97.2,-86.2
+genuine-encode,"Cosecha del 55/Cosecha del 55, Vol. 5 - Faif/02 - A mí con esas.flac",v3984,q5,19.69,16031.4697265625,44.8,0.428,552,737,0.486,0.505,-97.1,-87.4
+genuine-encode,Pink Floyd/The Piper at the Gates of Dawn [40th Anniversary Deluxe Edition]/1-02 - Lucifer Sam (Mono).flac,v397,stereo,18.98,16042.236328125,52.1,0.554,714,575,0.763,0.113,-91.3,-81.7
+genuine-encode,Pink Floyd/The Piper at the Gates of Dawn [40th Anniversary Deluxe Edition]/1-02 - Lucifer Sam (Mono).flac,v3982,stereo,17.99,16074.5361328125,86.7,0.701,903,386,0.787,0.094,-89.7,-80.8
+genuine-encode,Pink Floyd/The Piper at the Gates of Dawn [40th Anniversary Deluxe Edition]/1-02 - Lucifer Sam (Mono).flac,v3984,stereo,19.01,16053.0029296875,51.1,0.554,714,575,0.766,0.108,-91.2,-81.6
+genuine-encode,BADBADNOTGOOD/BBNG2/02 - Vices.flac,v3982,q2,19.6,16763.5986328125,36.4,0.569,733,556,0.903,0.052,-92.2,-87.8
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v397,q0,19.22,16817.431640625,35.2,0.236,304,985,0.65,0.306,-81.1,-75.8
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v3982,default,19.56,16828.1982421875,39.9,0.222,286,1003,0.676,0.266,-81.1,-76.0
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v3982,q0,19.49,16817.431640625,42.4,0.296,381,908,0.679,0.247,-81.1,-76.0
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v3982,q2,19.24,16817.431640625,53.7,0.352,454,835,0.65,0.304,-80.9,-75.7
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v3982,q5,19.52,16871.2646484375,40.9,0.23,297,992,0.671,0.276,-81.1,-75.9
+genuine-encode,Various Artists/El Rey León - El musical que conmueve al mundo/02 - La Llanura.flac,v3982,stereo,19.56,16828.1982421875,39.9,0.222,286,1003,0.676,0.266,-81.1,-76.0
+corpus-fake,fake_mp3/60srock_cream_128to320.mp3,,,16.71,16074.5361328125,105.7,0.979,1262,27,0.968,0.017,-78.9,-79.4
+corpus-fake,fake_mp3/60srock_cream_160to320.mp3,,,17.41,16074.5361328125,107.4,0.794,1023,266,0.77,0.097,-92.7,-81.9
+corpus-fake,fake_mp3/ambient_enya_128to320.mp3,,,16.03,15234.7412109375,61.4,1.0,1289,0,,,,
+corpus-fake,fake_mp3/ambient_enya_160to320.mp3,,,16.04,15999.169921875,67.6,0.998,1286,3,,,,
+corpus-fake,fake_mp3/ambient_enya_192to320.mp3,,,16.04,16031.4697265625,87.2,0.996,1284,5,,,,
+corpus-fake,fake_mp3/ambient_enya_V2to320.mp3,,,16.04,16031.4697265625,88.1,1.0,1289,0,,,,
+corpus-fake,fake_mp3/choral_morales_128to320.mp3,,,16.07,16042.236328125,94.0,1.0,1289,0,,,,
+corpus-fake,fake_mp3/choral_morales_160to320.mp3,,,16.07,16053.0029296875,104.5,1.0,1289,0,,,,
+corpus-fake,fake_mp3/choral_morales_192to320.mp3,,,16.05,16042.236328125,106.2,0.993,1280,9,,,,
+corpus-fake,fake_mp3/choral_morales_V2to320.mp3,,,16.07,16053.0029296875,106.4,1.0,1289,0,,,,
+corpus-fake,fake_mp3/hires48k24_hazbin_128to320.mp3,,,16.75,16078.125,92.0,0.973,1355,38,0.907,0.031,-77.9,-72.4
+corpus-fake,fake_mp3/hires48k24_hazbin_160to320.mp3,,,17.47,16078.125,92.4,0.716,997,396,0.726,0.223,-88.9,-73.2
+corpus-fake,fake_mp3/hires48k24_hazbin_192to320.mp3,,,18.94,16042.96875,53.8,0.401,559,834,0.748,0.213,-90.8,-74.8
+corpus-fake,fake_mp3/hires48k24_hazbin_V2to320.mp3,,,18.23,16078.125,82.9,0.579,807,586,0.787,0.138,-88.1,-75.0
+corpus-fake,fake_mp3/historic_ferrier_128to320.mp3,,,16.65,16569.7998046875,78.5,1.0,1289,0,,,,
+corpus-fake,fake_mp3/historic_ferrier_160to320.mp3,,,17.36,17334.228515625,93.0,1.0,1289,0,,,,
+corpus-fake,fake_mp3/historic_ferrier_V2to320.mp3,,,16.04,16042.236328125,99.6,1.0,1289,0,,,,
+corpus-fake,fake_mp3/piano_horowitz_160to320.mp3,,,17.25,13135.25390625,65.0,1.0,1289,0,,,,
+corpus-fake,fake_mp3/piano_horowitz_V2to320.mp3,,,13.12,11068.06640625,58.7,1.0,1289,0,,,,
+corpus-fake,fake_mp3/pop_swift_128to320.mp3,,,16.76,16106.8359375,88.8,0.825,1063,226,0.726,0.199,-77.9,-65.2
+corpus-fake,fake_mp3/pop_swift_160to320.mp3,,,17.47,17215.7958984375,67.9,0.202,261,1028,0.704,0.176,-79.5,-68.3
+corpus-fake,fake_mp3/rockjazz_zappa_128to320.mp3,,,16.73,16074.5361328125,107.9,0.978,1261,28,0.918,0.051,-76.6,-73.6
+corpus-fake,fake_mp3/rockjazz_zappa_160to320.mp3,,,17.41,16096.0693359375,115.0,0.895,1154,135,0.868,0.071,-80.3,-74.7
+corpus-fake,fake_mp3/rockjazz_zappa_192to320.mp3,,,18.78,16085.302734375,114.1,0.791,1020,269,0.815,0.098,-83.0,-75.7
+corpus-fake,fake_mp3/rockjazz_zappa_V2to320.mp3,,,18.8,16053.0029296875,86.2,0.572,737,552,0.875,0.016,-83.8,-79.1
+corpus-fake,fake_mp3/tango_sextetomayor_128to320.mp3,,,16.73,16106.8359375,102.0,0.96,1233,51,0.875,0.112,-84.6,-81.0
+corpus-fake,fake_mp3/tango_sextetomayor_160to320.mp3,,,17.41,16042.236328125,81.5,0.689,884,399,0.831,0.138,-90.8,-82.8
+corpus-fake,fake_mp3/tango_sextetomayor_192to320.mp3,,,18.82,16031.4697265625,59.1,0.449,576,707,0.879,0.08,-94.7,-85.2
+corpus-fake,fake_mp3/tango_sextetomayor_V2to320.mp3,,,18.79,16074.5361328125,102.1,0.695,893,391,0.881,0.069,-88.4,-83.2
+corpus-fake,fake_mp3/realmp3_128cbr_benson_to320.mp3,,,16.06,16042.236328125,90.0,0.998,1286,3,,,,
+corpus-fake,fake_mp3/realmp3_160_rush_to320.mp3,,,17.41,16085.302734375,116.1,0.95,1225,64,0.875,0.12,-81.7,-76.9
+corpus-fake,fake_mp3/realmp3_192cbr_hives_to320.mp3,,,18.83,16042.236328125,45.2,0.325,419,870,0.834,0.053,-79.9,-71.5
+corpus-fake,fake_mp3/realmp3_256cbr_isaak_to320.mp3,,,18.71,16074.5361328125,54.8,0.515,664,625,0.943,0.029,-85.2,-82.7
+corpus-fake,synthetic/128to320.mp3,,,16.81,16795.8984375,127.7,0.04,51,1238,0.668,0.157,-74.6,-72.6
+corpus-fake,short/ambient_garbarek_hilliard_12s_128to320.mp3,,,16.06,13189.0869140625,63.4,1.0,514,0,,,,
+corpus-fake,fake_mp3/ambient_garbarek_hilliard_128to320.mp3,,,16.06,16042.236328125,86.2,0.998,1254,3,,,,
+corpus-fake,fake_mp3/ambient_garbarek_hilliard_160to320.mp3,,,16.89,16042.236328125,93.2,0.957,1203,54,0.935,0.045,-98.7,-94.5
+corpus-fake,fake_mp3/ambient_garbarek_hilliard_192to320.mp3,,,18.79,16042.236328125,92.5,0.879,1105,152,0.964,0.024,-99.4,-99.8
+corpus-fake,fake_mp3/ambient_garbarek_hilliard_V2to320.mp3,,,16.06,16042.236328125,94.0,0.996,1252,5,,,,
+corpus-fake,short/ambient_vangelis_12s_128to320.mp3,,,16.07,16074.5361328125,93.2,1.0,515,0,,,,
+corpus-fake,fake_mp3/ambient_vangelis_128to320.mp3,,,16.07,16074.5361328125,107.7,1.0,1289,0,,,,
+corpus-fake,fake_mp3/ambient_vangelis_160to320.mp3,,,16.07,16074.5361328125,118.0,0.999,1288,1,,,,
+corpus-fake,fake_mp3/ambient_vangelis_192to320.mp3,,,16.04,16074.5361328125,117.6,0.998,1286,3,,,,
+corpus-fake,fake_mp3/ambient_vangelis_V2to320.mp3,,,16.07,16074.5361328125,120.2,1.0,1289,0,,,,
+corpus-fake,short/cd24bit_badbadnotgood_12s_128to320.mp3,,,16.81,16106.8359375,108.7,0.779,401,114,0.935,0.02,-73.0,-71.7
+corpus-fake,fake_mp3/cd24bit_badbadnotgood_128to320.mp3,,,16.79,16752.83203125,88.5,0.669,862,427,0.819,0.074,-80.9,-70.8
+corpus-fake,fake_mp3/cd24bit_badbadnotgood_160to320.mp3,,,17.46,17420.361328125,108.5,0.126,162,1127,0.603,0.241,-83.3,-73.9
+corpus-fake,short/choral_palestrina_12s_128to320.mp3,,,16.07,16074.5361328125,104.0,1.0,515,0,,,,
+corpus-fake,fake_mp3/choral_palestrina_128to320.mp3,,,16.07,16074.5361328125,104.4,1.0,1208,0,,,,
+corpus-fake,fake_mp3/choral_palestrina_160to320.mp3,,,17.27,16074.5361328125,117.6,1.0,1208,0,,,,
+corpus-fake,fake_mp3/choral_palestrina_192to320.mp3,,,18.74,16074.5361328125,111.1,1.0,1208,0,,,,
+corpus-fake,fake_mp3/choral_palestrina_V2to320.mp3,,,16.07,16074.5361328125,120.4,1.0,1208,0,,,,
+corpus-fake,short/electronic_massiveattack_12s_128to320.mp3,,,16.49,16074.5361328125,86.9,0.994,512,3,,,,
+corpus-fake,fake_mp3/electronic_massiveattack_128to320.mp3,,,16.63,16085.302734375,96.7,0.995,1282,7,,,,
+corpus-fake,fake_mp3/electronic_massiveattack_160to320.mp3,,,17.42,16085.302734375,102.4,0.89,1147,142,0.827,0.118,-91.0,-83.4
+corpus-fake,fake_mp3/electronic_massiveattack_192to320.mp3,,,18.81,16074.5361328125,60.4,0.769,991,298,0.781,0.16,-92.6,-84.4
+corpus-fake,fake_mp3/electronic_massiveattack_V2to320.mp3,,,18.79,16106.8359375,113.0,0.927,1195,94,0.883,0.033,-89.7,-83.1
+corpus-fake,fake_mp3/electronic_skrillex_160to320.mp3,,,20.13,17452.6611328125,121.1,0.056,72,1217,0.986,0.0,-57.3,-65.7
+corpus-fake,short/guitar_hedges_12s_128to320.mp3,,,16.79,16074.5361328125,102.7,0.953,491,24,0.961,0.022,-87.6,-87.8
+corpus-fake,fake_mp3/guitar_hedges_128to320.mp3,,,16.77,16085.302734375,101.3,0.963,1241,48,0.962,0.028,-88.7,-90.2
+corpus-fake,fake_mp3/guitar_hedges_160to320.mp3,,,17.45,16074.5361328125,99.4,0.842,1085,204,0.969,0.006,-95.8,-97.6
+corpus-fake,fake_mp3/guitar_hedges_192to320.mp3,,,18.86,16031.4697265625,59.5,0.755,973,316,0.963,0.006,-99.6,-99.5
+corpus-fake,fake_mp3/guitar_hedges_V2to320.mp3,,,18.86,16074.5361328125,86.1,0.787,1015,274,0.966,0.001,-98.8,-98.5
+corpus-fake,short/hires48k24_muse_12s_128to320.mp3,,,16.55,16113.28125,104.5,0.787,441,119,0.846,0.061,-74.8,-62.6
+corpus-fake,fake_mp3/hires48k24_muse_128to320.mp3,,,16.55,16125.0,103.1,0.744,1045,359,0.921,0.023,-66.8,-61.4
+corpus-fake,fake_mp3/hires48k24_muse_160to320.mp3,,,17.48,17214.84375,53.1,0.432,607,797,0.836,0.04,-78.6,-67.4
+corpus-fake,fake_mp3/hires96k24_amarok_128to320.mp3,,,16.07,16074.5361328125,100.1,1.0,1289,0,,,,
+corpus-fake,fake_mp3/hires96k24_amarok_160to320.mp3,,,16.23,16074.5361328125,107.7,0.96,1238,51,0.91,0.065,-83.6,-79.2
+corpus-fake,fake_mp3/hires96k24_amarok_192to320.mp3,,,18.34,16074.5361328125,102.5,0.788,1016,273,0.936,0.024,-85.8,-84.2
+corpus-fake,fake_mp3/hires96k24_amarok_V2to320.mp3,,,18.56,16074.5361328125,107.3,0.868,1119,170,0.884,0.075,-87.4,-81.2
+corpus-fake,short/historic_piaf_12s_128to320.mp3,,,16.58,16074.5361328125,97.1,0.998,514,1,,,,
+corpus-fake,fake_mp3/historic_piaf_128to320.mp3,,,16.58,16074.5361328125,105.4,1.0,1289,0,,,,
+corpus-fake,fake_mp3/historic_piaf_160to320.mp3,,,17.33,16074.5361328125,90.8,0.877,1130,159,0.288,0.781,-100.4,-93.0
+corpus-fake,fake_mp3/historic_piaf_V2to320.mp3,,,16.04,16074.5361328125,111.2,0.993,1280,9,,,,
+corpus-fake,fake_mp3/historic_rjohnson_V2to320.mp3,,,19.46,13135.25390625,65.5,1.0,1289,0,,,,
+corpus-fake,short/jazz_coltrane_12s_128to320.mp3,,,16.79,16376.0009765625,50.7,0.732,377,138,0.77,0.154,-72.3,-64.1
+corpus-fake,fake_mp3/jazz_coltrane_128to320.mp3,,,16.76,16085.302734375,67.4,0.788,1016,273,0.767,0.144,-72.9,-66.3
+corpus-fake,fake_mp3/jazz_coltrane_160to320.mp3,,,17.47,17474.1943359375,105.6,0.095,123,1166,0.712,0.098,-75.4,-70.8
+corpus-fake,short/jazz_krall_12s_128to320.mp3,,,16.79,16731.298828125,100.3,0.631,325,190,0.917,0.025,-77.8,-71.3
+corpus-fake,fake_mp3/jazz_krall_128to320.mp3,,,16.79,16763.5986328125,102.3,0.663,855,434,0.893,0.034,-76.5,-70.6
+corpus-fake,fake_mp3/jazz_krall_160to320.mp3,,,17.46,17431.1279296875,108.5,0.213,274,1015,0.846,0.062,-85.2,-76.2
+corpus-fake,short/metal_rammstein_12s_128to320.mp3,,,16.65,16763.5986328125,105.5,0.282,145,370,0.846,0.103,-64.1,-59.3
+corpus-fake,fake_mp3/metal_rammstein_128to320.mp3,,,16.68,16763.5986328125,114.6,0.181,233,1056,0.802,0.086,-64.8,-57.7
+corpus-fake,fake_mp3/metal_rammstein_160to320.mp3,,,17.48,17463.427734375,120.8,0.027,35,1254,0.873,0.0,-66.0,-59.8
+corpus-fake,short/metal_soad_12s_128to320.mp3,,,20.09,16763.5986328125,87.6,0.39,201,314,0.781,0.164,-65.0,-57.3
+corpus-fake,fake_mp3/metal_soad_128to320.mp3,,,16.67,16795.8984375,89.4,0.47,606,683,0.861,0.104,-66.1,-59.5
+corpus-fake,fake_mp3/metal_soad_160to320.mp3,,,17.47,17452.6611328125,112.5,0.142,183,1106,0.923,0.0,-73.3,-67.4
+corpus-fake,fake_mp3/organ_torrent_128to320.mp3,,,16.04,16063.76953125,49.9,1.0,1289,0,,,,
+corpus-fake,fake_mp3/organ_torrent_160to320.mp3,,,16.04,16053.0029296875,105.1,1.0,1289,0,,,,
+corpus-fake,fake_mp3/organ_torrent_192to320.mp3,,,18.73,16074.5361328125,107.0,1.0,1289,0,,,,
+corpus-fake,fake_mp3/organ_torrent_V2to320.mp3,,,13.18,13242.919921875,113.8,1.0,1289,0,,,,
+corpus-fake,short/piano_einaudi_12s_128to320.mp3,,,16.07,16042.236328125,83.0,0.998,514,1,,,,
+corpus-fake,fake_mp3/piano_einaudi_160to320.mp3,,,16.04,16042.236328125,76.1,1.0,1289,0,,,,
+corpus-fake,fake_mp3/piano_einaudi_192to320.mp3,,,16.03,16063.76953125,72.2,1.0,1289,0,,,,
+corpus-fake,short/piano_winston_12s_128to320.mp3,,,16.07,16042.236328125,94.2,0.998,514,1,,,,
+corpus-fake,fake_mp3/piano_winston_128to320.mp3,,,16.07,16053.0029296875,101.6,1.0,1289,0,,,,
+corpus-fake,fake_mp3/piano_winston_160to320.mp3,,,16.04,16074.5361328125,112.3,1.0,1289,0,,,,
+corpus-fake,fake_mp3/piano_winston_192to320.mp3,,,18.68,16074.5361328125,112.3,0.998,1286,3,,,,
+corpus-fake,fake_mp3/piano_winston_V2to320.mp3,,,18.74,16074.5361328125,112.7,0.998,1287,2,,,,
+corpus-fake,short/pop_dualipa_12s_128to320.mp3,,,16.8,16117.6025390625,105.3,0.825,425,90,0.803,0.087,-71.6,-62.2
+corpus-fake,fake_mp3/pop_dualipa_128to320.mp3,,,16.79,16106.8359375,102.8,0.863,1112,177,0.827,0.067,-75.5,-62.4
+corpus-fake,fake_mp3/pop_dualipa_160to320.mp3,,,17.45,17097.36328125,56.2,0.42,542,747,0.811,0.114,-77.9,-66.9
+corpus-fake,short/progrock_thankyouscientist_12s_128to320.mp3,,,16.79,16106.8359375,99.2,0.854,440,75,0.791,0.134,-75.2,-66.8
+corpus-fake,fake_mp3/progrock_thankyouscientist_128to320.mp3,,,16.76,16106.8359375,113.8,0.933,1203,86,0.754,0.21,-72.9,-65.1
+corpus-fake,fake_mp3/progrock_thankyouscientist_160to320.mp3,,,17.43,16074.5361328125,78.4,0.521,671,618,0.746,0.204,-76.9,-67.8
+corpus-fake,short/strings_stolzman_12s_128to320.mp3,,,16.1,16053.0029296875,98.1,1.0,515,0,,,,
+corpus-fake,fake_mp3/strings_stolzman_128to320.mp3,,,16.07,16042.236328125,91.9,1.0,1289,0,,,,
+corpus-fake,fake_mp3/strings_stolzman_160to320.mp3,,,17.19,16053.0029296875,100.7,0.997,1285,4,,,,
+corpus-fake,fake_mp3/strings_stolzman_192to320.mp3,,,18.76,16074.5361328125,101.5,0.977,1259,30,0.836,0.11,-110.6,-105.7
+corpus-fake,fake_mp3/strings_stolzman_V2to320.mp3,,,16.07,16053.0029296875,101.9,0.987,1272,17,0.813,0.129,-110.8,-105.4
+corpus-fake,short/violin_bach_occulta_12s_128to320.mp3,,,16.53,16042.236328125,92.4,1.0,515,0,,,,
+corpus-fake,fake_mp3/violin_bach_occulta_128to320.mp3,,,16.74,16042.236328125,79.1,0.993,1280,9,,,,
+corpus-fake,fake_mp3/violin_bach_occulta_160to320.mp3,,,17.41,16053.0029296875,92.0,0.951,1226,63,0.938,0.049,-100.4,-98.1
+corpus-fake,fake_mp3/violin_bach_occulta_192to320.mp3,,,18.79,16042.236328125,66.0,0.839,1081,208,0.951,0.027,-103.6,-102.8
+corpus-fake,fake_mp3/violin_bach_occulta_V2to320.mp3,,,18.82,16053.0029296875,90.1,0.871,1123,166,0.955,0.022,-102.9,-101.4
+corpus-unverified,_sources/mp3_320nohdr_live_ironmaiden.mp3,,,18.99,16074.5361328125,110.4,0.845,1089,200,0.86,0.04,-82.6,-77.4
+corpus-fake,fake_mp3/realmp3_blade128_aute_to320.mp3,,,16.09,16031.4697265625,92.9,0.998,1286,3,,,,
+corpus-fake,fake_mp3/realmp3_blade192_gabriel_to320.mp3,,,20.19,16096.0693359375,85.5,0.652,840,449,0.949,0.012,-92.4,-91.1
+corpus-fake,fake_mp3/realmp3_fhg_vbr_belleseb_to320.mp3,,,16.07,16053.0029296875,113.6,1.0,1289,0,,,,
+corpus-fake,fake_mp3/realmp3_fhg_vbr_ringo_to320.mp3,,,18.1,16106.8359375,110.6,0.624,804,485,0.913,0.009,-74.3,-70.5
+corpus-fake,fake_mp3/realmp3_lamevbr_cocteau_to320.mp3,,,19.48,16042.236328125,72.5,0.515,664,625,0.859,0.026,-81.7,-76.6
+corpus-fake,fake_mp3/realmp3_vbr136_nolame_genesis_to320.mp3,,,16.29,16117.6025390625,112.2,0.943,1215,74,0.826,0.089,-84.1,-76.7
+library,Al Di Meola/Zurich (Live 2014-10-29)/01 - And i love her.mp3,,,19.94,17323.4619140625,52.1,0.933,1203,86,0.746,0.252,-98.4,-89.5
+library,Al Di Meola/Zurich (Live 2014-10-29)/08 - Eleanor Rigby.mp3,,,20.0,16085.302734375,50.8,0.898,1157,132,0.562,0.429,-97.8,-88.5
+library,Al Di Meola/Zurich (Live 2014-10-29)/14 - Adore.mp3,,,19.83,16031.4697265625,78.9,0.964,1237,46,0.767,0.251,-96.0,-88.9
+library,Al Di Meola/Zurich (Live 2014-10-29)/16 - Doble Concierto.mp3,,,19.98,16042.236328125,55.3,0.885,1141,148,0.674,0.321,-99.4,-87.3
+library,Al Di Meola/Zurich (Live 2014-10-29)/20 - Siberiana.mp3,,,20.06,16074.5361328125,48.4,0.913,1177,112,0.752,0.225,-98.8,-92.0
+library,"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/01 - Southbound Again.mp3",,,20.02,16042.236328125,48.6,0.997,1285,4,,,,
+library,"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/03 - Down To The Waterline.mp3",,,19.98,16042.236328125,50.5,0.955,1231,58,0.531,0.383,-101.7,-92.3
+library,"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/04 - In The Gallery.mp3",,,19.96,16042.236328125,52.0,0.967,1247,42,0.199,0.84,-104.8,-94.8
+library,"Dire Straits/Live at The Polytechnic, Leeds (1978-01-30) [Live]/07 - Me And My Friends.mp3",,,19.93,16042.236328125,61.5,0.978,1261,28,0.097,0.933,-104.5,-92.2
+library,Neil Young/Bridge Benefit 25_10_2014/01 - I'm Glad I Found You.mp3,,,19.98,16042.236328125,49.1,1.0,1289,0,,,,
+library,The Beatles-versiones/The Night That Changed America/01 - Intro.mp3,,,20.04,16569.7998046875,39.4,0.987,1250,17,0.855,0.143,-90.2,-85.5
+library,The Beatles-versiones/The Night That Changed America/09 - Yesterday.mp3,,,20.02,16386.767578125,58.8,0.936,1206,83,0.949,0.024,-91.9,-90.7
+library,The Beatles-versiones/The Night That Changed America/13 - Let It Be.mp3,,,20.06,17474.1943359375,49.5,0.818,1054,235,0.955,0.006,-94.1,-92.6
+library,Black Oak Arkansas/Raunch 'n' Roll/01 - Gettin' Kinda Cocky.mp3,,,20.07,16042.236328125,90.7,0.784,1011,278,0.849,0.088,-90.5,-77.4
+library,Black Oak Arkansas/Raunch 'n' Roll/02 - When Electricity Came to Arkansas.mp3,,,19.99,16042.236328125,95.0,0.798,1028,261,0.821,0.094,-91.0,-78.7
+library,"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/01 - Intro (Once Upon A Time In The West).mp3",,,20.06,16074.5361328125,91.4,0.572,737,552,0.87,0.068,-84.8,-77.6
+library,"Bruce Springsteen & The E Street Band/Live at Estadio Santiago Bernabéu, Madrid (2012-06-17)/02 - Badlands.mp3",,,19.88,16042.236328125,90.6,0.804,1037,252,0.87,0.059,-96.2,-80.5
+library,Cactus/One Way... Or Another/01 - Long Tall Sally.mp3,,,19.86,16106.8359375,109.4,0.739,952,337,0.916,0.028,-78.2,-74.4
+library,"Cactus/One Way... Or Another/02 - Rockout, Whatever You Feel Like.mp3",,,19.86,16106.8359375,101.0,0.664,856,433,0.853,0.076,-79.7,-72.8
+library,Cactus/One Way... Or Another/05 - Feel So Bad.mp3,,,19.96,16031.4697265625,46.8,0.419,540,749,0.86,0.002,-83.7,-75.4
+library,Cactus/One Way... Or Another/08 - One Way...Or Another.mp3,,,19.94,16074.5361328125,96.0,0.538,693,596,0.891,0.043,-72.0,-67.2
+library,Difícil Equilibrio/Flood/01 - Flood.mp3,,,20.03,16882.03125,47.7,0.573,738,551,0.972,0.0,-93.1,-94.7
+library,Difícil Equilibrio/Flood/02 - Firmamento.mp3,,,20.06,16042.236328125,44.6,0.968,1248,41,0.94,0.028,-95.5,-95.9
+library,Difícil Equilibrio/Flood/08 - Ruptura Part II.mp3,,,20.05,16074.5361328125,95.7,1.0,1289,0,,,,
+library,Difícil Equilibrio/Flood/09 - requiem (por Quim).mp3,,,20.02,16106.8359375,93.9,0.958,1234,54,0.818,0.13,-90.4,-74.4
+library,Difícil Equilibrio/Flood/11 - Desesperado i sin Salidas falsas.mp3,,,20.05,16935.8642578125,69.9,0.324,417,872,0.682,0.225,-89.6,-79.2
+library,Difícil Equilibrio/La Pèrdua/01 - Intro.mp3,,,20.14,16042.236328125,58.6,0.802,1034,255,0.995,0.0,-87.5,-97.7
+library,Difícil Equilibrio/Present Live Tiana 2008 [Live]/01 - 01 - Flood.mp3,,,20.14,15956.103515625,94.0,0.928,1196,93,0.912,0.079,-96.7,-91.9
+library,Difícil Equilibrio/Present Live Tiana 2008 [Live]/07 - Anhelo.mp3,,,20.14,16031.4697265625,114.3,0.971,1252,37,0.774,0.185,-90.1,-72.0
+library,Difícil Equilibrio/Present Live Tiana 2008 [Live]/13 - Progression.mp3,,,20.12,16009.9365234375,106.4,0.969,1249,40,0.855,0.078,-95.7,-74.9
+library,Electric Light Orchestra/The Electric Light Orchestra [40th Anniversary Edition]/01 - 10538 Overture (2001 Remaster).mp3,,,20.11,16203.7353515625,36.6,0.731,942,347,0.852,0.02,-96.4,-90.7
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - A Day In The Life.mp3,,,19.89,16074.5361328125,106.7,0.832,1072,217,0.946,0.035,-94.7,-93.3
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - Goodbye Pork Pie Hat-Brush With The Blues.mp3,,,20.02,16063.76953125,102.8,0.998,1275,2,,,,
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/01 - The Pump.mp3,,,19.86,16042.236328125,100.6,0.829,1068,221,0.931,0.045,-93.9,-91.6
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - Driftin' Blues.mp3,,,20.11,16106.8359375,123.4,0.763,984,305,0.403,0.61,-96.8,-94.0
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/02 - see you in a minute.mp3,,,20.18,16042.236328125,75.8,0.992,1279,10,0.818,0.029,-103.9,-101.9
+library,Eric Clapton & Jeff Beck/Two Blue Birds Fly [Live]/03 - Want To Take You Higher.mp3,,,19.84,16074.5361328125,104.4,0.899,1159,130,0.774,0.198,-94.4,-88.9
+library,Lacrimosa/Inferno/01 - Intro.mp3,,,20.04,16042.236328125,71.8,0.983,1267,22,0.966,0.031,-108.0,-109.4
+library,Lana Del Rey/God Bless America/01 - Happy Birthday Mr. President (Intro).mp3,,,20.19,16117.6025390625,115.3,0.895,1132,133,0.702,0.254,-78.9,-71.2
+library,Lana Del Rey/God Bless America/07 - Kinda Outta Luck.mp3,,,20.2,17452.6611328125,35.0,0.26,335,954,0.948,0.0,-83.4,-81.3
+library,Lana Del Rey/God Bless America/14 - Driving In Cars With Boys.mp3,,,20.19,16795.8984375,81.6,0.431,555,734,0.699,0.236,-73.1,-59.7
+library,Lana Del Rey/God Bless America/19 - National Anthem (Outro).mp3,,,20.17,16117.6025390625,110.2,0.896,1155,134,0.722,0.165,-85.8,-72.1
+library,Lana Del Rey/God Bless America/20 - I Sing The Body Electric (Live).mp3,,,20.12,16042.236328125,74.8,0.643,829,460,0.919,0.039,-97.3,-94.0
+library,Magic Pie/Maestro/01 - Opus Imperfectus Pt.1 The missing chord.mp3,,,20.16,17441.89453125,37.5,0.302,389,900,0.889,0.013,-79.5,-74.6
+library,Magic Pie/Maestro/06 - Everyday Hero.mp3,,,20.09,16139.1357421875,101.3,0.599,772,517,0.883,0.053,-77.4,-73.0
+library,Magic Pie/Maestro/07 - Opus Imperfectus Pt.2 Maestro.mp3,,,19.81,16063.76953125,76.3,0.477,615,674,0.864,0.034,-76.4,-71.5
+library,Public Image Ltd_/Public Image/01 - Theme.mp3,,,19.98,16117.6025390625,70.8,0.618,797,492,0.894,0.053,-90.6,-86.8
+library,Stereophonics/Keep Calm & Carry On/01 - she`s alright.mp3,,,20.18,16042.236328125,72.0,0.455,586,703,0.914,0.007,-82.2,-75.5
+library,Stereophonics/Keep Calm & Carry On/03 - beerbottle.mp3,,,20.21,16074.5361328125,109.1,0.832,1072,217,0.95,0.0,-87.7,-85.1
+library,Stereophonics/Keep Calm & Carry On/06 - i got your number.mp3,,,20.14,16042.236328125,85.7,0.507,654,635,0.845,0.044,-84.5,-75.0
+library,Stereophonics/Keep Calm & Carry On/09 - 100mph.mp3,,,20.18,16074.5361328125,110.9,0.649,837,452,0.885,0.01,-83.1,-77.1
+library,Stereophonics/Keep Calm & Carry On/11 - stuck in a rut.mp3,,,20.21,16042.236328125,66.7,0.478,616,673,0.939,0.002,-83.4,-80.9
+library,The Black Keys/LateNightTales- Matt Helders From Arctic Monkeys/01 - Thickfreakness.mp3,,,19.97,16182.2021484375,59.7,0.728,939,350,0.918,0.056,-84.9,-82.8
+library,The Black Keys/Live At The Mason Jar/01 - Busted.mp3,,,20.17,16989.697265625,55.2,0.5,645,644,0.988,0.0,-86.8,-91.0
+library,The Black Keys/Live At The Mason Jar/13 - No Trust.mp3,,,20.17,17043.5302734375,41.4,0.424,546,743,0.97,0.004,-89.9,-90.6
+library,The Black Keys/The Live EP/01 - No Trust.mp3,,,20.03,16063.76953125,97.5,0.682,879,410,0.964,0.009,-86.1,-86.0
+library,Van Morrison/Beautiful Vision/01 - Celtic Ray.mp3,,,20.16,16089.84375,57.2,0.675,947,457,0.993,0.0,-87.9,-93.3
+library,Van Morrison/Common One (Rem. & Exp. 2008)/01 - Haunts Of Ancient Peace.mp3,,,19.92,16042.96875,81.8,0.852,1196,208,0.979,0.01,-95.6,-98.1
+library,Van Morrison/Common One (Rem. & Exp. 2008)/02 - Summertime In England.mp3,,,20.0,16171.875,61.3,0.749,1052,352,0.977,0.001,-88.9,-90.7
+library,Van Morrison/Common One (Rem. & Exp. 2008)/04 - Wild Honey.mp3,,,20.07,16851.5625,46.2,0.603,843,556,0.948,0.005,-95.8,-93.2
+library,a-ha/Scoundrel Days [Japanese Deluxe Edition]/1-01 - Scoundrel Days.mp3,,,20.0,16957.3974609375,62.7,0.391,504,785,0.795,0.089,-81.0,-74.9

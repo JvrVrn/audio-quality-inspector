@@ -1201,9 +1201,11 @@ def _evaluate_track(
                     verdict_text = "Upscaled MP3 (Fake 320k from ~170-220k VBR)"
                     explanation = (
                         f"Median active spectrum has a sharp {bw_p50/1000.0:.1f} kHz sfb21 cutoff (slope {slope_p50:.0f} dB/kHz) "
-                        f"characteristic of a lower-bitrate VBR/MP3 source re-encoded to 320 kbps."
+                        f"characteristic of a lower-bitrate VBR/MP3 source re-encoded to 320 kbps. LAME can also leave "
+                        f"it in a genuine 320 kbps encode of a recording with very weak treble."
                     )
-                    confidence = 0.90
+                    # Known-genuine LAME 3.97-3.100 encodes of weak-treble sources show it too (see ALBUM_GENUINE_SHARE).
+                    confidence = 0.75
                     median_cliff_only = is_mp3_container  # the lattice can only confirm MP3s
                 else:
                     verdict_category = VerdictCategory.GENUINE
@@ -1376,10 +1378,11 @@ def _evaluate_track(
         )
 
 
-# The 320k median cliff never appears in a genuine LAME 3.100 encode we could verify, but 18 of the 61
-# library tracks it flags sit alone in albums that are otherwise Genuine 320 kbps, and nothing in the
-# file tells them from real Upscales (wayfinder ticket "Check the p50-branch Fakes on library LAME 320
-# files"). Such a track is Suspicious when at least this share of the album's other tracks is Genuine.
+# LAME 3.97-3.100 can leave the band above 16 kHz empty where the recording is faint there, so a genuine
+# 320k encode of a weak-treble recording can show the median cliff too (wayfinder ticket "Check whether
+# older LAME versions leave a 16 kHz cliff at 320 kbps"). 18 of the 61 library tracks it flags sit alone
+# in albums that are otherwise Genuine 320 kbps, and no per-file feature we measured tells them from real
+# Upscales. Such a track is Suspicious when at least this share of the album's other tracks is Genuine.
 ALBUM_GENUINE_SHARE = 0.6
 
 

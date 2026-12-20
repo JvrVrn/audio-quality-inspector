@@ -16,6 +16,8 @@ No. In most of the 23 files it is a hard edge at 16.0 kHz through loud music (Bl
 
 ## Does a genuine 320 ever show it?
 
+> **Corrected 2026-12-20:** yes, it does. LAME 3.97–3.100 leaves the cliff in genuine encodes of weak-treble recordings, which the sources below barely cover ([23 findings](23-older-lame-findings.md)).
+
 Not in anything we can verify:
 
 - The 57 genuine CBR 320 files of the tuning corpora: none has a p50 cliff ≤ 17.5 kHz.

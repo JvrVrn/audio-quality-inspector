@@ -622,6 +622,14 @@ class MedianCliffTests(_VerdictBase):
         self.assertTrue(r.median_cliff_only)
         self.assertEqual((r.lattice_hit, r.lattice_eligible), (0.013, 2593))
 
+    def test_median_cliff_alone_admits_the_genuine_explanation(self):
+        # Genuine LAME 3.99.5 -q 0 encode of Bowie's Hunky Dory, a weak-treble recording
+        r = self._run(self._track(False, 320, "CBR"), _details(20130, 86.5, True, bw_p50=16040, slope_p50=52.7),
+                      lattice=LatticeResult(0.015, 2000, 140, 1))
+        self.assertTrue(r.median_cliff_only)
+        self.assertIn("genuine 320 kbps encode of a recording with very weak treble", r.explanation)
+        self.assertLess(r.confidence, 0.8)
+
     def test_lattice_confirms_a_median_cliff(self):
         r = self._run(self._track(False, 320, "CBR"), _details(19860, 60.0, True, bw_p50=16040, slope_p50=101.0),
                       lattice=LatticeResult(0.392, 1600, 140, 1))
