@@ -60,7 +60,6 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 
 ## Not yet specified
 
-- **The veto's slope ≥ 60 gate after the codec-edge rule:** Opus no longer depends on it, but synthetic 320k transcodes and eight hole-free, grid-free library CDs at 20.27–20.74 kHz still do (Fake today; [08 findings](assets/08-band-limited-findings.md)). Whether a grid- or edge-based check could replace that gate, and on what proof (Fake → Genuine needs both tuning corpora), isn't clear yet. Since the hole bound, 18 corpus fake file-modes pass the hole part of the veto and only the edge or grid keeps them Fake ([05 findings](assets/05-hole-bound-findings.md)), so holes can't be that replacement.
 - **Calibration with a fitted model** (item 7, a measuring tool only): checking thresholds and calibrating confidences once the new features are settled. **Cutoff stability across windows** is a candidate feature to check there: a master's low-pass drifts about 0.7 kHz with content and LAME's doesn't, but it was not made a verdict condition ([15 findings](assets/15-band-limited-findings.md)).
 - **Final check:** score the **Sealed Set** once, measure runtime against the budget, update the handoff.
 
