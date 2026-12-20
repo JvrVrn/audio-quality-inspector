@@ -135,10 +135,33 @@ class VerdictRuleTests(_VerdictBase):
                       holes=HoleStats(1.95, 0.70, 0.67, 120000, 140000))
         self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
 
-    def test_steep_320_cliff_without_holes_stays_fake(self):
-        # stationary synthetic noise survives 320k with no holes; the steep LAME lowpass gives it away
+    def test_steep_320_cliff_without_holes_is_suspicious(self):
+        # Springsteen *The River* and stationary synthetic noise through LAME 320 -> 24-bit look the same here:
+        # a steep cliff, no holes, no grid, no codec edge (wayfinder ticket "Can the veto drop its slope gate")
         r = self._run(self._track(True), _details(20134, 71.9, True, hbt=True), holes=SMOOTH)
-        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+        self.assertIn("Band-Limited Master or ~320k Transcode", r.verdict_text)
+
+    def test_faint_grid_keeps_a_steep_hole_free_cliff_fake(self):
+        r = self._run(self._track(True), _details(20134, 71.9, True, hbt=True), holes=SMOOTH,
+                      grid=GridResult(4.8, 48, 0.04, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_faint_aac_grid_keeps_a_steep_hole_free_cliff_fake(self):
+        r = self._run(self._track(True), _details(20134, 71.9, True, hbt=True), holes=SMOOTH,
+                      aac=AacGridResult(4.8, 512, "sine", 0.04, 3))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_codec_edge_keeps_a_steep_hole_free_cliff_fake(self):
+        # electronic_massiveattack_fromopus160 (holdout, fast): slope 69, edge 20.109 kHz, no grid
+        r = self._run(self._track(True), _details(20170, 68.7, True), holes=SMOOTH,
+                      codec_edge=CodecEdge(edge_hz=20109.0, drop_db=22.1, blocks=10, block_iqr_hz=24.9))
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
+
+    def test_steep_hole_free_cliff_above_20_85k_stays_fake(self):
+        # the slope gate stays outside 19.8-20.85 kHz: no genuine file reached it there
+        r = self._run(self._track(True), _details(21300, 68.2, True, hbt=True), holes=SMOOTH)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE, r.verdict_text)
 
     def test_unmeasurable_band_does_not_veto(self):
         r = self._run(self._track(True), _details(20069, 36.0, True), holes=HoleStats(0.8, 1.2, 0.02, 3000, 140000))

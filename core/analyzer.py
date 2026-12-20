@@ -391,18 +391,15 @@ VETO_MAX_RATIO = 1.45     # hf/ref hole ratio, 99 % upper bound
 BAND_LIMITED_SUSPICIOUS_MIN_HZ = 19600.0
 
 
-def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> bool:
-    """
-    True when a ~20-20.8 kHz cliff is better explained by a mastering / resampling low-pass
-    than by a 320k MP3: the band below the cliff has no codec holes, and the cliff is gentler
-    than a LAME 320k lowpass usually is (60-140 dB/kHz; the gentler ones in the corpus all show
-    holes). Stationary test noise survives 320k without holes, so the slope gate is what keeps
-    those synthetic transcodes FAKE.
+VETO_MAX_SLOPE = 60.0  # dB/kHz; LAME 320k lowpasses measure 60-140
 
-    "No codec holes" means the 99 % upper bounds, not the point estimates, are clean, so a quiet
-    or short band qualifies only when its measurement is steady enough. Many 320k and Opus
-    transcodes have genuinely hole-free bands; the codec-edge and grid rules, which run after this
-    veto, are what keep those FAKE.
+
+def _has_clean_hole_bounds(holes: HoleStats) -> bool:
+    """
+    True when the 16-19.5 kHz band provably has none of the holes an MP3 leaves: the 99 % upper
+    bounds, not the point estimates, are clean, so a quiet or short band qualifies only when its
+    measurement is steady enough. Many 320k and Opus transcodes have genuinely hole-free bands;
+    the codec-edge and grid rules, which run after the cliff verdicts, are what keep those FAKE.
     """
     return (
         holes.hf_coverage >= HOLE_BOUND_MIN_COVERAGE
@@ -410,8 +407,21 @@ def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> b
         and holes.ratio_upper is not None
         and holes.hf_holes_upper < VETO_MAX_HF_HOLES
         and holes.ratio_upper < VETO_MAX_RATIO
-        and slope_db_per_khz < 60.0
     )
+
+
+def _is_smooth_mastering_lowpass(holes: HoleStats, slope_db_per_khz: float) -> bool:
+    """
+    True when a cliff is better explained by a mastering / resampling low-pass than by a 320k MP3:
+    the band below it has clean hole bounds, and the cliff is gentler than a LAME 320k lowpass
+    usually is (60-140 dB/kHz; the gentler ones in the corpus all show holes).
+
+    At 19.8-20.85 kHz a steep cliff with clean bounds is Suspicious rather than Fake (ticket 25):
+    there the grid and codec-edge rules catch every tuning-corpus Transcode the slope used to hold,
+    and only stationary synthetic noise through LAME 320 -> 24-bit, or a resampled 320k transcode
+    without holes, would rest on the slope alone.
+    """
+    return _has_clean_hole_bounds(holes) and slope_db_per_khz < VETO_MAX_SLOPE
 
 
 def _hole_bound_borderline(holes: HoleStats) -> bool:
@@ -966,6 +976,22 @@ def _evaluate_track(
                     looks_320 = (max_slope >= 25.0 or is_high_bitrate_transcode) and not has_dither
                     if _is_smooth_mastering_lowpass(holes(), max_slope):
                         verdict_category, verdict_text, explanation, confidence = mastering_lowpass_verdict()
+                    elif _has_clean_hole_bounds(holes()):
+                        # As steep as a LAME 320 lowpass, but hole-free. Library CDs (Springsteen *The River*,
+                        # Zappa, Ronstadt) look exactly like this; so does stationary noise through LAME 320 ->
+                        # 24-bit, and a resampled 320k transcode would. A faint MP3 or AAC grid turns it back
+                        # to Fake, and the codec-edge and strong-grid rules below still apply.
+                        band_limited_cliff = True
+                        h = holes()
+                        verdict_category = VerdictCategory.SUSPICIOUS
+                        verdict_text = f"Suspicious {lossless_label} (Band-Limited Master or ~320k Transcode?)"
+                        explanation = (
+                            f"Steep low-pass at {cutoff_khz:.1f} kHz (slope {max_slope:.0f} dB/kHz), as steep as a 320 kbps "
+                            f"MP3's, but the 16-19.5 kHz band has none of the holes an MP3 leaves ({h.hf_holes_pct:.1f}% of "
+                            f"cells vs {h.ref_holes_pct:.1f}% at 12-16 kHz) and no MP3 or AAC frame grid or 20 kHz codec edge. "
+                            f"Consistent with a steep mastering filter; could be either."
+                        )
+                        confidence = 0.6
                     elif (
                         looks_320
                         and not holes().measurable

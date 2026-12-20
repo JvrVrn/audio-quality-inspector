@@ -1,0 +1,163 @@
+dir:Bruce Springsteen/The River
+dir:Herbie Hancock/Round Midnight (Original Motion Picture Soundtrack)
+dir:Various Artists/The Best of James Bond - 30th Anniversary Edition
+dir:Cosecha del 55/Cosecha del 55, Vol. 3 - Zri
+dir:Frank Zappa/Waka-Jawaka & The Grand Wazoo
+dir:Linda Ronstadt/Canciones De Mi Padre
+dir:Neil Diamond/Hot August Night [Live]
+dir:Radio Futura/Escuela de calor - El directo de Radio Futura [Live]
+dir:King Crimson/Discipline
+dir:Tracy Chapman/Crossroads
+dir:The Clash/Should I Stay or Should I Go (Maxi 45 RPM & Rarities)
+dir:Stéphane Grappelli & Yehudi Menuhin/Play 'Jalousie'
+dir:Shadowfax/Pure Shadowfax
+file:Luigi Boccherini/Quintetos de cuerda (La música nocturna de Madrid)/01 - Streichquintett F-Dur, Op. 20, Nr. 4, G. 292 - I. Allegro moderato.flac
+file:Evanescence/Anywhere But Home [Live]/10 - Bring Me To Life.flac
+file:Avril Lavigne/B-Sides/06 - falling into history.flac
+file:Los Panchos/Los 60 De Los 60/06 - Sabor A Mí.flac
+file:Sade/The Ultimate Collection/2-01 - Cherish The Day.flac
+file:Lin-Manuel Miranda/Hamilton - An American Musical (Original Broadway Cast Recording)/18 - Guns And Ships.flac
+file:Wolfgang Amadeus Mozart/Mass in C minor, K. 427/01 - Ave verum corpus K. 618.flac
+file:Various Artists/Motown No. 1's/04 - My Guy [Single Version].flac
+file:Maná/MTV Unplugged [Live]/10 - Ana.flac
+file:Más Birras/Más Birras (1985-1993)/1-16 - Una historia como ésta Una Storia Come Questa.flac
+file:ROSALÍA/MOTOMAMI+/08 - G3 N15.flac
+file:Nirvana/Nevermind/10 - Stay Away.flac
+file:Johann Sebastian Bach/Matthäus Passion (Paul McCreesh)/1-11 - Evangelista Er Antwortete Und Sprach.flac
+file:Tears for Fears/The Hurting/09 - The Prisoner.flac
+file:Adolf Scherbaum/Lo sagrado y lo profano/14 - Giuseppe Torelli - Concierto nº 2 en re mayor - II. Adagio.flac
+file:Jimmy Weinstein/Sound Emotion/02 - Under the Bridge.flac
+file:Atrium Musicae de Madrid/Villancicos/06 - Chansonnier musical de Palacio-sg XV y XVI.flac
+file:Mostly Autumn/Graveyard Star/11 - The Diamond.flac
+file:Los Judíos en Aragón/Romances sefardíes/08 - La infanta parida.flac
+file:100 Best Opera Classics/100 Best Opera Classics/6-08 - Les pêcheurs de perles - C'est toi!... Au fond du temple saint.flac
+file:The Rolling Stones/A Bigger Bang/09 - - - This Place Is Empty.flac
+file:Tina Turner/Tina Live in Europe [Live]/2-11 - Overnight Sensation.flac
+file:Genesis/Seconds Out/2-03 - Dance on a Volcano.flac
+file:Electric Sandwich/Electric Sandwich/01 - China.flac
+file:The Corrs/Unplugged [Live]/11 - - - Old Town.flac
+file:Elvis Presley/20th Anniversary - His Greatest Love Songs/2-18 - My Boy.flac
+file:Pet Shop Boys/PopArt - The Hits/1-04 - What Have I Done to Deserve This.flac
+file:David Bowie/Hunky Dory/14 - Quicksand.flac
+file:Bauluna/Lunacy/11 - Restless.flac
+file:The Beatles-remastered/Past Masters [2009 Remaster]/1-15 - She's A Woman.flac
+file:Eric Clapton/Crossroads/2-15 - Mean Old World.flac
+file:Ara Malikian/The Incredible Story of Violin/04 - Ay Tikar Tikar.flac
+file:Radiohead/Kid A/01 - Everything In Its Right Place.flac
+file:Eduardo Paniagua Group/Danzas Medievales Españolas/08 - Li Rosignox (Teobaldo I Rey de.flac
+file:Green Day/Bullet In A Bible [Live]/12 - Minority.flac
+file:The Beatles/1/11 - Yesterday.flac
+file:King Crimson/Cirkus - The Young Persons' Guide to King Crimson [Live]/2-09 - Larks' Tongues in Aspic, Part II (Live).flac
+file:Green Day/Bullet In A Bible [Live]/04 - Are We The Waiting.flac
+file:David Sylvian/In Praise of Shamans Tour (Hammersmith Odeon, 1988)/1-07 - The Boy with the Gun.flac
+file:Nirvana/MTV Unplugged In New York [Live]/10 - Plateau [Live].flac
+file:Cristóbal de Morales/Officium Defunctorum (Hespèrion XX & Jordi Savall)/06 - Morales_ Responde Michi.flac
+file:Recopilatorios/Eternas II - The Best Jazz Vocals/2-07 - Just in Time.flac
+file:Taylor Swift/Lover/13 - False God.flac
+file:Children of the Revolution/Children of the Revolution/1-09 - Flowers in the Rain.flac
+file:Various Artists/Carols of the Nativity/12 - English-Tomorrow shall be my dancing day.flac
+file:Various Artists/Ella Wishes You a Swinging Christmas/09 - We three kings.flac
+file:Paramore/Paramore/06 - Ain’t It Fun.flac
+file:Franz Ferdinand/Franz Ferdinand/04 - The Dark Of The Matinée.flac
+file:Sting/Symphonicities/07 - When We Dance.flac
+file:Cosecha del 55/Cosecha del 55, Vol. 2 - Chu/07 - (Sittin' On) The Dock of the Bay.flac
+file:Peter Gabriel/Hit (The Definitive Collection)/1-14 - Red Rain.flac
+file:Lin-Manuel Miranda/Hamilton - An American Musical (Original Broadway Cast Recording)/39 - Blow Us All Away.flac
+file:The Who/Quadrophenia (Live at Madison Square Garden 1996) [Live]/2-05 - Won't Get Fooled Again.flac
+file:Kathleen Ferrier/Great Recordings of the Century - Mahler, Kindertotenlieder & Arias/16 - Gustav Mahler - Kindertotenlieder - IV. Oft denk' ich, sie sind nur ausgegangen!.flac
+file:Sidney Bechet & L'Orchestre d'André Reweliotty/En concert avec Europe 1 (1957-1958) [Live]/09 - Les oignons [Live].flac
+file:Anne Sofie von Otter/The Artist's Album/15 - Schubert - An Sylvia, D 891.flac
+file:Bruce Springsteen/Born in the U.S.A/06 - I'm On Fire.flac
+file:Panic! At The Disco/Viva Las Vengeance/07 - Say It Louder.flac
+file:Amy Winehouse/Back to Black/04 - Just Friends.flac
+file:Los Panchos/Los 60 De Los 60/11 - Si Tú Me Dices Ven.flac
+file:Pink Floyd/The Piper at the Gates of Dawn [40th Anniversary Deluxe Edition]/1-08 - The Gnome (Mono).flac
+file:Spoiler/The Return of King Sonic/02 - Caught.flac
+file:Arcane/Arcane Season 2 (Soundtrack from the Animated Series)/15 - Spin The Wheel (from the series Arcane League of Legends).flac
+file:Various Artists/El Rey León - El musical que conmueve al mundo/04 - Yo Voy A Ser Rey León.flac
+file:Fleetwood Mac/Rumours/2-11 - Think About It (Early Take).flac
+file:Eduardo Paniagua Group/Danzas Medievales Españolas/10 - Phelipe, je vous demand (Teoba.flac
+file:Miliki/¿Cómo están ustedes/1-10 - Chévere Chévere Chon.flac
+file:Louis Armstrong/Jazz in Paris - The Best Live Concert, Vol. 1 [Live]/01 - When It's Sleepy Time Down South (Live).flac
+file:Genesis/The Lamb Lies Down on Broadway (Live 1975-01-24)/2-12 - it.flac
+file:Antônio Carlos Jobim/Verve Jazz Masters 13/02 - Vivo Sonhando.flac
+file:Genesis/Archive 1967-75 (Disc 4)/4-03 - Pacidy.flac
+file:Pete Bardens/The Art of Levitation/07 - The Art of Levitation.flac
+file:Louisiana/Louisiana/01 - No hay valor.flac
+file:Peter Gabriel/Scratch My Back (Special Edition)/05 - Listening Wind.flac
+file:King Crimson/Larks, Starless and Bible Black - Live Red Black (Montaje) [Live]/1-11 - Trio (Live).flac
+file:Charlie Haden/Nocturne/06 - No Te Empenes Mas.flac
+file:Rammstein/Völkerball [Live]/15 - Sonne [Live].flac
+file:Enya/A Day Without Rain/09 - Pilgrim.flac
+file:Peter Gabriel/Up/04 - No Way Out.flac
+file:The Who/Thirty Years Of Maximum R&B/4-11 - My Wife [Live].flac
+file:Bo Burnham/What./04 - WDIDLN.flac
+file:Pink Floyd/The Dark Side of the Moon [Remastered]/09 - Eclipse.flac
+file:Cosecha del 55/Cosecha del 55, Vol. 2 - Chu/10 - Yeh, Yeh.flac
+file:Mercan Dede/Su/07 - Ab-ı Çeşm (Kerbela).flac
+file:Panic! At The Disco/Pretty. Odd/12 - Folkin' Around.flac
+file:The Darkness/Permission to Land/02 - Get Your Hands Off My Woman.flac
+file:Amaral/Amaral/01 - Rosita.flac
+file:The Beatles/1/27 - The Long And Winding Road.flac
+file:Recopilatorios/Nuevas Divas del Jazz/1-14 - Mean to Me.flac
+file:100 Best Opera Classics/100 Best Opera Classics/4-13 - Die Walküre - Leb wohl, du kühnes, herrliches Kind.flac
+file:Emilie Autumn/Opheliac (The Deluxe Edition)/2-05 - Asleep [acoustic version].flac
+file:Charles Mingus/Tijuana Moods/1-01 - Dizzy Moods.flac
+file:B.B. King & Eric Clapton/Riding With The King/01 - Riding With The King.flac
+file:Johnny Cash/American I - American Recordings/01 - Delia's Gone.flac
+file:The Doors/The Very Best of The Doors/2-10 - Peace prog.flac
+file:Laryssa Okada/Last Time I Saw You (Original Soundtrack)/19 - Ever After - Legend of the Five Dragons.flac
+file:Maná/MTV Unplugged [Live]/09 - Coladito.flac
+file:Maná/Amar Es Combatir/08 - Tú me salvaste.flac
+file:Lou Reed/The Raven/1-06 - The Valley Of Unrest.flac
+file:Peter Gabriel/Scratch My Back (Special Edition)/06 - The Power of the Heart.flac
+file:Joan Baez/The Best of Joan Baez/17 - If You Were a Carpenter.flac
+file:Lin-Manuel Miranda/Hamilton - An American Musical (Original Broadway Cast Recording)/06 - Farmer Refuted.flac
+file:Bob Dylan (Tributes)/May Your Song Always Be Sung Again/19 - Everything Is Broken.flac
+file:Pink Martini/Splendor in the Grass/05 - And Then You're Gone.flac
+file:Maná/MTV Unplugged [Live]/04 - Cuando los ángeles lloran.flac
+file:Teatro Arbolé/El caballero negro/12 - Arbolé - instrumental.flac
+file:Stéphane Grappelli & Yehudi Menuhin/Play 'Jalousie' and Other Great Hits/2-06 - Heat Wave.flac
+file:Bauluna/Lunacy/04 - Spring Melt.flac
+file:Taylor Swift/1989/03 - Style.flac
+file:Villancicos Populares/Villancicos Populares, Vol. 1/1-06 - Y en el portal de Belen.flac
+file:Jan Garbarek & The Hilliard Ensemble/Mnemosyne/1-02 - O Lord in Thee Is All My Trust.flac
+file:Tapiman/En ruta/08 - I'm so down.flac
+file:Amaral/Amaral/12 - No Sé Que Hacer Con Mi Vida.flac
+file:Camel/Camel/07 - Arubaluba.flac
+file:Genesis/Live in Frankfurt 05.07.07/2-10 - The Carpet Crawlers.flac
+file:George Harrison/Covered (MOJO Magazine)/07 - Isn't it a pity.flac
+file:Homenaje al People/Homenaje al People/1-15 - African Reggae.flac
+file:The Beatles/1/05 - Can't Buy Me Love.flac
+file:George Gershwin/An American In Paris/1-05 - By Strauss.flac
+file:The Beatles-versiones/Performs The Beatles/19 - Nowhere Man.flac
+file:Taylor Swift/Fearless (Taylor's Version)/25 - Don’t You (Taylor’s Version) (From The Vault).flac
+file:Olivia Rodrigo/GUTS (spilled)/15 - scared of my guitar.flac
+file:Vangelis/Chariots of Fire/06 - Jerusalem.flac
+file:Joan Baez/The Best of Joan Baez/09 - Donna Donna.flac
+file:The Silencers/Dance to the Holy Man/13 - Electric Storm.flac
+file:Leprous/The Congregation/08 - Slave.flac
+file:Homenaje al People/Homenaje al People/1-17 - Jamming.flac
+file:The Rolling Stones/Voodoo Lounge/09 - - - Brand New Car.flac
+file:Paramore/Re - This Is Why/10 - Crave (Re -  Claud).flac
+file:Neil Young/Caesaria, Israel (23_8_95) [Live]/1-05 - Mr. Soul.flac
+file:Leprous/The Congregation/05 - Triumphant.flac
+file:Amália Rodrigues/Amália Rodrigues [Disc 1-INCOMPLETO]/07 - Confesso.flac
+file:Cosecha del 55/Cosecha del 55, Vol. 2 - Chu/20 - Donna, Donna.flac
+file:Various Artists/60's/05 - Reach out until....flac
+file:John Mayall/Blues Giant (Stereo)/07 - Down in the Line.flac
+file:Garbage/Version 2.0/05 - Special.flac
+file:Peter Hammill/Chameleon in the Shadow of the Night/02 - Slender Threads.flac
+file:RPWL/A Show Beyond Man and Time [Live]/2-02 - The Wise In The Desert [Live].flac
+file:Joan Baez/Joan/01 - Be Not Too Hard.flac
+file:My Chemical Romance/The Black Parade/14 - Blood Hidden Track.flac
+file:Enrique y Ana/Barrio Sésamo y Los Gnomos/30 - Pista 30.flac
+file:Rammstein/Liebe Ist Für Alle Da/06 - Frühling In Paris.flac
+file:Franz Ferdinand/You Could Have It So Much Better/03 - This Boy.flac
+file:Maná/Revolución De Amor/08 - Sin tu cariño.flac
+file:Red Hot Chili Peppers/Blood Sugar Sex Magik/15 - My Lovely Man.flac
+file:Kerkhoff/Ponte Kerkhoff/13 - fin de semana en lloret.flac
+file:Burt Bacharach/Magic Moments - The Definitive Burt Bacharach Collection/2-20 - How About_.flac
+file:Green Day/Kerplunk!/01 - 2000 Light Years Away.flac
+file:Richard Stolzman/Begin Sweet World/08 - Aria.flac
+file:Bob Dylan/Les Bon Moments/01 - Restless Farewell.flac
