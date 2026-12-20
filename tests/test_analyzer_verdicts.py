@@ -638,7 +638,7 @@ class MedianCliffTests(_VerdictBase):
         self.assertFalse(r.median_cliff_only)
 
     def test_cutoff_fake_is_not_marked(self):
-        r = self._run(self._track(False, 320, "CBR"), _details(18990, 60.0, True, bw_p50=16070, slope_p50=110.4))
+        r = self._run(self._track(False, 320, "CBR"), _details(18790, 60.0, True, bw_p50=16070, slope_p50=110.4))
         self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
         self.assertFalse(r.median_cliff_only)
 
@@ -693,6 +693,109 @@ class MedianCliffTests(_VerdictBase):
         # A genuine V2 never claimed the band the 320k file is missing
         lone = self._lone()
         apply_album_consistency(self._full_band(9, kbps=190, mode="VBR") + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+
+class EmptiedTopBandTests(_VerdictBase):
+    """Cutoff rules on 320k MP3s whose top band LAME may have emptied itself: wayfinder ticket "Decide the
+    verdict for 320k MP3s whose top band LAME may have emptied". 18.95-19.4 kHz is Suspicious per file,
+    19.4-19.8 kHz only through the album step, and below 18.95 kHz (192k Upscales) stays Fake."""
+
+    NO_LATTICE = LatticeResult(0.0143, 1821, 140, 1)   # library-source Hives 192 -> 320, misaligned grids
+    CONFIRMED = LatticeResult(0.4781, 1715, 140, 1)    # Muse 192 -> 320
+
+    def _cut(self, cutoff, lattice=NO_LATTICE, mode="CBR", container=None, kbps=320, **details):
+        return self._run(self._track(False, kbps, mode, container), _details(cutoff, 90.0, True, **details), lattice=lattice)
+
+    def _full_band(self, n):
+        return [self._cut(20180) for _ in range(n)]
+
+    def test_cliff_in_the_window_is_suspicious(self):
+        # Genuine LAME 3.97 encode of Pet Sounds, and both edges of the window
+        for cutoff in (18950, 19020, 19400):
+            r = self._cut(cutoff)
+            self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, cutoff)
+            self.assertIn("LAME", r.explanation)
+            self.assertEqual((r.lattice_hit, r.lattice_eligible), (0.0143, 1821))
+            self.assertFalse(r.high_cliff_only)
+
+    def test_unread_lattice_leaves_the_window_suspicious(self):
+        for lattice in (None, LatticeResult(0.6, 99, 30, 1)):
+            self.assertEqual(self._cut(19020, lattice).verdict_category, VerdictCategory.SUSPICIOUS, lattice)
+
+    def test_median_cliff_does_not_make_the_window_fake(self):
+        # Genuine LAME 3.97 encode of Enya: the emptied band shows in both profiles
+        r = self._cut(19340, bw_p50=16030, slope_p50=58.2)
+        self.assertEqual(r.verdict_category, VerdictCategory.SUSPICIOUS, r.verdict_text)
+
+    def test_lattice_makes_the_window_fake(self):
+        r = self._cut(19000, self.CONFIRMED)
+        self.assertEqual(r.verdict_category, VerdictCategory.FAKE)
+        self.assertIn("coarser MP3", r.verdict_text)
+
+    def test_cliffs_outside_the_window_stay_fake(self):
+        for cutoff in (18830, 18940, 19410, 19800):  # 18.83: Hives 192 -> 320; 19.46: R. Johnson V2 -> 320
+            self.assertEqual(self._cut(cutoff).verdict_category, VerdictCategory.FAKE, cutoff)
+
+    def test_window_needs_a_44k1_cbr_320_mp3(self):
+        for kwargs in (dict(mode="VBR"), dict(mode=None), dict(container="M4A/AAC")):
+            self.assertEqual(self._cut(19020, **kwargs).verdict_category, VerdictCategory.FAKE, kwargs)
+        audio, _, seconds = self.decode.return_value
+        self.decode.return_value = (audio, 48000, seconds)  # a 192k Upscale lands at 19.0 kHz there
+        self.assertEqual(self._cut(19020).verdict_category, VerdictCategory.FAKE)
+        self.assertFalse(self._cut(19600).high_cliff_only)
+
+    def test_unconfirmed_cutoff_fake_admits_the_genuine_explanation(self):
+        for cutoff in (17400, 18830, 19510):
+            r = self._cut(cutoff)
+            self.assertEqual(r.verdict_category, VerdictCategory.FAKE, cutoff)
+            self.assertEqual(r.confidence, 0.75, cutoff)
+            self.assertIn("weak treble", r.explanation)
+
+    def test_lattice_confirms_a_cutoff_fake(self):
+        r = self._cut(19510, self.CONFIRMED)
+        self.assertIn("coarser MP3", r.verdict_text)
+        self.assertEqual(r.confidence, 0.92)
+        self.assertFalse(r.high_cliff_only)
+
+    def test_128k_cliff_keeps_its_verdict_and_skips_the_lattice(self):
+        # No genuine LAME encode measured has a cutoff at or below 16.8 kHz (lowest 17.33)
+        r = self._cut(16800, self.CONFIRMED)
+        self.assertEqual((r.verdict_text, r.confidence), ("Upscaled MP3 (Fake 320k from ~128k)", 0.96))
+        self.lattice_scan.assert_not_called()
+
+    def test_aac_cutoff_fake_keeps_its_confidence(self):
+        r = self._cut(18830, container="M4A/AAC")
+        self.assertEqual(r.confidence, 0.88)
+        self.assertNotIn("LAME", r.explanation)
+
+    # The album step -----------------------------------------------------------------------------
+
+    def test_lone_high_cliff_in_a_genuine_album_is_suspicious(self):
+        # Rufus T. Firefly, Todas las Cosas Buenas: 19.68 kHz, 9 of the 10 others Genuine
+        lone = self._cut(19680, LatticeResult(0.0211, 2000, 140, 1))
+        self.assertTrue(lone.high_cliff_only)
+        apply_album_consistency(self._full_band(6) + [self._cut(16040) for _ in range(4)] + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.SUSPICIOUS, lone.verdict_text)
+        self.assertIn("19.7 kHz", lone.verdict_text)
+        self.assertIn("6 of the 10 other tracks", lone.explanation)
+        self.assertEqual(lone.confidence, 0.6)
+
+    def test_high_cliff_stays_fake_below_the_album_share(self):
+        lone = self._cut(19680)
+        apply_album_consistency(self._full_band(5) + [self._cut(16040) for _ in range(4)] + [lone])
+        self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
+
+    def test_album_never_softens_a_192k_cliff_or_a_confirmed_one(self):
+        # Van Morrison, Still On Top: 18.79 kHz tracks in a compilation are likely real Upscales
+        low, confirmed = self._cut(18790), self._cut(19680, self.CONFIRMED)
+        apply_album_consistency(self._full_band(10) + [low, confirmed])
+        self.assertEqual(low.verdict_category, VerdictCategory.FAKE)
+        self.assertEqual(confirmed.verdict_category, VerdictCategory.FAKE)
+
+    def test_suspicious_window_tracks_do_not_vouch(self):
+        lone = self._cut(19680)
+        apply_album_consistency([self._cut(19020) for _ in range(10)] + [lone])
         self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
 
 

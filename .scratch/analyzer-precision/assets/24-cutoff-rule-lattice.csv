@@ -1,0 +1,238 @@
+set,file,expected,chain,fast_cat,fast_verdict,fast_cutoff_khz,fast_median_only,fast_hit,fast_elig,deep_cat,deep_verdict,deep_cutoff_khz,deep_median_only,deep_hit,deep_elig
+corpus,genuine_mp3/60srock_cream_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0174,3222,genuine,Genuine 320 kbps,20.17,False,0.018,6835
+corpus,genuine_mp3/60srock_cream_V0.mp3,genuine,lossless -> mp3 VBR V0,genuine,Genuine 320 kbps,20.68,False,0.019,2739,genuine,Genuine 320 kbps,20.68,False,0.0181,5480
+corpus,fake_mp3/60srock_cream_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.71,False,0.3626,728,fake,Upscaled MP3 (Fake 320k from ~128k),16.73,False,0.3881,1809
+corpus,fake_mp3/60srock_cream_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.5251,1596,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.4743,3546
+corpus,fake_mp3/60srock_cream_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.548,2533,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.5875,5755
+corpus,fake_mp3/60srock_cream_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.5942,2972,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.6108,5933
+corpus,genuine_mp3/ambient_enya_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.04,False,0.0,27,genuine,Genuine 320 kbps,20.02,False,0.0181,221
+corpus,fake_mp3/ambient_enya_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.3009,329,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.296,669
+corpus,fake_mp3/ambient_enya_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5145,517,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5211,1044
+corpus,fake_mp3/ambient_enya_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.6164,318,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5307,586
+corpus,fake_mp3/ambient_enya_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.6075,1404,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5922,3835
+corpus,genuine_mp3/choral_morales_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.11,False,0.018,111,genuine,Genuine 320 kbps,20.11,False,0.0146,411
+corpus,fake_mp3/choral_morales_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1945,401,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.2006,708
+corpus,fake_mp3/choral_morales_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.4516,744,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.4891,1648
+corpus,fake_mp3/choral_morales_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.05,False,0.505,602,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.4996,1143
+corpus,fake_mp3/choral_morales_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.5607,1639,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.5877,2862
+corpus,genuine_mp3/hires48k24_hazbin_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.45,False,0.0258,1741,genuine,Genuine 320 kbps,20.46,False,0.0177,3508
+corpus,fake_mp3/hires48k24_hazbin_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.75,False,0.2567,526,fake,Upscaled MP3 (Fake 320k from ~128k),16.71,False,0.2575,1375
+corpus,fake_mp3/hires48k24_hazbin_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2798,1047,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2791,2393
+corpus,fake_mp3/hires48k24_hazbin_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.94,False,0.3489,940,fake,Upscaled MP3 (Fake 320k from ~224k),18.94,False,0.3494,2430
+corpus,fake_mp3/hires48k24_hazbin_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.23,False,0.4272,1613,fake,Upscaled MP3 (Fake 320k from ~224k),18.22,False,0.4678,3557
+corpus,genuine_mp3/historic_ferrier_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.0,0,genuine,Genuine 320 kbps,20.16,False,0.0,0
+corpus,fake_mp3/historic_ferrier_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.65,False,0.0128,470,fake,Upscaled MP3 (Fake 320k from ~128k),16.65,False,0.0285,1052
+corpus,fake_mp3/historic_ferrier_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.36,False,0.0128,156,fake,Upscaled MP3 (Fake 320k from ~192k),17.37,False,0.0088,226
+corpus,fake_mp3/historic_ferrier_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~224k),18.76,False,0.0,0
+corpus,fake_mp3/historic_ferrier_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.0153,782,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.0146,2058
+corpus,genuine_mp3/piano_horowitz_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0,81,genuine,Genuine 320 kbps,20.12,False,0.017,235
+corpus,fake_mp3/piano_horowitz_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.0,False,0.2308,26,fake,Upscaled MP3 (Fake 320k from ~128k),16.01,False,0.1,90
+corpus,fake_mp3/piano_horowitz_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.25,False,0.2824,85,fake,Upscaled MP3 (Fake 320k from ~192k),17.23,False,0.401,207
+corpus,fake_mp3/piano_horowitz_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.64,False,0.617,47,fake,Upscaled MP3 (Fake 320k from ~224k),18.65,False,0.68,50
+corpus,fake_mp3/piano_horowitz_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),13.12,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~128k),13.12,False,0.1948,77
+corpus,genuine_mp3/pop_swift_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.24,False,0.0178,3098,genuine,Genuine 320 kbps,20.23,False,0.02,6308
+corpus,fake_mp3/pop_swift_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.2014,988,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.2073,2267
+corpus,fake_mp3/pop_swift_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2024,2209,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2205,4159
+corpus,fake_mp3/pop_swift_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.4425,2384,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.3432,4954
+corpus,fake_mp3/pop_swift_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.5402,2523,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.6253,5327
+corpus,genuine_mp3/rockjazz_zappa_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.18,False,0.0203,2018,genuine,Genuine 320 kbps,20.19,False,0.0178,4612
+corpus,fake_mp3/rockjazz_zappa_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.73,False,0.3173,810,fake,Upscaled MP3 (Fake 320k from ~128k),16.75,False,0.3499,1786
+corpus,fake_mp3/rockjazz_zappa_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.4989,1752,fake,Upscaled MP3 (Fake 320k from ~192k),17.43,False,0.5642,3481
+corpus,fake_mp3/rockjazz_zappa_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.78,False,0.705,1505,fake,Upscaled MP3 (Fake 320k from ~224k),18.81,False,0.807,3020
+corpus,fake_mp3/rockjazz_zappa_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.656,2372,fake,Upscaled MP3 (Fake 320k from ~224k),18.81,False,0.6943,4844
+corpus,genuine_mp3/tango_sextetomayor_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.21,False,0.008,871,genuine,Genuine 320 kbps,20.21,False,0.0124,1289
+corpus,fake_mp3/tango_sextetomayor_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.73,False,0.0813,972,fake,Upscaled MP3 (Fake 320k from ~128k),16.74,False,0.0772,1944
+corpus,fake_mp3/tango_sextetomayor_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.2594,987,fake,Upscaled MP3 (Fake 320k from ~192k),17.42,False,0.2317,2210
+corpus,fake_mp3/tango_sextetomayor_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.82,False,0.3844,346,fake,Upscaled MP3 (Fake 320k from ~224k),18.82,False,0.3984,851
+corpus,fake_mp3/tango_sextetomayor_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.3145,922,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.4203,2051
+corpus,fake_mp3/realmp3_128cbr_benson_to320.mp3,fake,library mp3 ~128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.0209,1148,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.0214,2293
+corpus,fake_mp3/realmp3_160_rush_to320.mp3,fake,library mp3 ~160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.0221,1671,fake,Upscaled MP3 (Fake 320k from ~192k),17.42,False,0.0184,3701
+corpus,fake_mp3/realmp3_192cbr_hives_to320.mp3,fake,library mp3 ~192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.0143,1821,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.0176,3690
+corpus,fake_mp3/realmp3_256cbr_isaak_to320.mp3,fake,library mp3 ~256 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.71,False,0.0126,1424,fake,Upscaled MP3 (Fake 320k from ~224k),18.72,False,0.0144,3186
+corpus,_sources/mp3_320cbr_aurora.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.23,False,0.0162,3270,genuine,Genuine 320 kbps,20.22,False,0.0168,5540
+corpus,_sources/mp3_320cbr_eldorado.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.21,False,0.0152,4266,genuine,Genuine 320 kbps,20.21,False,0.0166,7731
+corpus,_sources/mp3_320nohdr_billyjoel.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.46,False,0.015,2940,genuine,Genuine 320 kbps,20.47,False,0.017,5780
+corpus,_sources/mp3_320nohdr_razorlight.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.2,False,0.0162,3578,genuine,Genuine 320 kbps,19.99,False,0.0181,6033
+corpus,fake_mp3/realmp3_vbr188_feist_to320.mp3,fake,library mp3 ~188 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.0158,1832,fake,Upscaled MP3 (Fake 320k from ~224k),18.82,False,0.0195,3940
+corpus,fake_mp3/realmp3_vbr249_hives_to320.mp3,fake,library mp3 ~249 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~256k),19.51,False,0.016,3756,fake,Upscaled MP3 (Fake 320k from ~224k),19.5,False,0.0187,7072
+corpus,synthetic/128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~160k),16.81,False,0.314,1516,fake,Upscaled MP3 (Fake 320k from ~160k),16.81,False,0.2949,3418
+corpus,synthetic/genuine_cbr320.mp3,genuine,wav -> mp3 320,genuine,Genuine 320 kbps,20.25,False,0.0156,2764,genuine,Genuine 320 kbps,20.25,False,0.0124,5728
+corpus_holdout,genuine_mp3/ambient_garbarek_hilliard_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.02,False,0.0071,140,genuine,Genuine 320 kbps,20.03,False,0.0107,655
+corpus_holdout,short/ambient_garbarek_hilliard_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.11,False,0.0147,543,genuine,Genuine 320 kbps,20.11,False,0.0124,1288
+corpus_holdout,short/ambient_garbarek_hilliard_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.1556,90,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.1667,294
+corpus_holdout,fake_mp3/ambient_garbarek_hilliard_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.0711,661,fake,Upscaled MP3 (Fake 320k from ~128k),16.05,False,0.0708,974
+corpus_holdout,fake_mp3/ambient_garbarek_hilliard_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~160k),16.89,False,0.2656,723,fake,Upscaled MP3 (Fake 320k from ~128k),16.01,False,0.3086,1588
+corpus_holdout,fake_mp3/ambient_garbarek_hilliard_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.5,74,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.4345,603
+corpus_holdout,fake_mp3/ambient_garbarek_hilliard_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.3805,912,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.4629,1685
+corpus_holdout,genuine_mp3/ambient_vangelis_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0174,1032,genuine,Genuine 320 kbps,20.12,False,0.0155,2006
+corpus_holdout,short/ambient_vangelis_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0137,582,genuine,Genuine 320 kbps,20.12,False,0.0131,992
+corpus_holdout,short/ambient_vangelis_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1735,1602,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1823,3307
+corpus_holdout,fake_mp3/ambient_vangelis_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2579,1687,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2176,3336
+corpus_holdout,fake_mp3/ambient_vangelis_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.4363,2691,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.4254,5494
+corpus_holdout,fake_mp3/ambient_vangelis_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5632,831,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5471,1506
+corpus_holdout,fake_mp3/ambient_vangelis_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.5821,2474,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.5891,4734
+corpus_holdout,genuine_mp3/cd24bit_badbadnotgood_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.22,False,0.0205,781,genuine,Genuine 320 kbps,20.21,False,0.0157,1718
+corpus_holdout,short/cd24bit_badbadnotgood_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.21,False,0.0214,515,genuine,Genuine 320 kbps,20.21,False,0.0245,1022
+corpus_holdout,short/cd24bit_badbadnotgood_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~160k),16.81,False,0.1239,549,fake,Upscaled MP3 (Fake 320k from ~160k),16.81,False,0.1249,993
+corpus_holdout,fake_mp3/cd24bit_badbadnotgood_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.1412,921,fake,Upscaled MP3 (Fake 320k from ~128k),16.77,False,0.1623,1676
+corpus_holdout,fake_mp3/cd24bit_badbadnotgood_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.46,False,0.323,1062,fake,Upscaled MP3 (Fake 320k from ~192k),17.46,False,0.3425,2318
+corpus_holdout,fake_mp3/cd24bit_badbadnotgood_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.7083,720,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.6458,1036
+corpus_holdout,fake_mp3/cd24bit_badbadnotgood_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.4727,1394,fake,Upscaled MP3 (Fake 320k from ~224k),18.82,False,0.4918,2849
+corpus_holdout,genuine_mp3/choral_palestrina_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0124,1367,genuine,Genuine 320 kbps,20.17,False,0.014,2364
+corpus_holdout,short/choral_palestrina_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.18,False,0.0242,331,genuine,Genuine 320 kbps,20.18,False,0.0225,666
+corpus_holdout,short/choral_palestrina_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1682,321,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1886,700
+corpus_holdout,fake_mp3/choral_palestrina_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.3351,552,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2967,1230
+corpus_holdout,fake_mp3/choral_palestrina_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.27,False,0.6197,1241,fake,Upscaled MP3 (Fake 320k from ~192k),17.31,False,0.4876,2576
+corpus_holdout,fake_mp3/choral_palestrina_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.7454,1237,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.6757,2704
+corpus_holdout,fake_mp3/choral_palestrina_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.6509,3036,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.6426,5341
+corpus_holdout,genuine_mp3/electronic_massiveattack_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.18,False,0.0179,3126,genuine,Genuine 320 kbps,20.17,False,0.0182,7015
+corpus_holdout,short/electronic_massiveattack_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.16,False,0.0166,3746,genuine,Genuine 320 kbps,20.16,False,0.017,7584
+corpus_holdout,short/electronic_massiveattack_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.49,False,0.4516,888,fake,Upscaled MP3 (Fake 320k from ~128k),16.49,False,0.4143,2008
+corpus_holdout,fake_mp3/electronic_massiveattack_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.63,False,0.368,625,fake,Upscaled MP3 (Fake 320k from ~128k),16.68,False,0.4021,1696
+corpus_holdout,fake_mp3/electronic_massiveattack_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.42,False,0.4785,1812,fake,Upscaled MP3 (Fake 320k from ~192k),17.42,False,0.4455,4352
+corpus_holdout,fake_mp3/electronic_massiveattack_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.81,False,0.5806,2034,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.6397,4671
+corpus_holdout,fake_mp3/electronic_massiveattack_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.5645,2402,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.6399,5493
+corpus_holdout,genuine_mp3/electronic_skrillex_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.23,False,0.0154,4167,genuine,Genuine 320 kbps,20.23,False,0.0137,8541
+corpus_holdout,short/electronic_skrillex_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.24,False,0.0138,4424,genuine,Genuine 320 kbps,20.24,False,0.016,8736
+corpus_holdout,short/electronic_skrillex_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.17,False,0.135,3437,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.17,False,0.1368,7353
+corpus_holdout,fake_mp3/electronic_skrillex_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.16,False,0.1384,3222,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.16,False,0.1537,6623
+corpus_holdout,fake_mp3/electronic_skrillex_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.13,False,0.1349,3847,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.13,False,0.1247,8081
+corpus_holdout,fake_mp3/electronic_skrillex_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.13,False,0.1018,4065,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.13,False,0.1293,8274
+corpus_holdout,fake_mp3/electronic_skrillex_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.14,False,0.1671,3777,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.16,False,0.1738,8228
+corpus_holdout,genuine_mp3/guitar_hedges_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.22,False,0.0149,1885,genuine,Genuine 320 kbps,20.21,False,0.0176,3749
+corpus_holdout,short/guitar_hedges_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.2,False,0.0205,1996,genuine,Genuine 320 kbps,20.2,False,0.017,4364
+corpus_holdout,short/guitar_hedges_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.1203,923,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.1267,1689
+corpus_holdout,fake_mp3/guitar_hedges_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.77,False,0.1322,628,fake,Upscaled MP3 (Fake 320k from ~128k),16.77,False,0.1443,1428
+corpus_holdout,fake_mp3/guitar_hedges_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.45,False,0.4026,1587,fake,Upscaled MP3 (Fake 320k from ~192k),17.45,False,0.4162,2739
+corpus_holdout,fake_mp3/guitar_hedges_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.6528,1682,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.6228,3086
+corpus_holdout,fake_mp3/guitar_hedges_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.6679,2177,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.6133,4231
+corpus_holdout,genuine_mp3/hires48k24_muse_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.52,False,0.0202,2527,genuine,Genuine 320 kbps,20.52,False,0.0223,5509
+corpus_holdout,short/hires48k24_muse_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.51,False,0.0251,3626,genuine,Genuine 320 kbps,20.51,False,0.0223,6861
+corpus_holdout,short/hires48k24_muse_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.55,False,0.3269,875,fake,Upscaled MP3 (Fake 320k from ~128k),16.55,False,0.2798,1844
+corpus_holdout,fake_mp3/hires48k24_muse_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.55,False,0.2661,1022,fake,Upscaled MP3 (Fake 320k from ~128k),16.55,False,0.2756,1905
+corpus_holdout,fake_mp3/hires48k24_muse_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.48,False,0.3102,1947,fake,Upscaled MP3 (Fake 320k from ~192k),17.48,False,0.2799,3912
+corpus_holdout,fake_mp3/hires48k24_muse_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),19.0,False,0.4781,1715,fake,Upscaled MP3 (Fake 320k from ~224k),19.0,False,0.4762,3914
+corpus_holdout,fake_mp3/hires48k24_muse_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.21,False,0.5563,2380,fake,Upscaled MP3 (Fake 320k from ~224k),18.22,False,0.5612,4676
+corpus_holdout,genuine_mp3/hires96k24_amarok_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.03,False,0.02,2297,genuine,Genuine 320 kbps,20.03,False,0.0176,4439
+corpus_holdout,short/hires96k24_amarok_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.08,False,0.0,0,genuine,Genuine 320 kbps,20.08,False,0.0526,19
+corpus_holdout,short/hires96k24_amarok_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.6667,21,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.3158,57
+corpus_holdout,fake_mp3/hires96k24_amarok_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.3123,602,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2382,1360
+corpus_holdout,fake_mp3/hires96k24_amarok_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.23,False,0.5246,1159,fake,Upscaled MP3 (Fake 320k from ~192k),17.21,False,0.4494,2321
+corpus_holdout,fake_mp3/hires96k24_amarok_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.34,False,0.6924,1151,fake,Upscaled MP3 (Fake 320k from ~224k),18.39,False,0.643,2504
+corpus_holdout,fake_mp3/hires96k24_amarok_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.56,False,0.7689,1640,fake,Upscaled MP3 (Fake 320k from ~224k),18.6,False,0.7085,3461
+corpus_holdout,genuine_mp3/historic_django_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0,0,genuine,Genuine 320 kbps,20.11,False,0.0,0
+corpus_holdout,short/historic_django_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.0,0,genuine,Genuine 320 kbps,20.14,False,0.0,0
+corpus_holdout,short/historic_django_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.17,False,0.2899,138,fake,Upscaled MP3 (Fake 320k from ~128k),16.17,False,0.3182,220
+corpus_holdout,fake_mp3/historic_django_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.21,False,0.2192,73,fake,Upscaled MP3 (Fake 320k from ~128k),16.21,False,0.247,166
+corpus_holdout,fake_mp3/historic_django_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.29,False,0.3616,177,fake,Upscaled MP3 (Fake 320k from ~192k),17.57,False,0.3116,292
+corpus_holdout,fake_mp3/historic_django_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.67,False,0.5682,88,fake,Upscaled MP3 (Fake 320k from ~224k),18.67,False,0.4873,197
+corpus_holdout,fake_mp3/historic_django_V2to320.mp3,fake,mp3 V2 -> mp3 320,genuine,Genuine 320 kbps,6.43,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~128k),10.11,False,0.0,0
+corpus_holdout,genuine_mp3/historic_piaf_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0,0,genuine,Genuine 320 kbps,20.17,False,0.0667,15
+corpus_holdout,short/historic_piaf_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0,0,genuine,Genuine 320 kbps,20.17,False,0.0,0
+corpus_holdout,short/historic_piaf_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.58,False,0.018,333,fake,Upscaled MP3 (Fake 320k from ~128k),16.58,False,0.031,678
+corpus_holdout,fake_mp3/historic_piaf_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.58,False,0.0349,401,fake,Upscaled MP3 (Fake 320k from ~128k),16.57,False,0.0278,504
+corpus_holdout,fake_mp3/historic_piaf_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.33,False,0.0617,162,fake,Upscaled MP3 (Fake 320k from ~192k),17.33,False,0.1125,311
+corpus_holdout,fake_mp3/historic_piaf_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.72,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~224k),18.71,False,0.3333,15
+corpus_holdout,fake_mp3/historic_piaf_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.1154,312,fake,Upscaled MP3 (Fake 320k from ~128k),16.05,False,0.1042,595
+corpus_holdout,genuine_mp3/historic_rjohnson_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.0233,43,genuine,Genuine 320 kbps,20.13,False,0.0,28
+corpus_holdout,short/historic_rjohnson_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.0,0,genuine,Genuine 320 kbps,20.14,False,0.0,0
+corpus_holdout,short/historic_rjohnson_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0345,203,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0372,323
+corpus_holdout,fake_mp3/historic_rjohnson_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0194,155,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0485,392
+corpus_holdout,fake_mp3/historic_rjohnson_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.3,False,0.2262,168,fake,Upscaled MP3 (Fake 320k from ~192k),17.3,False,0.1765,357
+corpus_holdout,fake_mp3/historic_rjohnson_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.71,False,0.32,25,fake,Upscaled MP3 (Fake 320k from ~224k),18.71,False,0.3133,83
+corpus_holdout,fake_mp3/historic_rjohnson_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),19.46,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~224k),18.72,False,0.0,0
+corpus_holdout,genuine_mp3/jazz_coltrane_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.21,False,0.015,3400,genuine,Genuine 320 kbps,20.22,False,0.0148,6940
+corpus_holdout,short/jazz_coltrane_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.22,False,0.0191,2045,genuine,Genuine 320 kbps,20.22,False,0.0158,4118
+corpus_holdout,short/jazz_coltrane_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.4118,1593,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.3802,2901
+corpus_holdout,fake_mp3/jazz_coltrane_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.4187,1261,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.4431,2555
+corpus_holdout,fake_mp3/jazz_coltrane_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.7324,2631,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.7534,5064
+corpus_holdout,fake_mp3/jazz_coltrane_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.9186,2972,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.9219,6021
+corpus_holdout,fake_mp3/jazz_coltrane_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.8872,3076,fake,Upscaled MP3 (Fake 320k from ~224k),18.84,False,0.8534,6393
+corpus_holdout,genuine_mp3/jazz_krall_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.22,False,0.0179,2955,genuine,Genuine 320 kbps,20.22,False,0.0209,5837
+corpus_holdout,short/jazz_krall_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.24,False,0.0178,2358,genuine,Genuine 320 kbps,20.24,False,0.0181,4468
+corpus_holdout,short/jazz_krall_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.2189,868,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.2348,1691
+corpus_holdout,fake_mp3/jazz_krall_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.2763,1314,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.2762,2107
+corpus_holdout,fake_mp3/jazz_krall_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.46,False,0.2322,2192,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2215,4484
+corpus_holdout,fake_mp3/jazz_krall_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.338,2503,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.3346,4905
+corpus_holdout,fake_mp3/jazz_krall_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.5714,2380,fake,Upscaled MP3 (Fake 320k from ~224k),18.85,False,0.5979,4887
+corpus_holdout,genuine_mp3/metal_rammstein_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.23,False,0.016,4123,genuine,Genuine 320 kbps,20.23,False,0.0155,8588
+corpus_holdout,short/metal_rammstein_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.23,False,0.0165,4425,genuine,Genuine 320 kbps,20.23,False,0.016,8661
+corpus_holdout,short/metal_rammstein_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.65,False,0.2218,1483,fake,Upscaled MP3 (Fake 320k from ~128k),16.65,False,0.213,2948
+corpus_holdout,fake_mp3/metal_rammstein_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.68,False,0.2567,2244,fake,Upscaled MP3 (Fake 320k from ~128k),16.67,False,0.2441,4306
+corpus_holdout,fake_mp3/metal_rammstein_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.48,False,0.22,3509,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2044,7154
+corpus_holdout,fake_mp3/metal_rammstein_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.2583,3925,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.2499,8076
+corpus_holdout,fake_mp3/metal_rammstein_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.72,False,0.4447,3582,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.3912,7720
+corpus_holdout,genuine_mp3/metal_soad_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.2,False,0.0216,2033,genuine,Genuine 320 kbps,20.21,False,0.0168,4333
+corpus_holdout,short/metal_soad_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.2,False,0.0161,2928,genuine,Genuine 320 kbps,20.2,False,0.0182,6165
+corpus_holdout,short/metal_soad_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.09,False,0.2368,1098,fake,Upscaled MP3 (re-encoded from a coarser MP3),20.09,False,0.2544,2272
+corpus_holdout,fake_mp3/metal_soad_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.67,False,0.2435,727,fake,Upscaled MP3 (Fake 320k from ~128k),16.68,False,0.2278,1782
+corpus_holdout,fake_mp3/metal_soad_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2324,1609,fake,Upscaled MP3 (Fake 320k from ~192k),17.47,False,0.2893,2814
+corpus_holdout,fake_mp3/metal_soad_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.306,1657,fake,Upscaled MP3 (Fake 320k from ~224k),18.86,False,0.3388,3507
+corpus_holdout,fake_mp3/metal_soad_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.3914,2312,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.3946,4263
+corpus_holdout,genuine_mp3/organ_torrent_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0185,54,genuine,Genuine 320 kbps,20.17,False,0.0275,218
+corpus_holdout,short/organ_torrent_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0,0,genuine,Genuine 320 kbps,20.17,False,0.0,0
+corpus_holdout,short/organ_torrent_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.0915,317,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.0909,517
+corpus_holdout,fake_mp3/organ_torrent_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.0859,163,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.113,416
+corpus_holdout,fake_mp3/organ_torrent_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.3529,187,fake,Upscaled MP3 (Fake 320k from ~192k),17.22,False,0.3247,425
+corpus_holdout,fake_mp3/organ_torrent_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.73,False,0.5821,67,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.5172,116
+corpus_holdout,fake_mp3/organ_torrent_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),13.18,False,0.0,0,fake,Upscaled MP3 (Fake 320k from ~128k),13.14,False,0.0,0
+corpus_holdout,genuine_mp3/piano_einaudi_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.07,False,0.0162,309,genuine,Genuine 320 kbps,20.07,False,0.0177,958
+corpus_holdout,short/piano_einaudi_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.08,False,0.0154,1886,genuine,Genuine 320 kbps,20.08,False,0.0162,4148
+corpus_holdout,short/piano_einaudi_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2936,218,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.2282,425
+corpus_holdout,fake_mp3/piano_einaudi_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.1579,114,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.2112,303
+corpus_holdout,fake_mp3/piano_einaudi_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.5473,148,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.6047,511
+corpus_holdout,fake_mp3/piano_einaudi_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.625,40,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.6016,256
+corpus_holdout,fake_mp3/piano_einaudi_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.7971,138,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.819,431
+corpus_holdout,genuine_mp3/piano_winston_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0155,194,genuine,Genuine 320 kbps,20.13,False,0.0112,267
+corpus_holdout,short/piano_winston_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.0083,242,genuine,Genuine 320 kbps,20.14,False,0.0122,329
+corpus_holdout,short/piano_winston_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0692,1199,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0801,2322
+corpus_holdout,fake_mp3/piano_winston_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0896,1250,fake,Upscaled MP3 (Fake 320k from ~128k),16.06,False,0.0926,2419
+corpus_holdout,fake_mp3/piano_winston_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.04,False,0.3759,2112,fake,Upscaled MP3 (Fake 320k from ~128k),16.03,False,0.3728,4134
+corpus_holdout,fake_mp3/piano_winston_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.68,False,0.4551,534,fake,Upscaled MP3 (Fake 320k from ~224k),18.68,False,0.4154,1146
+corpus_holdout,fake_mp3/piano_winston_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.74,False,0.5178,1906,fake,Upscaled MP3 (Fake 320k from ~224k),18.76,False,0.492,3508
+corpus_holdout,genuine_mp3/pop_dualipa_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0152,2175,genuine,Genuine 320 kbps,20.18,False,0.0211,4021
+corpus_holdout,short/pop_dualipa_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.16,False,0.0136,2419,genuine,Genuine 320 kbps,20.16,False,0.0169,4746
+corpus_holdout,short/pop_dualipa_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.8,False,0.2609,805,fake,Upscaled MP3 (Fake 320k from ~128k),16.8,False,0.2585,1729
+corpus_holdout,fake_mp3/pop_dualipa_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.8,False,0.2974,1113,fake,Upscaled MP3 (Fake 320k from ~128k),16.8,False,0.2534,1859
+corpus_holdout,fake_mp3/pop_dualipa_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.45,False,0.2819,1667,fake,Upscaled MP3 (Fake 320k from ~192k),17.45,False,0.2428,3246
+corpus_holdout,fake_mp3/pop_dualipa_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.3229,1694,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.3277,3149
+corpus_holdout,fake_mp3/pop_dualipa_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.4068,1893,fake,Upscaled MP3 (Fake 320k from ~224k),18.83,False,0.3996,3759
+corpus_holdout,genuine_mp3/progrock_thankyouscientist_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,19.84,False,0.0158,3665,genuine,Genuine 320 kbps,19.96,False,0.0196,7331
+corpus_holdout,short/progrock_thankyouscientist_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,19.97,False,0.0174,2299,genuine,Genuine 320 kbps,19.97,False,0.0187,4643
+corpus_holdout,short/progrock_thankyouscientist_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.1949,1211,fake,Upscaled MP3 (Fake 320k from ~128k),16.79,False,0.1988,2082
+corpus_holdout,fake_mp3/progrock_thankyouscientist_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.2529,1111,fake,Upscaled MP3 (Fake 320k from ~128k),16.76,False,0.3363,2477
+corpus_holdout,fake_mp3/progrock_thankyouscientist_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.43,False,0.2907,2532,fake,Upscaled MP3 (Fake 320k from ~192k),17.44,False,0.3118,4991
+corpus_holdout,fake_mp3/progrock_thankyouscientist_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.4431,3074,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.4684,5950
+corpus_holdout,fake_mp3/progrock_thankyouscientist_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.78,False,0.5736,3117,fake,Upscaled MP3 (Fake 320k from ~224k),18.69,False,0.577,6250
+corpus_holdout,genuine_mp3/strings_stolzman_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.11,False,0.0185,162,genuine,Genuine 320 kbps,20.11,False,0.0102,294
+corpus_holdout,short/strings_stolzman_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.12,False,0.0178,338,genuine,Genuine 320 kbps,20.12,False,0.0199,553
+corpus_holdout,short/strings_stolzman_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.1,False,0.132,682,fake,Upscaled MP3 (Fake 320k from ~128k),16.1,False,0.1189,1438
+corpus_holdout,fake_mp3/strings_stolzman_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1089,918,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.1084,1669
+corpus_holdout,fake_mp3/strings_stolzman_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.19,False,0.3336,1079,fake,Upscaled MP3 (Fake 320k from ~192k),17.22,False,0.3551,2343
+corpus_holdout,fake_mp3/strings_stolzman_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.76,False,0.4702,436,fake,Upscaled MP3 (Fake 320k from ~224k),18.72,False,0.4531,1278
+corpus_holdout,fake_mp3/strings_stolzman_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.491,1216,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.4892,2404
+corpus_holdout,genuine_mp3/violin_bach_occulta_cbr320.mp3,genuine,lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.17,False,0.0191,418,genuine,Genuine 320 kbps,20.17,False,0.0092,757
+corpus_holdout,short/violin_bach_occulta_10s_cbr320.mp3,genuine,10 s lossless -> mp3 CBR 320,genuine,Genuine 320 kbps,20.14,False,0.012,581,genuine,Genuine 320 kbps,20.14,False,0.016,875
+corpus_holdout,short/violin_bach_occulta_12s_128to320.mp3,fake,12 s mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0656,122,fake,Upscaled MP3 (Fake 320k from ~128k),16.53,False,0.0204,196
+corpus_holdout,fake_mp3/violin_bach_occulta_128to320.mp3,fake,mp3 128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.74,False,0.0653,245,fake,Upscaled MP3 (Fake 320k from ~128k),16.73,False,0.0388,438
+corpus_holdout,fake_mp3/violin_bach_occulta_160to320.mp3,fake,mp3 160 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~192k),17.41,False,0.1478,203,fake,Upscaled MP3 (Fake 320k from ~192k),17.39,False,0.0917,469
+corpus_holdout,fake_mp3/violin_bach_occulta_192to320.mp3,fake,mp3 192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.79,False,0.3298,285,fake,Upscaled MP3 (Fake 320k from ~224k),18.78,False,0.2362,381
+corpus_holdout,fake_mp3/violin_bach_occulta_V2to320.mp3,fake,mp3 V2 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.82,False,0.4213,413,fake,Upscaled MP3 (Fake 320k from ~224k),18.8,False,0.3888,733
+corpus_holdout,_sources/mp3_320nohdr_choral_hilliard.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.38,False,0.0062,323,genuine,Genuine 320 kbps,20.38,False,0.0069,1307
+corpus_holdout,_sources/mp3_320nohdr_historic_goodman.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,5.91,False,0.0,0,genuine,Genuine 320 kbps,6.61,False,0.0,0
+corpus_holdout,_sources/mp3_320nohdr_live_ironmaiden.mp3,unverified,library mp3 ~320 kbps,fake,Upscaled MP3 (Fake 320k from ~224k),18.99,False,0.0157,3179,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),19.46,True,0.0176,6147
+corpus_holdout,_sources/mp3_320nohdr_nickcave.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.69,False,0.0176,2844,genuine,Genuine 320 kbps,20.71,False,0.0131,5558
+corpus_holdout,_sources/mp3_320nohdr_piano_albeniz.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,8.29,False,0.0153,327,genuine,Genuine 320 kbps,9.83,False,0.0135,2153
+corpus_holdout,fake_mp3/realmp3_abr256_cagetheelephant_to320.mp3,fake,library mp3 ~239 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~256k),19.51,False,0.0151,3109,fake,Upscaled MP3 (Fake 320k from ~256k),19.51,False,0.0148,4723
+corpus_holdout,fake_mp3/realmp3_blade128_aute_to320.mp3,fake,library mp3 ~128 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.09,False,0.0189,583,fake,Upscaled MP3 (Fake 320k from ~128k),16.09,False,0.0159,818
+corpus_holdout,fake_mp3/realmp3_blade192_gabriel_to320.mp3,fake,library mp3 ~192 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),20.19,True,0.0158,1015,fake,Upscaled MP3 (Fake 320k from ~170-220k VBR),20.19,True,0.016,2127
+corpus_holdout,_sources/mp3_cbr320_nolame_carpenter.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.17,False,0.0194,1757,genuine,Genuine 320 kbps,20.18,False,0.0202,3765
+corpus_holdout,fake_mp3/realmp3_fhg_vbr_belleseb_to320.mp3,fake,library mp3 ~235 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0166,2643,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0165,5218
+corpus_holdout,fake_mp3/realmp3_fhg_vbr_ringo_to320.mp3,fake,library mp3 ~224 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),18.1,False,0.0208,1631,fake,Upscaled MP3 (Fake 320k from ~224k),18.57,False,0.0207,3677
+corpus_holdout,fake_mp3/realmp3_lame391_224nohdr_neilyoung_to320.mp3,fake,library mp3 ~224 -> mp3 320,genuine,Genuine 320 kbps,20.14,False,0.0172,1221,genuine,Genuine 320 kbps,20.13,False,0.0174,2471
+corpus_holdout,fake_mp3/realmp3_lamevbr_cocteau_to320.mp3,fake,library mp3 ~191 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~224k),19.48,False,0.0169,2127,fake,Upscaled MP3 (Fake 320k from ~224k),19.49,False,0.0209,5019
+corpus_holdout,_sources/mp3_lavf_48k_cbr320_mccartney.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,20.3,False,0.0206,4068,genuine,Genuine 320 kbps,20.3,False,0.0214,8221
+corpus_holdout,fake_mp3/realmp3_lavf_cbr256_genauer_to320.mp3,fake,library mp3 ~256 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~256k),19.61,False,0.0126,2143,fake,Upscaled MP3 (Fake 320k from ~256k),19.55,False,0.0188,4047
+corpus_holdout,_sources/mp3_omt_48k_320nohdr_porcupine.mp3,unverified,library mp3 ~320 kbps,genuine,Genuine 320 kbps,19.82,False,0.0211,2705,genuine,Genuine 320 kbps,19.99,False,0.0189,6442
+corpus_holdout,fake_mp3/realmp3_vbr136_nolame_genesis_to320.mp3,fake,library mp3 ~141 -> mp3 320,fake,Upscaled MP3 (Fake 320k from ~128k),16.29,False,0.0173,1963,fake,Upscaled MP3 (Fake 320k from ~128k),16.07,False,0.0132,4707
+corpus_holdout,_sources/mp3_vbr_nolame_badalamenti.mp3,unverified,library mp3 ~313 kbps,genuine,Genuine 320 kbps,22.05,False,0.0088,3981,genuine,Genuine 320 kbps,22.05,False,0.0084,8079

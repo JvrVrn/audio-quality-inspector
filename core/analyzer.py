@@ -751,6 +751,15 @@ LATTICE_MIN_ELIGIBLE = 100
 LATTICE_GRANULES = {"fast": 150, "deep": 300}
 
 
+# LAME 3.97-3.100 can empty the top band of a genuine CBR 320 where the recording's treble is weak, which
+# leaves a cliff the cutoff rules read as an Upscale. At 44.1 kHz such cliffs spread over 17.3-19.8 kHz, but
+# between these limits the tuning corpora hold no Upscale the lattice misses (192k/V2 sources stop by
+# 18.86 kHz, V0/256k ones start at 19.46), while 67 of 217 such genuine encodes land there. Not applied at
+# 48 kHz, where a 192k source ends at 19.0 kHz. Wayfinder ticket "Decide the verdict for 320k MP3s whose top
+# band LAME may have emptied".
+LAME_EMPTIED_CLIFF_HZ = (18950.0, 19400.0)
+
+
 def _mp3_lattice(stereo_windows: List[StereoWindow], sample_rate: int, mode: str = "fast") -> Optional[LatticeResult]:
     """The requantisation lattice over the decoder's stereo windows; None when not measurable."""
     if not stereo_windows:
@@ -893,6 +902,8 @@ def _evaluate_track(
         aac: Optional[AacGridResult] = None
         lattice: Optional[LatticeResult] = None
         median_cliff_only = False
+        high_cliff_only = False
+        lattice_may_confirm = False  # a Fake resting on a cliff LAME can leave too
         band_limited_cliff = False
 
         if is_lossless:
@@ -1191,11 +1202,30 @@ def _evaluate_track(
                     verdict_text = "Upscaled MP3 (Fake 320k from ~128k)"
                     explanation = f"Nominal 320 kbps file has a ~128 kbps cutoff ({cutoff_khz:.1f} kHz). Wastes file size."
                     confidence = 0.96
+                elif (
+                    is_mp3_container and is_cbr and has_brickwall and sample_rate == 44100
+                    and LAME_EMPTIED_CLIFF_HZ[0] <= cutoff_hz <= LAME_EMPTIED_CLIFF_HZ[1]
+                ):
+                    verdict_category = VerdictCategory.SUSPICIOUS
+                    verdict_text = f"Suspicious 320 kbps ({cutoff_khz:.1f} kHz Cliff)"
+                    explanation = (
+                        f"Cutoff at {cutoff_khz:.1f} kHz does not reach standard 320 kbps range (~20 kHz). It may come from "
+                        f"a lower-bitrate source, but LAME also leaves this cliff in a genuine 320 kbps encode of a "
+                        f"recording with weak treble, and no earlier encode's quantiser lattice was found."
+                    )
+                    confidence = 0.6
                 elif has_brickwall and cutoff_hz <= limit_320 and not vbr_sfb21:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = f"Upscaled MP3 (Fake 320k from ~{min(est_bitrate, 256)}k)"
                     explanation = f"Cutoff at {cutoff_khz:.1f} kHz does not reach standard 320 kbps range (~20 kHz)."
                     confidence = 0.88
+                    if is_mp3_container:
+                        explanation += (
+                            " LAME can also leave such a cliff in a genuine 320 kbps encode of a recording with weak treble."
+                        )
+                        confidence = 0.75
+                        lattice_may_confirm = True
+                        high_cliff_only = is_cbr and sample_rate == 44100 and cutoff_hz > LAME_EMPTIED_CLIFF_HZ[1]
                 elif bw_p50 is not None and bw_p50 <= 17500 and slope_p50 >= 35.0 and not vbr_sfb21_p50:
                     verdict_category = VerdictCategory.FAKE
                     verdict_text = "Upscaled MP3 (Fake 320k from ~170-220k VBR)"
@@ -1206,7 +1236,7 @@ def _evaluate_track(
                     )
                     # Known-genuine LAME 3.97-3.100 encodes of weak-treble sources show it too (see ALBUM_GENUINE_SHARE).
                     confidence = 0.75
-                    median_cliff_only = is_mp3_container  # the lattice can only confirm MP3s
+                    median_cliff_only = lattice_may_confirm = is_mp3_container  # the lattice can only confirm MP3s
                 else:
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = "Genuine 320 kbps"
@@ -1299,9 +1329,9 @@ def _evaluate_track(
 
             # An Upscale's last encode still holds the earlier, coarser encode's quantiser lattice
             # whatever its cutoff. Too few bands or a low hit is no information: excerpts and
-            # resampled sources misalign the two grids. A median-cliff Fake is scanned too: the
-            # album step may soften it, but not when the lattice confirms it.
-            if is_mp3_container and (verdict_category != VerdictCategory.FAKE or median_cliff_only):
+            # resampled sources misalign the two grids. Fakes resting on a cliff that LAME can leave
+            # itself are scanned too: the lattice proves them, and the album step may soften the rest.
+            if is_mp3_container and (verdict_category != VerdictCategory.FAKE or lattice_may_confirm):
                 lattice = _mp3_lattice(stereo or [], sample_rate, mode)
                 if (
                     lattice is not None
@@ -1317,7 +1347,7 @@ def _evaluate_track(
                         f"again, whatever its cutoff ({cutoff_khz:.1f} kHz here)."
                     )
                     confidence = 0.92
-                    median_cliff_only = False
+                    median_cliff_only = high_cliff_only = False
 
         # Three windows can leave the veto's hole evidence on a knife edge; on the early-digital
         # library masters 3 more windows settle most of them the way a deep scan does. A FAKE
@@ -1360,6 +1390,7 @@ def _evaluate_track(
             lattice_hit=lattice.hit if lattice is not None else None,
             lattice_eligible=lattice.eligible if lattice is not None else None,
             median_cliff_only=median_cliff_only,
+            high_cliff_only=high_cliff_only,
         )
 
     except Exception as e:
@@ -1383,11 +1414,12 @@ def _evaluate_track(
 # older LAME versions leave a 16 kHz cliff at 320 kbps"). 18 of the 61 library tracks it flags sit alone
 # in albums that are otherwise Genuine 320 kbps, and no per-file feature we measured tells them from real
 # Upscales. Such a track is Suspicious when at least this share of the album's other tracks is Genuine.
+# The same goes for a cliff at 19.4-19.8 kHz, where genuine encodes and V0/256k Upscales overlap.
 ALBUM_GENUINE_SHARE = 0.6
 
 
-def _soften_lone_median_cliffs(tracks: List[AnalysisResult]) -> None:
-    """Turns median-cliff-only Fakes Suspicious in an album whose other tracks are Genuine 320 kbps."""
+def _soften_lone_cliffs(tracks: List[AnalysisResult]) -> None:
+    """Turns Fakes that rest only on a median or 19.4-19.8 kHz cliff Suspicious in a Genuine 320 kbps album."""
     def vouches(t: AnalysisResult) -> bool:
         return (
             t.track_info.container == "MP3"
@@ -1400,9 +1432,10 @@ def _soften_lone_median_cliffs(tracks: List[AnalysisResult]) -> None:
     if genuine < others * ALBUM_GENUINE_SHARE:
         return
     for t in tracks:
-        if t.median_cliff_only and t.verdict_category == VerdictCategory.FAKE:
+        if (t.median_cliff_only or t.high_cliff_only) and t.verdict_category == VerdictCategory.FAKE:
+            cliff = "Median" if t.median_cliff_only else f"{t.detected_cutoff_hz / 1000.0:.1f} kHz"
             t.verdict_category = VerdictCategory.SUSPICIOUS
-            t.verdict_text = "Suspicious 320 kbps (Median Cliff)"
+            t.verdict_text = f"Suspicious 320 kbps ({cliff} Cliff)"
             t.confidence = 0.6
             t.explanation += (
                 f" But {genuine} of the {others} other tracks in this album are genuine 320 kbps, and no earlier "
@@ -1419,7 +1452,8 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
     Confirmed FAKE tracks or tracks with detected brickwall cliffs are never overridden.
 
     One kind of FAKE is softened to Suspicious, never to Genuine: a 320k MP3 that rests only on its
-    median-spectrum cliff, in an album whose other tracks are mostly Genuine 320 kbps.
+    median-spectrum cliff or on a 19.4-19.8 kHz cliff, in an album whose other tracks are mostly
+    Genuine 320 kbps.
     """
     folders: dict = {}
     for r in results:
@@ -1430,7 +1464,7 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
         if len(tracks) < 3:
             continue
 
-        _soften_lone_median_cliffs(tracks)
+        _soften_lone_cliffs(tracks)
 
         genuine_lossless_count = sum(
             1 for t in tracks
