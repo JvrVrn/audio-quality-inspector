@@ -74,5 +74,5 @@ The first **Corpus**. Every file that scores ok on it must keep scoring ok.
 A **Corpus** that may be looked at while designing and adjusting rules. The **Baseline Corpus** and the held-out corpus are both tuning corpora now.
 
 **Sealed Set**:
-A **Corpus** built before a round of changes and scored only once, after the changes are frozen, so the result measures unseen material.
+A **Corpus** built before a round of changes and scored only once, after the changes are frozen, so the result measures unseen material. Once scored it is seen, like `corpus_final/`: it may be reported but not tuned on, and the next round needs a new **Sealed Set**.
 _Avoid_: Test set, validation set (both overloaded)

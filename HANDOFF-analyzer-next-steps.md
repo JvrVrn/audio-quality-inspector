@@ -1,115 +1,123 @@
-# Handoff: how to make the analyzer more precise
+# Handoff: the analyzer after the precision map
 
-This replaces `HANDOFF-analyzer-corpus-findings.md`. Everything listed there as fixed is now in the code, pinned by `tests/test_analyzer_verdicts.py` and summarised below. This file covers only what is still open and how to attack it.
+The analyzer-precision wayfinder map (`.scratch/analyzer-precision/map.md`, 27 tickets, `fae6540` → `0bfc5ed`) worked through the seven items of the previous version of this file. Each decision, with its measurements, lives in its ticket under `.scratch/analyzer-precision/issues/`, and each ticket's assets are in `assets/`. This file summarises:
 
-## Where it stands (2026-12-08)
+- what the analyzer does now;
+- the margins that matter;
+- what the map left as known misses;
+- how to validate the next change.
 
-| corpus | files scored | ok fast / deep | genuine called FAKE | role |
-|---|---|---|---|---|
-| `tests/test_samples/corpus/` | 250 | 246 / 246 | 0 | regression baseline; no ok file may go not ok |
-| `tests/test_samples/corpus_holdout/` | 693 | 655 / 652 | 0 | tuning set (used twice now) |
-| `tests/test_samples/corpus_final/` | 441 | 421 / 422 | 15 (file × mode) | seen once; **do not tune on it** |
+## Where it stands (2026-12-21, desktop, `0bfc5ed`)
 
-`tests/test_full_suite.py` passes 24/24 and `tests/test_analyzer_verdicts.py` passes 35/35. Headless `BatchScanWorker` runs had no errors: fast median 0.76 s/track, deep median 4.9 s on full-length tracks.
+| corpus | files scored | ok fast / deep | at the map's start | genuine called Fake (fast / deep) | role |
+|---|---|---|---|---|---|
+| `tests/test_samples/corpus/` | 250 | **250 / 250** | 246 / 246 | 0 / 0 | the **Baseline Corpus**: no ok file may go not ok |
+| `tests/test_samples/corpus_holdout/` | 910 | **897 / 898** | 783 / 775 | 0 / 0 | **Tuning Corpus**, now with AAC, Opus, V0, M4A and ALAC chains |
+| `tests/test_samples/corpus_final/` | 441 | **427 / 426** | 421 / 422 | 5 / 4 | seen; report only, **do not tune on it** |
+| `tests/test_samples/corpus_sealed/` | 804 | **794 / 789** | not scored | 0 / 3 | the **Sealed Set**, scored once at the end of the map |
 
-### Tools
+- **Lost ok files:** none on the two tuning corpora since the map's start. On `corpus_final/`, one library V0 → 320 Upscale went from Fake to Suspicious; that was the intended cost of the 18.95–19.4 kHz rule.
+- **Tests:** `tests/test_analyzer_verdicts.py` passes 154/154 and `tests/test_full_suite.py` 27/27.
+- **Details:** the Sealed Set and the final gate are in `.scratch/analyzer-precision/assets/27-final-check-findings.md`.
 
-- `tests/build_corpus.py --root DIR [--sources DIR] [--no-synthetic] [--short]` builds the labelled chains (genuine, from128 … fromV0, `_sr44k`, `_from320_up96k`, `short/`) from the source files in `DIR/_sources/`.
-- `tests/run_corpus.py --root DIR --workers 6 [--features] [--fast-only]` scores the corpus. It writes `results.csv` and `results.md` to `DIR`. `--features` also records the hole stats, p50 cliff, rule1/rule2 and the noise-floor step for every file, whether or not the verdict used them.
-- `tests/run_worker_headless.py FOLDER [--mode fast|deep]` runs the GUI worker offscreen and reports errors, verdict counts, album-consistency changes and per-track time.
-- Sources come from `\\192.168.1.254\home-server\media\music`. **That share is read-only: copy from it, never write.** Tracks already used are listed in `tests/test_samples/corpus*/_sources/*.source.txt`. Exclude them when picking new ones.
-- `.gitignore` excludes all of `tests/test_samples/` (generated audio and the three corpora of copyrighted music) and `tests/output_reports/`. A fresh clone has no corpora. A backup of the whole `tests/` folder, taken on 2026-12-17, is at `\\192.168.1.254\home-server\backup\audio-quality-inspector-tests\tests\` (over `ssh home-server`: `backup\audio-quality-inspector-tests\tests\`). Copy `test_samples/` and `output_reports/` from it into `tests/`, and take the scripts from git. Rebuild with `build_corpus.py` only if the backup is lost too. Back up any new corpus (the Sealed Set, for example) to the same place.
+**Runtime**, against the map's start. The budget is ~+0.3 s per track fast and ~+30 % deep, judged on the Windows laptop (i7-10750H). The desktop is 1.7–2.6x faster.
 
-### Rules in the analyzer, with the margins that matter
+- **Lossless:**
+  - laptop at ticket 21: +0.28 s fast, +1 % deep;
+  - desktop at `0bfc5ed`: +0.19 s fast, +7 % deep;
+  - the laptop estimate at `0bfc5ed` is about **+0.3 s fast and +0 % deep**.
+- **MP3:** no slower than the map's start in fast mode, and −18 % in deep. MP3 cliff Fakes that also pay the lattice scan cost about +0.1 s more on the laptop.
+- **Fast-mode escalation** costs early-digital collections +0.6 s per track. The human accepted that.
+- **The grid scans** run in a background thread, so a lossless track uses about 2 cores for part of its analysis.
 
-| rule (`core/analyzer.py`) | gate | genuine side | fake side |
+## Tools
+
+- **`tests/build_corpus.py --root DIR [--sources DIR] [--no-synthetic] [--short] [--formats]`** builds the labelled chains from `DIR/_sources/`. `--formats` adds AAC 128/256, Opus, MP3 → V0 Upscales, genuine AAC/ALAC M4A and real AAC → FLAC.
+- **`tests/run_corpus.py --root DIR --workers 6 [--features] [--fast-only]`** scores a corpus and writes `results.csv` and `results.md` into `DIR`. Each row carries the verdict, confidence and runtime per mode, and the fast verdict before the album step.
+  - `--features` adds every rule input: hole stats and their 99 % bounds, p50 cliff, rule1/rule2, noise-floor step, codec edge, MP3 and AAC **Grid Contrast**, and the MP3 **Lattice Hit**. They are recorded whether or not the verdict used them.
+  - Copy `results.csv` aside before a run if you want a diff.
+- **`tests/run_worker_headless.py FOLDER [--mode fast|deep]`** runs the GUI's worker offscreen and reports errors, verdict counts, album-step changes and per-track time.
+- **`tests/proto_paired_runtime.py FILES_GLOB DIR/start DIR/head . --reps 3`** times several exported versions of `core/` against each other, interleaved. This is how the budget is measured. Run it with nothing else running.
+- **The `tests/proto_*.py` scripts** are the map's throwaway prototypes. Each one's ticket says what it measured.
+- **Sources** come from `\\192.168.1.254\home-server\media\music` (`\\100.118.202.2\...` over Tailscale, or `ssh home-server`).
+  - **That share is read-only.** Tracks already used are listed in `tests/test_samples/corpus*/_sources/*.source.txt`.
+  - The share mangles names that contain `:`. Copy such files with `tar` on the server, into `~` rather than `/tmp`, then `scp` the archive down.
+- **`.gitignore` excludes `tests/test_samples/` and `tests/output_reports/`.**
+  - The backup is at `\\192.168.1.254\home-server\backup\audio-quality-inspector-tests\tests\`. It holds `corpus/`, `corpus_holdout/` (956 entries), `corpus_final/` and `corpus_sealed/`.
+  - Restore only `test_samples/` and `output_reports/` from it, and take the scripts from git.
+
+## How a verdict is reached, with the margins that matter
+
+The thresholds are in `core/analyzer.py` unless a module is named. The tickets named in brackets hold the measurements behind them.
+
+### Lossless containers (FLAC, WAV, AIFF, ALAC)
+
+| rule | gate | genuine side | fake side |
 |---|---|---|---|
-| Codec holes (`_has_codec_holes`), lossless with no cliff | hf holes ≥ 1.5 % and hf/ref ratio ≥ 2.0, measurable (coverage ≥ 0.2, ≥ 40 000 cells) | max 1.2 % / 1.21 | weakest caught 1.66 % / 2.4; missed BADBADNOTGOOD V0 at ratio 1.9 |
-| Smooth-lowpass veto, 19.8–20.85 kHz cliff | holes < 1.3 %, ratio < 1.45, slope < 60, measurable | Zappa slope 45–51 | Cream V0 holes 1.35–1.40 %; **Skrillex 320 → FLAC slope 58–59 passes as genuine** |
-| Early-digital low-pass → SUSPICIOUS | band unmeasurable, cut ≥ 20.3 kHz, slope < 45 | Winston, Vangelis, Jarrett at 20.49–20.54 | every LAME 320 lowpass measured 19.95–20.2 |
-| Noise-floor step (`_noise_floor_step`), lossless with no cliff | flat step ≥ 3.5 dB at 15.5–20.25 kHz; ≤ 19.6 kHz gives FAKE, above gives SUSPICIOUS | never fired on a genuine file in the three corpora | Horowitz 128/192 → FLAC still missed (the floor falls in stages) |
-| CBR upscale limits (B2) | 256-class ≤ 19.0 kHz, 224-class ≤ 18.0, 320-class ≤ 19.8 | **known false hits:** Mertens CBR 256 at 18.82, Victoria and Iotunn CBR 320 at 19.75–19.80 | upscales at 18.6–19.6. Option (a), making these SUSPICIOUS, was **declined on 2026-12-08** |
-| CBR 96→192 (B3) | p50 cliff ≤ 15.6 kHz and ref holes ≥ 3.5 % | p50 ≥ 16.03, holes ≤ 2.95 % | 4.2–6.4 % |
-| VBR sfb21 exemption (A1) | VBR/ABR cliff at 15.9–16.2 kHz is not upscale evidence | – | 128 → V0 upscales are invisible |
+| MP3 **Grid Contrast** (`core/mp3_grid.py`) [12, 20] | z ≥ 6 → Fake "Transcoded from MP3"; z 4–6 turns Genuine into Suspicious and keeps a band-limited cliff Fake | max z 1.79–1.87 on all corpora | 343 of 348 prototype MP3 Transcodes at z ≥ 6 (the parity fix raised the medians further); Garbarek 10 s 320 at z 3.75 is still missed |
+| AAC **Grid Contrast** (`core/aac_grid.py`) [13, 18] | same thresholds, sine and KBD windows, skipped when the MP3 z is ≥ 6 | z ≤ 2 | FFmpeg AAC ≥ 22, library AAC 32–76; quiet live Metheny 3.3 is missed |
+| **Codec Holes**, no cliff | hf ≥ 1.5 % and hf/ref ≥ 2.0 on a **Measurable Band** (coverage ≥ 0.2, ≥ 40 000 cells) | max 1.2 % / 1.21 | weakest caught 1.66 % / 2.4 |
+| Smooth-lowpass veto, cliff at 19.8–20.85 kHz [05, 25] | the 99 % block-jackknife upper bounds of hf holes < 1.3 % and hf/ref < 1.45 (coverage ≥ 0.1) | slope < 60: Genuine (Band-Limited Master). Steeper with no grid and no codec edge: Suspicious | a bound over its limit → Fake "~320k MP3". **Knife-edge:** Vollenweider (Sealed Set, deep) at 1.31 % and Victoria's 12 s excerpt are genuine masters called Fake here |
+| Fast-mode escalation [06, 17] | a non-Fake fast verdict in the veto zone whose bound straddles a limit or can't be measured is decided again on 6 windows | moves early-digital masters toward the deep verdict | +0.6 s on such collections |
+| Band-limited Suspicious, 19.6–19.8 kHz [15] | clean hole bounds, slope < 60, both grids at z < 4 | Victoria and Thank You Scientist masters | a grid at z ≥ 4 makes it Fake again; LAME 256 at 44.1 kHz (19.25–19.5 kHz) stays out of range |
+| Early-digital low-pass → Suspicious | band unmeasurable, cut ≥ 20.3 kHz, slope < 45 | Winston, Vangelis, Jarrett at 20.49–20.54 | every LAME 320 low-pass measures 19.95–20.2 |
+| Codec edge (Opus, LAME 320) [11] | steep, steady fine-spectrum edge (drop ≥ 9 dB): 20.02–20.12 kHz → Fake; 19.98–20.02 → Suspicious | one library album (Robe) in the Suspicious window | 68/68 Opus Transcodes |
+| **Noise-Floor Step** | flat step ≥ 3.5 dB at 15.5–20.25 kHz; ≤ 19.6 kHz → Fake, above → Suspicious | never fired on a genuine file | Horowitz 128/192 → FLAC (the floor falls in stages) |
+| Album step (`apply_album_consistency`) | ≥ 60 % of a folder (≥ 3 tracks) is Genuine Lossless reaching 20 kHz | clears Suspicious tracks with no brickwall and grids at z < 4 | never clears a Fake |
 
-## Can it be more precise? Yes. In order of expected gain:
+### MP3 containers
 
-### 1. A codec-forensics feature: MP3 quantisation on the MDCT grid (largest gain, research)
+| rule | gate | genuine side | fake side |
+|---|---|---|---|
+| CBR cliff limits | 224-class ≤ 18.0 kHz and 256-class ≤ 19.0 kHz → Fake; a cliff above 16.8 kHz gets confidence 0.75 | **false hit:** Mertens CBR 256 at 18.82 | Upscales at 18.6–19.6 |
+| 320k cliffs at 44.1 kHz CBR [23, 24] | 18.95–19.4 kHz → Suspicious unless the lattice confirms. 16.8–18.95 and 19.4–19.8 → Fake at 0.75, with the lattice tried. 19.4–19.8 is marked `high_cliff_only` | LAME 3.97–3.100 empties the top band of weak-treble genuine 320s (67 of 217 encodes land in 18.95–19.4) | V0/256k Upscales start at 19.46; V2/192k end by 18.86 |
+| 320k median cliff (p50 branch) [22] | "Fake 320k from ~170-220k VBR", marked `median_cliff_only` | album step: becomes Suspicious when the lattice doesn't confirm and ≥ 60 % of the folder's other tracks are Genuine MP3s at ≥ 300 kbps | — |
+| CBR 96 → 192 (B3) | p50 cliff ≤ 15.6 kHz and ref holes ≥ 3.5 % | p50 ≥ 16.03, holes ≤ 2.95 % | 4.2–6.4 % |
+| VBR sfb21 exemption (A1) | a VBR/ABR cliff at 15.9–16.2 kHz is not Upscale evidence | — | the sfb21-cliff 128 → V0 Upscales are left to the lattice |
+| Rule A, 128 → V0 [10] | VBR cliff at 16.2–16.85 kHz, ≥ 170 kbps, ref holes ≥ 2 % → Fake | Cream V5 at 150 kbps | below ~170 kbps it's a known miss |
+| MP3 **Lattice Hit** (`core/mp3_lattice.py`) [14, 19] | ≥ 100 eligible bands and hit ≥ 0.10 → Fake "Upscaled MP3". 150 granules in fast mode, 300 in deep. Runs when the verdict isn't Fake already, or is a 320k cliff Fake LAME could leave. A low hit never clears | max 0.042 (0.082 in the prototype) | synthetic Upscales have medians of 0.18–0.55; Isaak's library 256 scores 0.21 |
 
-Almost every remaining miss is a case where the **spectrum shape cannot tell** a genuine file from a transcode:
-- genuine band-limited masters against upscales (Mertens, Victoria, Iotunn);
-- V0 → FLAC of dense material that reaches Nyquist (Miles Davis, BADBADNOTGOOD);
-- music that ends at 6 kHz (Django, Robert Johnson, Goodman);
-- Horowitz 128/192;
-- Skrillex 320 → FLAC.
+AAC M4A files take the generic lossy branch. ALAC is read as lossless through `info.codec` [09].
 
-I checked whether the hole stats rescue the MP3-to-MP3 case. **They don't.** A genuine CBR 256 or 320 has its own codec holes (hf 2–6 %, ratio 2–9), and so does an upscale (ratio 0.5–6). Mertens genuine measures 2.21 % / 3.13, right among the fakes. Cutoff, p50 and slope overlap too. Threshold tuning on the current features has run out.
+**Confidences** are hand values. Ticket 26 found that the corpora can't calibrate them, but that their order is mostly right. Fakes that rest only on a cliff LAME can leave itself are at 0.75. Genuine 320 kbps is at 0.90, the same as below 320.
 
-The standard approach in audio forensics is to look for the previous codec directly. An MP3 decoder reconstructs audio from quantised MDCT coefficients on a fixed 576-sample granule grid. Re-analyse the decoded audio with MP3's own hybrid filterbank, or a plain 1152-window MDCT as an approximation, at each offset 0–575. At the true offset, the coefficients cluster on quantiser steps, and many are exactly or near zero. At other offsets they look continuous. This survives export to FLAC or WAV and a 320 re-encode, and it does not care where the cutoff is. See the "MP3 double compression detection" literature (Yang, Shi & Huang 2009; Qiao et al. 2013, using the statistics of small MDCT coefficients) and the "compression history" work on audio.
+## Known misses the map left
 
-How to approach it:
-- First, use the `prototype` skill and a throwaway script under `tests/`. Compute a "grid-aligned zero ratio" (offset peak against the median over offsets) for the genuine and fake chains in `corpus/` and `corpus_holdout/`.
-- Check separation on the hard cases above before touching `core/`.
-- Expect TPDF dither on 16-bit export (the corpus fakes are dithered, as Audacity does by default) to blur coefficients near zero in quiet bands. Measure on loud frames and low bands first.
-- For MP3 → MP3 upscales, look for a *second* grid. The new encode shares the grid with the old one only if the frames line up, and PyAV's encoder padding (576 + 529 samples) usually shifts it. A peak at a non-zero offset would be strong upscale evidence.
-- If it separates, add it as positive evidence in `evaluate_track`. Use it first to upgrade SUSPICIOUS to FAKE and to clear the B2 false hits (that addresses the declined option (a) with data instead of a threshold), and only then as a standalone FAKE rule.
-- Cost: one MDCT per offset is too slow. Search offsets on 2–3 s of audio, then measure at the best offset on the rest.
+None of these can be fixed by moving a threshold. Each needs new evidence.
 
-The same idea applies to AAC (1024-sample grid, 2048 window) once item 4 adds AAC chains.
+1. **Genuine Band-Limited Masters near the veto's hole bound.** In deep mode, Vollenweider measures 1.31 % against the 1.30 % limit. Victoria's 12 s excerpt also crosses it. Both are genuine masters with no grid and no codec edge, called Fake at confidence 0.88. A margin band around the bound that leads to Suspicious would fit "prefer Suspicious to a guess". It would have to pass the gate on the tuning corpora, never on the Sealed Set.
+2. **CBR Band-Limited Masters in MP3 containers.** Mertens CBR 256, Victoria and Iotunn CBR 320 have cliffs inside the Upscale ranges and lattice hits like genuine files. The Baseline-Corpus rule keeps them Fake. Option (a), making them Suspicious, was declined on 2026-12-08.
+3. **Library-source Upscales.** The source MP3 was cut from an excerpt, so its grid doesn't align with the second encode, and the Lattice Hit stays at genuine levels (0.015–0.026). Sealed-Set examples: GOGO 128, Lavf VBR, and non-LAME VBR → 320/256. The holdout has Neil Young, Blade, Cocteau and the iTunes Fugazi files. These fall to the cutoff rules only, and pass when the source's cutoff fits the target bitrate. A lattice search over offsets, rather than the container's own grid, is the untried idea. Its cost is unknown.
+4. **Narrow-band historic recordings** (Django, R. Johnson). These have no eligible lattice bands, and the cutoff says nothing when the music ends at 6–10 kHz. Fast and deep still disagree on Django V2 and V2 → V0. Below ~170 kbps, 128 → V0 looks like a genuine V4/V5.
+5. **Missed AAC grid in fast mode.** One Sealed-Set AAC 256 → FLAC scores fast z 0.33 against deep 37. Quiet material like Metheny's stays at z ~3.
+6. **Short genuine excerpts** (8–12 s) in the veto zone stay Suspicious, because their hole bound is too wide. That is the intended outcome.
+7. **Gentle low cutoffs on quiet choral material.** In deep mode, Fauré's genuine master reads a slope-15 cutoff at 17.85 kHz on a band with almost no signal (coverage 0.04), so it is Suspicious.
+8. **Non-44.1 kHz MP3 expectations.** A 22.05 kHz MPEG-2 MP3 (Sealed Set Dylan 160k) is read against 44.1 kHz cutoff expectations and called Fake. The Sealed Set's "→ 320 / → 256" chains from it are really 160 → 160, because MPEG-2 stops at 160 kbps. Their "fake" label is wrong.
 
-### 2. Replace the hard "measurable" gate with a confidence measure
+## Leads for a next effort (undecided)
 
-The hole rule switches off below 40 000 cells or below 0.2 coverage. That one gate causes most of the misses on quiet and short files (`short/`, Hedges V0 fast at 39 517 cells with ratio 3.3, Miles Davis V0 fast). It also forces the early-digital rule and the Skrillex and Nick Cave verdicts into guesswork.
-- Treat the hole counts as binomial, put a confidence interval on the hf/ref ratio, and decide on the interval's lower bound (for FAKE) or upper bound (for the smooth veto) instead of cell count.
-- Short noisy files then fall to "inconclusive" automatically, and strong evidence from 30 000 cells still counts.
-- In deep mode, pool cells across the whole track. Genuine short files reached a ratio of 1.34 at ~14 000 cells, so check the interval width on the genuine short files first.
-
-### 3. Escalate borderline fast-mode verdicts
-
-Fast and deep mode disagree on about 1 % of files (Albéniz library MP3: fast "Upscaled from ~128k", deep GENUINE; Einaudi from256.wav; Django fromV2). Fast mode decodes 3 × 10 s.
-- When a fast verdict lands near a gate (cliff within ±0.15 kHz of a limit, ratio within 0.3 of 2.0, or the band unmeasurable), decode 3 more windows and decide on the pooled data.
-- This only costs time on the few borderline files. Measure it with `run_worker_headless.py`.
-
-### 4. Cover formats the corpora never exercised
-
-None of these exist in any corpus yet, so the app's behaviour on them is unknown. Add the chains to `build_corpus.py` before writing rules for them:
-- AAC → FLAC (PyAV `aac` at 128/256, and real iTunes M4A from the share). AAC's lowpass and hole pattern differ from LAME's, and the hole rule was tuned only on MP3.
-- Opus → FLAC. Opus always low-passes at 20 kHz, which falls exactly in the 19.8–20.85 kHz branch.
-- VBR re-encodes (128 → V0, V2 → V0): the known blind spot of the A1 exemption.
-- Genuine M4A AAC and ALAC: the `is_lossless` refinement in `core/metadata.py`.
-
-### 5. More genuine band-limited masters before moving any edge
-
-- Victoria (Alia Vox, gentle 19.7 kHz master low-pass) is still FAKE, because the smooth veto starts at 19.8 kHz. Moving the edge down on one album would be fitting.
-- Collect 5–10 genuine masters with a 19.4–19.8 kHz low-pass first (early-90s CDs, Harmonia Mundi and Alia Vox early music, ECM) and check them with `run_corpus.py --features`.
-
-### 6. Use the encoder's own metadata where it exists
-
-The LAME tag stores the lowpass the encoder used. In the Xing/Info frame, the byte after the 9-byte encoder string holds it in units of 100 Hz. For **library** MP3s with a LAME tag, an audio cutoff far below the tag's lowpass suggests the source was already band-limited. That is an upscale, or a band-limited master, so on its own it means SUSPICIOUS, not FAKE. A cutoff that matches the tag supports "genuine". Note: files PyAV encodes write `Lavc` with lowpass 0, so test this only on the library MP3s in `_sources/`. Files without a header (OMT, iTunes, BladeEnc) have nothing to read.
-
-### 7. Calibrate confidence from the data instead of by hand
-
-The three `results.csv` files (with `--features`) hold about 1 400 labelled rows of features. After items 1–2:
-- fit a small model (logistic regression or a depth-3 tree), trained on `corpus/` + `corpus_holdout/` and tested on a new set;
-- use it to check whether the hand thresholds sit near the optimum, and to turn the fixed confidences (0.6, 0.8 …) into calibrated ones.
-
-Keep the shipped logic as readable rules. The model is a measuring tool, not a replacement.
+- Treat the veto's hole bound as a band rather than a line: inside the band → Suspicious (miss 1). This is the only lead the Sealed Set points at directly.
+- A lattice offset search for library-source Upscales (miss 3), within the fast-mode budget.
+- Scale the cutoff expectations to the sample rate for MPEG-2 and 2.5 files (miss 8).
+- More windows for the fast AAC grid search, measured against the +0.3 s budget (miss 5).
+- A new **Sealed Set** before the next round. The current one has now been scored, so it joins `corpus_final/` as "seen, report only".
 
 ## How to validate any change
 
-1. Re-run both tuning corpora after every change. `corpus/` must stay at 246/250 with no ok file going not ok, and `corpus_holdout/` must not get worse:
+1. Re-run both tuning corpora after every change to `core/`. No ok file on `corpus/` may go not ok, and `corpus_holdout/` must not get worse:
    ```powershell
    .venv\Scripts\python.exe -X utf8 tests\run_corpus.py --root tests\test_samples\corpus --workers 6 --features
    .venv\Scripts\python.exe -X utf8 tests\run_corpus.py --root tests\test_samples\corpus_holdout --workers 6 --features
    ```
-   Copy `results.csv` aside before each run if you want a diff, because the run overwrites it.
-2. Run `tests\test_full_suite.py` and `tests\test_analyzer_verdicts.py`, and add a verdict test for each new rule (stub the spectrum as `HeldOutRuleTests` does).
-3. `corpus_final/` has already been looked at once. For a real out-of-sample check after the next round, **build a fourth set** from the share (new albums, excluding every `_sources/*.source.txt`), score it once, and report it without tuning on it.
-4. Check runtime with `tests\run_worker_headless.py` (deep mode on long hi-res files is the worst case, ~15 s).
+   Compare per file against a saved `results.csv`; `tests\proto_final_check.py START.csv HEAD.csv` lists lost files and category moves.
+2. Run `tests\test_full_suite.py` and `tests\test_analyzer_verdicts.py`, and add a verdict test for each new rule. Stub the spectrum as the existing rule tests do.
+3. Measure runtime paired against the previous build with `tests\proto_paired_runtime.py`, on the laptop if the change touches fast mode.
+4. **Strictness:** new evidence may upgrade Suspicious to Fake or Genuine. Flipping Fake to Genuine needs proof on both tuning corpora. Prefer Suspicious to a guess.
 
-## Unverified library files (possible real-world upscales, worth a spectrogram look)
+## Unverified library files (worth a spectrogram look)
 
-- `corpus/_sources/mp3_256cbr_isaak.mp3`: LAME `-b 256` tag, but the audio cuts at 18.77 kHz.
-- `corpus_holdout/_sources/mp3_320nohdr_live_ironmaiden.mp3`: cut 18.99–19.46 kHz.
-- `corpus_final/_sources/mp3_omt_48k_320nohdr_porcupine_nil.mp3`: cut 18.98 kHz; its sibling album is 19.8–20.0.
-- `corpus_holdout/_sources/mp3_320nohdr_piano_albeniz.mp3`: fast and deep disagree (see item 3).
+- `corpus/_sources/mp3_256cbr_isaak.mp3`: LAME `-b 256`, cut at 18.77 kHz, Fake, and the lattice agrees (hit 0.21). It is very likely a real-world Upscale.
+- `corpus_holdout/_sources/mp3_320nohdr_live_ironmaiden.mp3`: cut at 18.99 kHz, Fake in both modes, lattice hit 0.016.
+- `corpus_final/_sources/mp3_omt_48k_320nohdr_porcupine_nil.mp3`: cut at 18.98 kHz, Fake. Its sibling album is Genuine at 19.8 kHz.
+- `corpus_holdout/_sources/mp3_320nohdr_piano_albeniz.mp3`: fast mode says "Fake 320k from ~128k" and deep mode says Genuine.
+- `corpus_sealed/_sources/mp3_320nohdr_48k_knopfler_live.mp3`: Fake through the median cliff.
