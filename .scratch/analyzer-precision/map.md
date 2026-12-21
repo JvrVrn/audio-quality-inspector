@@ -61,8 +61,7 @@ The improvements in `HANDOFF-analyzer-next-steps.md` (items 1–6) are designed,
 
 ## Not yet specified
 
-- **Calibration with a fitted model** (item 7, a measuring tool only): checking thresholds and calibrating confidences once the new features are settled. **Cutoff stability across windows** is a candidate feature to check there: a master's low-pass drifts about 0.7 kHz with content and LAME's doesn't, but it was not made a verdict condition ([15 findings](assets/15-band-limited-findings.md)).
-- **Final check:** score the **Sealed Set** once, measure runtime against the budget, update the handoff.
+<!-- empty: the remaining fog graduated into the calibration and final-check tickets -->
 
 ## Out of scope
 
