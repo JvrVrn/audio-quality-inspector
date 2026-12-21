@@ -1,0 +1,43 @@
+group,corpus,file,expected,chain,fast_cat,deep_cat,deep_cutoff,duration_s,chunks,walled,cut_median,cut_iqr,cut_range,cut_std
+extra,extra,The Best of James Bond - 30th Anniversary Edition/09 - All Time High.flac,genuine,library master,,,,185.3,16,8,20.3,0.0,0.0,0.0
+extra,extra,Escuela de calor - El directo de Radio Futura [Live]/10 - No tocarte [Live].flac,genuine,library master,,,,471.2,16,15,20.747,0.005,0.377,0.087
+extra,extra,Round Midnight (Original Motion Picture Soundtrack)/02 - Body and Soul.flac,genuine,library master,,,,354.7,16,16,20.327,0.011,0.043,0.009
+extra,extra,The River/1-07 - The Ties That Bind.flac,genuine,library master,,,,257.6,16,16,20.268,0.013,0.043,0.011
+extra,extra,"Cosecha del 55, Vol. 3 - Zri/12 - Flamenco.flac",genuine,library master,,,,119.9,16,16,20.672,0.013,0.043,0.014
+extra,extra,Crossroads/01 - Crossroads.flac,genuine,library master,,,,254.9,16,16,20.736,0.013,0.043,0.012
+extra,extra,Waka-Jawaka & The Grand Wazoo/04 - WakaJawaka.flac,genuine,library master,,,,680.1,16,15,20.65,0.016,0.054,0.015
+extra,extra,The River/2-09 - Wreck On The Highway.flac,genuine,library master,,,,233.9,16,15,20.274,0.022,0.108,0.027
+extra,extra,Canciones De Mi Padre/01 - Por Un Amor.flac,genuine,library master,,,,181.0,16,15,20.597,0.022,0.215,0.044
+extra,extra,Escuela de calor - El directo de Radio Futura [Live]/08 - La estatua del jardín botánico [Live].flac,genuine,library master,,,,358.7,16,16,20.747,0.022,0.323,0.075
+extra,extra,Should I Stay or Should I Go (Maxi 45 RPM & Rarities)/11 - Train in Vain.flac,genuine,library master,,,,192.6,16,15,20.726,0.022,0.409,0.118
+extra,extra,"Cosecha del 55, Vol. 3 - Zri/28 - La puerta verde.flac",genuine,library master,,,,139.9,16,16,20.666,0.024,0.065,0.017
+extra,extra,"Cosecha del 55, Vol. 3 - Zri/20 - Money (That's What I Want).flac",genuine,library master,,,,165.9,16,16,20.586,0.024,0.129,0.033
+extra,extra,Waka-Jawaka & The Grand Wazoo/07 - Cletus Awreetus-Awrightus.flac,genuine,library master,,,,179.3,16,16,20.607,0.024,0.086,0.023
+extra,extra,Hot August Night [Live]/03 - Cracklin' Rosie.flac,genuine,library master,,,,171.3,16,16,20.543,0.024,0.118,0.03
+extra,extra,Should I Stay or Should I Go (Maxi 45 RPM & Rarities)/09 - Clampdown.flac,genuine,library master,,,,229.8,16,16,20.435,0.024,0.054,0.016
+extra,extra,The River/2-03 - I'm A Rocker.flac,genuine,library master,,,,216.6,16,16,20.284,0.032,0.097,0.024
+extra,extra,Waka-Jawaka & The Grand Wazoo/09 - Blessed Relief.flac,genuine,library master,,,,479.2,16,16,20.575,0.032,0.151,0.037
+extra,extra,Canciones De Mi Padre/12 - La Calandria.flac,genuine,library master,,,,183.9,16,16,20.699,0.038,0.086,0.024
+extra,extra,Round Midnight (Original Motion Picture Soundtrack)/01 - 'Round Midnight.flac,genuine,library master,,,,336.7,16,16,20.354,0.046,0.097,0.029
+extra,extra,Should I Stay or Should I Go (Maxi 45 RPM & Rarities)/12 - Lost in the Supermarket.flac,genuine,library master,,,,229.1,16,12,20.704,0.046,0.086,0.027
+extra,extra,Canciones De Mi Padre/11 - La Barca De Guaymas.flac,genuine,library master,,,,205.3,16,16,20.613,0.057,0.161,0.043
+extra,extra,Discipline/03 - Matte Kudasai.flac,genuine,library master,,,,228.0,16,16,20.575,0.059,0.151,0.046
+extra,extra,Play 'Jalousie'/04 - These Foolish Things.flac,genuine,library master,,,,199.3,16,14,20.656,0.062,0.161,0.046
+extra,extra,Plague Accommodations/02 - Creature Comfort.flac,genuine,library master,,,,330.2,16,12,20.198,0.062,0.226,0.062
+extra,extra,Crossroads/10 - All That You Have Is Your Soul.flac,genuine,library master,,,,315.8,16,15,20.661,0.065,0.14,0.041
+extra,extra,Escuela de calor - El directo de Radio Futura [Live]/04 - En el Chino [Live].flac,genuine,library master,,,,301.8,16,16,20.747,0.07,0.215,0.053
+extra,extra,"Cantica Beatae Virginis (Hespèrion XX & Jordi Savall)/02 - Gaude, Maria Virgo.flac",genuine,library master,,,,125.8,16,11,20.769,0.07,10.164,3.899
+extra,extra,Play 'Jalousie'/02 - Tea For Two.flac,genuine,library master,,,,220.8,16,14,20.64,0.073,0.237,0.062
+extra,extra,Discipline/01 - Elephant Talk.flac,genuine,library master,,,,283.5,16,16,20.51,0.086,0.172,0.052
+extra,extra,Hot August Night [Live]/15 - Porcupine Pie.flac,genuine,library master,,,,120.6,16,16,20.516,0.089,0.118,0.044
+extra,extra,Hot August Night [Live]/08 - Canta Libre.flac,genuine,library master,,,,316.0,16,16,20.516,0.1,0.172,0.056
+extra,extra,Round Midnight (Original Motion Picture Soundtrack)/11 - Chan's Song (Never Said).flac,genuine,library master,,,,256.2,16,15,20.381,0.108,0.14,0.055
+extra,extra,Discipline/04 - Indiscipline.flac,genuine,library master,,,,274.0,16,16,20.516,0.116,0.215,0.07
+extra,extra,Plague Accommodations/01 - Gigglebutton.flac,genuine,library master,,,,115.7,16,11,20.241,0.116,0.285,0.084
+extra,extra,Play 'Jalousie'/11 - I'll Remember April.flac,genuine,library master,,,,250.8,16,13,20.553,0.14,0.269,0.084
+extra,extra,Cantica Beatae Virginis (Hespèrion XX & Jordi Savall)/09 - O magnum mysterium.flac,genuine,library master,,,,204.8,16,15,19.724,0.145,0.398,0.106
+extra,extra,Cantica Beatae Virginis (Hespèrion XX & Jordi Savall)/01 - Ave Maria.flac,genuine,library master,,,,132.5,16,14,19.719,0.156,0.463,0.13
+extra,extra,Crossroads/09 - This Time.flac,genuine,library master,,,,224.0,16,15,20.597,0.226,0.323,0.117
+extra,extra,The Best of James Bond - 30th Anniversary Edition/15 - Moonraker.flac,genuine,library master,,,,191.9,16,9,20.069,0.398,0.463,0.187
+extra,extra,Plague Accommodations/03 - Soul Diver.flac,genuine,library master,,,,411.7,16,15,20.144,0.727,0.894,0.357
+extra,extra,The Best of James Bond - 30th Anniversary Edition/03 - Nobody Does It Better.flac,genuine,library master,,,,212.3,16,2,22.05,1.75,12.64,3.055

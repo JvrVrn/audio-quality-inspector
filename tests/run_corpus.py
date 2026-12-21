@@ -138,6 +138,7 @@ def main() -> None:
             row[f"{m}_brickwall"] = r.has_brickwall
             row[f"{m}_slope"] = round(r.cliff_slope_db_per_khz, 1)
             row[f"{m}_score"] = score(e["expected"], r.verdict_category)
+            row[f"{m}_confidence"] = round(r.confidence, 3)
             row[f"{m}_runtime_s"] = round(runtimes[(e["file"], m)], 2)
             if args.features:
                 for k in FEATURE_KEYS:

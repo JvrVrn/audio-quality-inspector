@@ -822,6 +822,34 @@ class EmptiedTopBandTests(_VerdictBase):
         self.assertEqual(lone.verdict_category, VerdictCategory.FAKE)
 
 
+class ConfidenceCalibrationTests(_VerdictBase):
+    """Confidences moved by wayfinder ticket "Check the thresholds and calibrate the confidences with a fitted
+    model". Out of sample, the 256k CBR cliff Fake missed a genuine weak-treble encode (Mertens, 18.84 kHz) and
+    Genuine 320 did worse than the other genuine MP3 paths; verdicts are unchanged."""
+
+    def test_256k_cbr_cliff_fake_has_the_weak_treble_confidence(self):
+        for kbps, cutoff in ((256, 18840), (224, 17800)):
+            r = self._run(self._track(False, kbps, "CBR"), _details(cutoff, 90.0, True))
+            self.assertEqual(r.verdict_category, VerdictCategory.FAKE, (kbps, r.verdict_text))
+            self.assertEqual(r.confidence, 0.75, kbps)
+
+    def test_256k_128k_cliff_keeps_its_confidence(self):
+        r = self._run(self._track(False, 256, "CBR"), _details(16030, 78.0, True))
+        self.assertEqual((r.verdict_text, r.confidence), ("Upscaled MP3 (Fake 256k from ~128k)", 0.90))
+
+    def test_genuine_320_matches_the_other_genuine_mp3s(self):
+        r = self._run(self._track(False, 320, "CBR"), _details(20100, 90.0, True))
+        self.assertEqual((r.verdict_text, r.confidence), ("Genuine 320 kbps", 0.90))
+
+    def test_album_rescue_sets_the_warm_master_confidence(self):
+        genuine = [self._run(self._track(True), _details(22050, 5.7, False, dither=True)) for _ in range(4)]
+        quiet = self._run(self._track(True), _details(18500, 5.0, False), floor_step=(19800.0, 6.0))
+        self.assertEqual((quiet.verdict_category, quiet.confidence), (VerdictCategory.SUSPICIOUS, 0.65))
+        apply_album_consistency(genuine + [quiet])
+        self.assertEqual(quiet.verdict_category, VerdictCategory.GENUINE, quiet.verdict_text)
+        self.assertEqual(quiet.confidence, 0.85)
+
+
 class FastEscalationTests(_VerdictBase):
     """A fast-mode lossless verdict whose hole bound is borderline in the veto zone is decided again
     on 6 windows instead of 3. Values from the early-digital library masters (ticket 06)."""

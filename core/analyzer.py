@@ -1267,7 +1267,8 @@ def _evaluate_track(
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = "Genuine 320 kbps"
                     explanation = f"Spectrum reaches {cutoff_khz:.1f} kHz, fully consistent with genuine 320 kbps encoding." + vbr_note
-                    confidence = 0.80 if vbr_sfb21 else 0.92
+                    # No surer than the other genuine MP3 paths: Upscales from misaligned library MP3s pass here (ticket 26).
+                    confidence = 0.80 if vbr_sfb21 else 0.90
             elif nominal_kbps >= 220:
                 # 224k CBR has a lower LAME lowpass (~19.2 kHz) than 256k, so it gets a looser limit.
                 limit_256 = 19000 if nominal_kbps >= 240 else 18000
@@ -1283,7 +1284,8 @@ def _evaluate_track(
                         f"Constant-bitrate {int(nominal_kbps)} kbps file with a brickwall at {cutoff_khz:.1f} kHz; an encoder at this "
                         f"bitrate keeps content to ~{limit_256/1000.0 + 0.4:.1f} kHz or more, so the audio came from a lower-bitrate source."
                     )
-                    confidence = 0.86
+                    # As unsure as the 320k cliff: a genuine 256k encode of weak treble cuts as low (Mertens, 18.84 kHz).
+                    confidence = 0.75
                 else:
                     verdict_category = VerdictCategory.GENUINE
                     verdict_text = f"Genuine ~{int(nominal_kbps)} kbps"
@@ -1512,6 +1514,7 @@ def apply_album_consistency(results: List[AnalysisResult]) -> None:
                 ):
                     t.verdict_category = VerdictCategory.GENUINE
                     t.verdict_text = "Genuine Lossless (Acoustic / Warm Master)"
+                    t.confidence = 0.85  # the warm-master path's own value, not the Suspicious one it replaces
                     t.explanation = (
                         f"Natural musical roll-off at {t.detected_cutoff_hz/1000.0:.1f} kHz without an MP3 brickwall cliff. "
                         f"Confirmed authentic CD lossless by companion tracks in album '{folder.name}'."
